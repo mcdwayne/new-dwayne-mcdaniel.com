@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>x0 Marks the Spot</title>
+<meta name="description" content="A King's Quest-style sci-fi-fantasy adventure that teaches RISC-V assembly: wake the heart-crystal of a fallen starship by casting fourteen spells written in RISC-V.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Comic+Neue:wght@400;700&family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap">
+<style>
+/* Same chrome as Don't Break Prod and Where in the World Is Dwayne?: status bar, a 320x170 EGA scene
+   scaled up crisp, a row of things you can act on, an icon bar and a typed command line. */
+:root{
+  --frame:#120E1C; --bar:#8E8A9E; --bar-hi:#D6D2E2; --bar-lo:#4A4658; --bar-ink:#0E0B16; --msg:#F2E8CF; --msg-ink:#1C140A; --msg-edge:#6B4A1E; --gold:#C9A04A; --accent:#7A1F1F; --f-text:"Comic Neue","Comic Sans MS",cursive;
+  --f-pix:"Pixelify Sans","Courier New",monospace; --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif; --f-term:"VT323",ui-monospace,Menlo,monospace;
+  --f-mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,"Courier New",monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--frame);color:#EEE}
+body{margin:0;font:18px/1.5 var(--f-body)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #FFFF55;outline-offset:2px}
+.msg :focus-visible,.dlg :focus-visible{outline:3px solid #0000AA;outline-offset:2px;box-shadow:0 0 0 6px #FFFF55}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:calc(12px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:0}
+.gm{display:grid;gap:0}
+.status{display:flex;justify-content:space-between;gap:4px 12px;background:var(--bar);color:var(--bar-ink);padding:3px 8px;font:22px/1.15 var(--f-term);flex-wrap:wrap}
+.goal{display:flex;align-items:center;gap:10px;background:#0000AA;color:#FFFF55;padding:4px 8px;font:22px/1.2 var(--f-term);border-left:4px solid var(--bar);border-right:4px solid var(--bar)}
+.goal .gt{flex:1;min-width:0}
+.goal button,.msg button,.dlg button,.here button{background:#C8C8C8;border:2px solid;border-color:#FFF #555 #555 #FFF;color:#000;cursor:pointer}
+.goal button{font:700 15px/1 var(--f-body);padding:6px 10px;min-height:34px}
+.stage{position:relative;background:#000;line-height:0;border-left:4px solid var(--bar);border-right:4px solid var(--bar)}
+#scene{width:100%;aspect-ratio:320/170;image-rendering:pixelated;image-rendering:crisp-edges;display:block;cursor:crosshair}
+.stage{border-left:6px solid var(--bar);border-right:6px solid var(--bar)}
+.hover{position:absolute;left:8px;top:6px;font:22px/1 var(--f-term);color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;pointer-events:none}
+.here{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0E0E1C;border-left:4px solid var(--bar);border-right:4px solid var(--bar);padding:6px 8px;min-height:44px}
+.here .lbl{font:700 15px/1 var(--f-body);color:#FFFF55;margin-right:2px}
+.here button{font:700 15px/1.2 var(--f-body);padding:7px 12px;min-height:40px;background:#1C1C34;color:#FFFFFF;border:2px solid #5555FF}
+.here button:hover{background:#0000AA}
+.here button.who{color:#FFD6FF;border-color:#FF55FF}
+.here button.exit{color:#FFE2BF;border-color:#FFAA55}
+.iconbar{display:flex;gap:2px;background:var(--bar);padding:3px;flex-wrap:wrap}
+.ic{display:grid;place-items:center;gap:2px;min-width:68px;min-height:52px;padding:2px 8px;background:#C8C8C8;border:2px solid;border-color:#FFF #555 #555 #FFF;cursor:pointer;color:#000;font:700 14px/1.1 var(--f-body)}
+.ic svg{width:22px;height:22px}
+.ic[aria-pressed="true"]{border-color:#555 #FFF #FFF #555;background:#A0A0A0}
+.parser{display:flex;gap:6px;align-items:center;background:#000;border:4px solid var(--bar);border-top:0;padding:4px 8px}
+.parser label{font:24px/1 var(--f-term);color:#fff}
+.parser input{flex:1;min-width:0;background:transparent;border:0;outline:none;color:#fff;font:24px/1 var(--f-term);caret-color:#fff}
+.parser input::placeholder{color:#BDBDBD;opacity:1}
+/* sierra message window */
+.msgwrap{position:fixed;inset:0;display:grid;place-items:center;z-index:40;background:rgba(0,0,0,.35);padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.msg{max-height:calc(100dvh - 24px);overflow:auto;max-width:min(580px,100%);background:var(--msg);color:var(--msg-ink);padding:14px 18px;border:3px solid var(--msg-edge);outline:3px solid var(--msg);box-shadow:0 0 0 6px var(--msg-edge);font:19px/1.55 var(--f-body)}
+.msg.wide{max-width:min(920px,100%)}
+.msg p{margin:0 0 .6em}
+.msg .who{display:block;color:#AA0000;font-weight:700;margin-bottom:4px}
+.msg a,.dlg a{color:#0000AA;text-decoration:underline;font-weight:700}.msg a:visited,.dlg a:visited{color:#5A0080}
+.msg.death{border-color:#AA0000;box-shadow:0 0 0 6px #AA0000}
+.msg h2{font:600 24px/1.1 var(--f-pix);color:#0000AA;margin:0 0 8px}
+.msg.death h2{color:#AA0000}
+.msg h3{font:700 19px/1.25 var(--f-body);margin:.8em 0 .2em;color:#000}
+.msg .btns,.dlg .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.msg button,.dlg button{padding:8px 14px;font:700 17px/1.25 var(--f-body);min-height:44px}
+.msg button[disabled],.dlg button[disabled]{background:#EDEDED;color:#4A4A4A;border-color:#BDBDBD;cursor:not-allowed}
+.msg button:hover:not([disabled]),.dlg button:hover:not([disabled]),.goal button:hover{background:#FFFF55}
+.msg ul{margin:.2em 0 .6em;padding-left:1.2em}
+.msg li{margin:.15em 0}
+.lesson{border-top:2px dashed #AAAAAA;padding-top:.6em;font-size:17px}
+.code{font:32px/1.1 var(--f-term);letter-spacing:.08em;background:#000;color:#FFFF55;padding:4px 10px;display:inline-block;user-select:all}
+.codein{font:26px/1 var(--f-term);letter-spacing:.06em;padding:6px 8px;border:2px solid #000;width:min(100%,22rem);text-transform:uppercase;background:#fff;color:#000}
+.err{color:#AA0000;font-weight:700}
+.title{font:700 34px/1 var(--f-pix);color:#AA0000;margin:0 0 6px}
+.sub{font:22px/1.1 var(--f-term);color:#0000AA;margin:0 0 10px;letter-spacing:.04em}
+/* dialogue */
+.dlg{max-height:calc(100dvh - 24px);overflow:auto;max-width:min(780px,100%);background:#FFF;color:#000;border:3px solid #0000AA;box-shadow:0 0 0 3px #FFF,0 0 0 6px #0000AA;padding:12px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;font:18px/1.55 var(--f-body)}
+.dlg canvas{width:120px;height:120px;image-rendering:pixelated;border:2px solid #000;background:#000}
+.dlg .who{color:#AA0000;font-weight:700;display:block;font-size:19px}
+.dlg .role{font:15px/1.3 var(--f-body);color:#2c3460;display:block;margin-bottom:6px}
+.dlg p{margin:0 0 .5em}
+.dlg .opts{grid-column:1/-1;display:grid;gap:6px}
+.dlg .opts button{text-align:left}
+@media (max-width:520px){.dlg{grid-template-columns:minmax(0,1fr)}}
+code,.mono{font-family:var(--f-mono)}
+.msg code,.dlg code{font-size:.92em;background:#eef0ff;padding:0 .25em}
+/* the HART-1 board and its programs */
+.pz{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin:8px 0}
+@media (max-width:680px){.pz{grid-template-columns:minmax(0,1fr)}}
+.term{background:#000;color:#FFF;font:16px/1.5 var(--f-mono);padding:8px 10px;border:3px solid #555;overflow:auto;white-space:pre;margin:0;tab-size:4}
+.term .c{color:#BDBDBD}
+.term .sl{background:#0000AA;color:#FFFF55;padding:0 3px}
+.term .sl.empty{background:#333;color:#FFFFFF}
+.term .lbl{color:#55FFFF}
+.side h3{margin:0 0 4px;font-size:16px;text-transform:uppercase;letter-spacing:.05em;color:#0000AA}
+.side .term{font-size:15px}
+.pick fieldset{border:2px solid #0000AA;margin:8px 0;padding:4px 10px 8px}
+.pick legend{font-weight:700;color:#0000AA;padding:0 4px}
+.pick label{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border:2px solid #D5DAF5;margin:4px 0;cursor:pointer;min-height:40px}
+.pick label:has(input:checked){border-color:#0000AA;background:#EEF0FF}
+.pick input{margin-top:5px;width:18px;height:18px;flex:none;accent-color:#0000AA}
+.msg,.dlg{color-scheme:light}
+.pick code{background:none;font:16px/1.4 var(--f-mono);white-space:pre-wrap}
+.res{border-left:6px solid;padding:8px 12px;margin-top:10px}
+.res.bad{border-color:#AA0000;background:#FFF0F0}
+.res.good{border-color:#00AA00;background:#EFFFF0}
+.res b.h{display:block;font:600 20px/1.2 var(--f-pix);margin-bottom:4px}
+.res.bad b.h{color:#AA0000}.res.good b.h{color:#006600}
+table.tr{border-collapse:collapse;width:100%;font-size:16px;margin:6px 0}
+table.tr th,table.tr td{border-bottom:1px solid #C8C8C8;padding:4px 6px;text-align:left;vertical-align:top}
+table.tr th{color:#0000AA}
+table.tr td:first-child{font-family:var(--f-mono);white-space:pre-wrap}
+.learn{border-left:6px solid #0000AA;background:#EEF0FF;padding:8px 12px;margin-top:8px}
+.learn b{display:block;color:#0000AA;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.plist{display:grid;gap:6px;margin:6px 0 10px}
+.plist button{text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.plist .st{font:700 14px/1 var(--f-body);white-space:nowrap}
+.items{display:grid;gap:8px;margin:6px 0}
+.items details{border:2px solid #D5DAF5;padding:6px 10px}
+.items summary{cursor:pointer;font-weight:700;color:#0000AA}
+.abi{border-collapse:collapse;font-size:16px;margin:6px 0}
+.abi th,.abi td{border:1px solid #AAAAAA;padding:3px 8px;text-align:left}
+.abi td:first-child,.abi td:nth-child(2){font-family:var(--f-mono)}
+.gg{border:3px solid #0E0E1C;margin:6px 0 10px}
+.gg .bar{background:#0E0E1C;color:#FFFFFF;padding:6px 10px;font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gg .bar span{font-weight:400;color:#D8D8FF}
+.gg dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;padding:8px 10px;font-size:16px}
+.gg dt{font-weight:700;color:#2c3460}.gg dd{margin:0}
+.chip{display:inline-block;padding:0 8px;border:2px solid;font-weight:700;font-size:14px}
+.chip.red{border-color:#AA0000;color:#AA0000}.chip.amb{border-color:#AA5500;color:#7A3D00}
+.kmap{border-collapse:collapse;width:100%;table-layout:fixed;margin:6px 0}
+.kmap td{border:2px solid #000;padding:10px 6px;text-align:center;font-size:16px;background:#EFFFF0;height:64px}
+.kmap td.here{background:#FFFF55}
+.kmap td.lock{background:#EDEDED;color:#4A4A4A}
+.kmap td.void{background:#555555;color:#FFFFFF;font-style:italic}
+.pick input:disabled{cursor:default}
+.lesson .lprog{font:15px/1.2 var(--f-body);color:#2c3460;text-transform:uppercase;letter-spacing:.05em;margin:0 0 6px}
+.lesson .story{font-style:italic}
+.theory{border-left:6px solid #00AA00;background:#F2FFF2;padding:8px 12px;margin:8px 0}
+.theory>b{display:block;color:#006600;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.theory ol,.theory ul{margin:.2em 0 .5em;padding-left:1.3em}
+.lesson .term{font-size:15px;margin:8px 0}
+table.bits,table.drawers,table.mem{border-collapse:collapse;width:100%;table-layout:fixed;margin:8px 0;font:14px/1.3 var(--f-mono);text-align:center}
+.bits td,.drawers td,.mem td,.mem th{border:2px solid #000;padding:4px 2px;background:#FFFFFF}
+.bits td.hl,.mem td.hl{background:#FFFF55}.drawers td:first-child{background:#D8D8D8}
+.mem th{background:#EEF0FF;font-family:var(--f-body);font-size:13px}
+.check{border:2px solid #0000AA;margin:10px 0 0;padding:6px 10px}
+.check legend{font-weight:700;color:#0000AA;padding:0 4px}
+.copts{display:flex;flex-wrap:wrap;gap:6px}
+.cres{margin:6px 0 0;min-height:1.4em}.cres.ok{color:#006600}.cres.no{color:#AA0000}
+details.ex{border:2px solid #00AA00;padding:6px 10px;margin:8px 0;background:#F2FFF2}
+details.ex summary{cursor:pointer;font-weight:700;color:#006600}
+.theory.arch{border-left-color:#0000AA;background:#EEF0FF}
+.theory.arch>b{color:#0000AA}
+/* The Little Key's look: beveled bars, parchment windows, gold edges */
+.status,.iconbar{border:2px solid;border-color:var(--bar-hi) var(--bar-lo) var(--bar-lo) var(--bar-hi)}
+.goal{background:#2B2140;color:#FFE27A;border-left-color:var(--bar);border-right-color:var(--bar)}
+.goal button,.ic,.msg button,.dlg button{background:#E1D3AE;border:3px solid;border-color:#FFF6DC #7A5E2C #7A5E2C #FFF6DC;color:#1C140A}
+.ic[aria-pressed="true"]{background:#C9B88A;border-color:#7A5E2C #FFF6DC #FFF6DC #7A5E2C}
+.here{background:#1E1830}
+.here button{background:#2B2140;border-color:#8E7ACB}
+.here button.who{border-color:#E08AD0}.here button.exit{border-color:#E0B060}
+.msg,.dlg{background:var(--msg);color:var(--msg-ink);border:4px solid var(--gold);outline:0;box-shadow:inset 0 0 0 2px var(--msg-edge),0 0 0 3px #000,6px 6px 0 3px rgba(0,0,0,.5);font-family:var(--f-text)}
+.dlg{border:4px solid var(--gold)}
+.msg h2{color:var(--accent)}.msg .who,.dlg .who{color:var(--accent)}
+.dlg .role{color:#5A4A2E}
+.dlg canvas{border:3px solid;border-color:#3A2810 #E8CF8E #E8CF8E #3A2810;background:#2B2140}
+.msg.death{border-color:#9A2E2E;box-shadow:inset 0 0 0 2px #5A1010,0 0 0 3px #000,6px 6px 0 3px rgba(0,0,0,.5)}
+.msg.death h2{color:#9A2E2E}
+.msg button:hover:not([disabled]),.dlg button:hover:not([disabled]),.goal button:hover{background:#FFE27A}
+.msg button[disabled],.dlg button[disabled]{background:#E8DFC8;color:#5A4A2E;border-color:#C8B898}
+.theory,.learn,.res,.pick,.gg,table.tr,.abi,.kmap,.lesson .term,.pz,details.ex{font-family:var(--f-body)}
+.pick label{background:#FBF6E8;border-color:#D8C8A0}
+.pick label:has(input:checked){border-color:var(--msg-edge);background:#FFF2C8}
+.pick fieldset,.check{border-color:var(--msg-edge)}.pick legend,.check legend{color:var(--accent)}
+.msg :focus-visible,.dlg :focus-visible{outline:3px solid #1C140A;box-shadow:0 0 0 6px #FFE27A}
+.msg code,.dlg code{background:#EFE2C0}
+footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;color:#C8C8C8;font:15px/1.5 var(--f-body)}
+footer a{color:#55FFFF}
+</style>
+</head>
+<body>
+<div class="wrap" id="game">
+  <header class="status"><h1 class="sr">x0 Marks the Spot</h1><span id="stScore">Score: 0 of 200</span><span id="stWhere">x0 Marks the Spot</span><span id="stTime">Codestone · RV64I</span></header>
+  <main class="gm" id="main">
+  <div class="goal" id="goal"><span class="gt" id="goalTxt" aria-live="polite"></span><button type="button" id="notesBtn">Lore book</button></div>
+  <div class="stage"><canvas id="scene" width="320" height="170" role="img" aria-label="Scene"></canvas><div class="hover" id="hover"></div></div>
+  <div class="here" id="here" role="group" aria-label="Things here"></div>
+  <div class="iconbar" id="iconbar" role="toolbar" aria-label="Verbs"></div>
+  <form class="parser" id="parser" autocomplete="off"><label for="cmd">&gt;</label><input id="cmd" spellcheck="false" placeholder="talk abby · go east · codestone · map · items · help"></form>
+  </main>
+</div>
+<footer><p>Every program in this game is a simulation: nothing is assembled or run. Each line you pick carries flags, and the Codestone reacts to them the way RV64I hardware without misaligned-access support would. Want to run real RISC-V? Try the <a href="https://venus.cs61c.org/">Venus simulator</a> in your browser (it runs RV32, so use lw and sw where these spells use ld and sd), and keep the <a href="https://github.com/riscv/riscv-isa-manual">RISC-V ISA manual</a> close. Progress lives in save codes, not in your browser. An original game in the style of late-1980s Sierra quests; not affiliated with Sierra or RISC-V International.</p></footer>
+<div id="msglayer"></div>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script>
+/* =========================================================================================
+   x0 MARKS THE SPOT: A RISC-V QUEST IN THE KINGDOM OF RISCOVIA
+   Same engine family as Don't Break Prod: EGA pixel scenes, verbs, Sierra message windows.
+   Long ago the starship Hartwell fell from the sky. A kingdom grew up inside its hull, lit by
+   the ship's heart-crystal, the HART. Tonight the HART is failing, and its spells are written
+   in RISC-V assembly. Walk the kingdom screen by screen, fetch what each guardian needs, and
+   cast the spells on your Codestone. Nothing compiles: every line carries flags, and the
+   Codestone reacts the way RV64I hardware would.
+   ========================================================================================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============================== pixel helpers (shared with Don't Break Prod) ============================== */
+const PAL=["#16121E","#2A3478","#3E8434","#2E8A8E","#9A2E2E","#7A3A8A","#8A5A2B","#BAB4C4","#5E586E","#5A7FE0","#86C860","#8FD6F0","#E07A6A","#D88AD8","#F2D26B","#FFF8EC"];
+const cv=document.getElementById("scene");let g=cv.getContext("2d");g.imageSmoothingEnabled=false;
+const R=(x,y,w,h,c)=>{g.fillStyle=typeof c==="number"?PAL[c]:c;g.fillRect(x|0,y|0,w|0,h|0);};
+const PATS=new Map();const pat=(a,b)=>{const k=a+"-"+b;let m=PATS.get(g);if(!m){m={};PATS.set(g,m);}if(m[k])return m[k];const c=document.createElement("canvas");c.width=2;c.height=2;const x=c.getContext("2d");
+  x.fillStyle=PAL[b];x.fillRect(0,0,2,2);x.fillStyle=PAL[a];x.fillRect(1,0,1,1);x.fillRect(0,1,1,1);return m[k]=g.createPattern(c,"repeat")||PAL[a];};
+const BL={};const D=(x,y,w,h,a,b)=>{const k=a+"-"+b;if(!BL[k]){const p=i=>parseInt(PAL[i].slice(1),16),A=p(a),B=p(b),m=(s2)=>Math.round(((A>>s2)&255)*.6+((B>>s2)&255)*.4);BL[k]=`rgb(${m(16)},${m(8)},${m(0)})`;}g.fillStyle=BL[k];g.fillRect(x|0,y|0,w|0,h|0);};
+const L=(x0,y0,x1,y1,c)=>{x0|=0;y0|=0;x1|=0;y1|=0;let dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,e=dx+dy;g.fillStyle=PAL[c];for(;;){g.fillRect(x0,y0,1,1);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx;}if(e2<=dx){e+=dx;y0+=sy;}}};
+const F5={A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[14,17,16,16,16,17,14],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[14,4,4,4,4,4,14],J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,17,25,21,19,17,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,21,10],X:[17,17,10,4,10,17,17],Y:[17,17,17,10,4,4,4],Z:[31,1,2,4,8,16,31],
+"0":[14,17,19,21,25,17,14],"1":[4,12,4,4,4,4,14],"2":[14,17,1,2,4,8,31],"3":[31,2,4,2,1,17,14],"4":[2,6,10,18,31,2,2],"5":[31,16,30,1,1,17,14],"6":[6,8,16,30,17,17,14],"7":[31,1,2,4,8,8,8],"8":[14,17,17,14,17,17,14],"9":[14,17,17,15,1,2,12],
+" ":[0,0,0,0,0,0,0],".":[0,0,0,0,0,12,12],",":[0,0,0,0,12,4,8],":":[0,12,12,0,12,12,0],"'":[12,4,8,0,0,0,0],"-":[0,0,0,31,0,0,0],">":[8,4,2,1,2,4,8],"<":[2,4,8,16,8,4,2],"!":[4,4,4,4,4,0,4],"?":[14,17,1,2,4,0,4],"&":[12,18,20,8,21,18,13],"/":[0,1,2,4,8,16,0],"+":[0,4,4,31,4,4,0],"(":[2,4,8,8,8,4,2],")":[8,4,2,2,2,4,8],"#":[10,10,31,10,31,10,10],"=":[0,0,31,0,31,0,0],"_":[0,0,0,0,0,0,31]};
+const T=(x,y,s,c)=>{g.fillStyle=PAL[c];let cx=x|0;for(const ch of String(s).toUpperCase()){const m=F5[ch]||F5[" "];for(let r=0;r<7;r++)for(let b=0;b<5;b++)if(m[r]&(16>>b))g.fillRect(cx+b,(y|0)+r,1,1);cx+=6;}};
+const TC=(cx,y,s,c)=>T(cx-((String(s).length*6-1)>>1),y,s,c);
+function withCtx(ctx,fn){const o=g;g=ctx;g.imageSmoothingEnabled=false;try{fn();}finally{g=o;}}
+/* people: same proportions as Don't Break Prod's figure(), plus robes, crowns and pointy hats */
+/* ---------------- painted VGA, like The Little Key ----------------
+   Scenes are painted with gradients and soft shapes, then quantized to a 256-colour palette
+   with ordered dithering, the way early-90s VGA adventures looked. */
+const VPAL=[];(()=>{const lv6=[0,51,102,153,204,255],lv7=[0,42,85,128,170,212,255];
+ for(const r of lv6)for(const gg of lv7)for(const b of lv6)VPAL.push([r,gg,b]);[[32,32,32],[96,96,96],[160,160,160],[224,224,224]].forEach(c=>VPAL.push(c));})();
+const VLUT=new Uint8Array(32768);(()=>{for(let i=0;i<32768;i++){const r=(i>>10)<<3|4,gg=((i>>5)&31)<<3|4,b=(i&31)<<3|4;let best=0,bd=1e9;
+ for(let p=0;p<256;p++){const c=VPAL[p],d=(c[0]-r)**2*3+(c[1]-gg)**2*4+(c[2]-b)**2*2;if(d<bd){bd=d;best=p;}}VLUT[i]=best;}})();
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v/16-.5)*30);
+function quantize(c,w,h){const im=c.getImageData(0,0,w,h),d=im.data;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,o=BAYER[(y&3)*4+(x&3)];
+  const r=Math.max(0,Math.min(255,d[i]+o)),gg=Math.max(0,Math.min(255,d[i+1]+o)),b=Math.max(0,Math.min(255,d[i+2]+o));
+  const p=VPAL[VLUT[(r>>3)<<10|(gg>>3)<<5|(b>>3)]];d[i]=p[0];d[i+1]=p[1];d[i+2]=p[2];d[i+3]=255;}
+ c.putImageData(im,0,0);}
+const col=c=>typeof c==="number"?PAL[c]:c;
+function mix(h,t,f){h=col(h);const n=parseInt(h.slice(1),16),m=t==="w"?255:0;const ch=v=>Math.round(v+(m-v)*f);return `rgb(${ch(n>>16)},${ch((n>>8)&255)},${ch(n&255)})`;}
+function grad(x,y,w,h,stops,horiz){const gr=horiz?g.createLinearGradient(x,0,x+w,0):g.createLinearGradient(0,y,0,y+h);stops.forEach((c,i)=>gr.addColorStop(i/(stops.length-1),col(c)));g.fillStyle=gr;g.fillRect(x,y,w,h);}
+function poly(pts,c){g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();g.fillStyle=col(c);g.fill();}
+function ell(x,y,rx,ry,c){g.beginPath();g.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,Math.PI*2);g.fillStyle=col(c);g.fill();}
+function ln(x1,y1,x2,y2,c,w){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=col(c);g.lineWidth=w||1;g.lineCap="round";g.stroke();}
+function glow(x,y,r,c){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c);gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+function vignette(w,h){const gr=g.createRadialGradient(w/2,h*.55,h*.35,w/2,h*.55,w*.7);gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(1,"rgba(10,6,20,.16)");g.fillStyle=gr;g.fillRect(0,0,w,h);}
+/* ---------------- storybook VGA, after Sierra's 1991 Mixed-Up Mother Goose ----------------
+   Bright hand-painted backdrops, and big-headed cartoon sprites drawn flat with one shade,
+   then given a clean dark outline. */
+const FIGC=document.createElement("canvas");FIGC.width=48;FIGC.height=96;
+const OUTLINE=[42,26,20];
+function figure(x,y,o){o=o||{};
+  ell(x+14,y+65,12,3,"rgba(20,30,10,.35)");
+  const fg=FIGC.getContext("2d");fg.clearRect(0,0,48,96);withCtx(fg,()=>body(10,20,o));
+  const im=fg.getImageData(0,0,48,96),d=im.data,a=i=>d[i*4+3]>40,out=[];
+  for(let yy=0;yy<96;yy++)for(let xx=0;xx<48;xx++){const i=yy*48+xx;if(a(i))continue;
+    if((xx>0&&a(i-1))||(xx<47&&a(i+1))||(yy>0&&a(i-48))||(yy<95&&a(i+48)))out.push(i);}
+  for(const i of out){d[i*4]=OUTLINE[0];d[i*4+1]=OUTLINE[1];d[i*4+2]=OUTLINE[2];d[i*4+3]=255;}
+  for(let i=0;i<d.length;i+=4)if(d[i+3]>40)d[i+3]=255;else d[i+3]=0;
+  fg.putImageData(im,0,0);
+  g.save();if(o.holo)g.globalAlpha=.78;g.drawImage(FIGC,x-10,y-20);g.restore();
+  if(o.holo){for(let yy=y-14;yy<y+64;yy+=3)R(x,yy,28,1,"rgba(150,240,255,.25)");glow(x+14,y+30,32,"rgba(120,230,255,.22)");}}
+function body(x,y,o){const sk=col(o.skin??6),hr=col(o.hair??0),sh=col(o.shirt??1),pa=col(o.pants??8),skD=mix(sk,"b",.22),shD=mix(sh,"b",.3),hrD=mix(hr,"b",.3);
+  const cx2=x+14;
+  if(o.long){ell(cx2,y+16,11,13,hr);R(x+3,y+14,22,14,hr);R(x+17,y+14,8,14,hrD);}
+  /* legs or robe */
+  if(o.robe){poly([x+6,y+26,x+22,y+26,x+26,y+64,x+2,y+64],sh);poly([x+16,y+26,x+22,y+26,x+26,y+64,x+18,y+64],shD);ell(x+9,y+64,5,2.2,"#3A2418");ell(x+19,y+64,5,2.2,"#3A2418");}
+  else{R(x+8,y+46,5,16,pa);R(x+15,y+46,5,16,mix(pa,"b",.25));ell(x+10,y+63,4.5,2.4,"#3A2418");ell(x+18,y+63,4.5,2.4,"#3A2418");}
+  /* torso, arms, hands */
+  g.fillStyle=sh;g.beginPath();g.moveTo(x+6,y+27);g.quadraticCurveTo(x+14,y+23,x+22,y+27);g.lineTo(x+23,y+47);g.lineTo(x+5,y+47);g.closePath();g.fill();
+  g.fillStyle=shD;g.beginPath();g.moveTo(x+17,y+25);g.quadraticCurveTo(x+21,y+26,x+22,y+27);g.lineTo(x+23,y+47);g.lineTo(x+18,y+47);g.closePath();g.fill();
+  ln(x+6,y+29,x+3,y+42,sh,4.5);ln(x+22,y+29,x+25,y+42,shD,4.5);ell(x+3,y+44,2.6,2.6,sk);ell(x+25,y+44,2.6,2.6,skD);
+  if(o.collar!=null)poly([x+11,y+25,x+17,y+25,x+14,y+29],o.collar);
+  if(o.tie!=null)R(x+13,y+27,2,13,o.tie);
+  if(o.lanyard){ln(x+11,y+26,x+13,y+33,4,1);ln(x+17,y+26,x+15,y+33,4,1);R(x+11,y+33,6,6,15);}
+  R(x+12,y+21,4,5,skD);
+  /* big storybook head */
+  ell(cx2,y+12,9,10,sk);g.save();g.beginPath();g.ellipse(cx2,y+12,9,10,0,0,Math.PI*2);g.clip();ell(cx2+7,y+14,6,11,skD);g.restore();
+  ell(x+5,y+13,1.8,2.6,sk);ell(x+23,y+13,1.8,2.6,skD);
+  if(o.bald){ell(x+6.5,y+11,1.8,4,hr);ell(x+21.5,y+11,1.8,4,hrD);}
+  else{g.save();g.beginPath();g.ellipse(cx2,y+12,9.6,10.6,0,0,Math.PI*2);g.clip();R(x+3,y,22,7,hr);R(x+3,y+5,3,8,hr);R(x+22,y+5,3,7,hrD);ell(cx2-1,y+7,7,2.6,hr);g.restore();R(x+9,y+2,6,1,mix(hr,"w",.3));}
+  /* simple face: dark oval eyes, soft brows, small smile */
+  const ey=col(o.eyes??0);ell(cx2-3.6,y+12.5,1.3,1.9,ey);ell(cx2+3.6,y+12.5,1.3,1.9,ey);
+  const bw=mix(o.bald?hr:hr,"b",.35);const md=o.mood||"neutral";g.strokeStyle=bw;g.lineWidth=1;g.beginPath();
+  if(md==="happy"){g.moveTo(cx2-5.5,y+9.6);g.quadraticCurveTo(cx2-3.6,y+8.2,cx2-1.8,y+9.4);g.moveTo(cx2+1.8,y+9.4);g.quadraticCurveTo(cx2+3.6,y+8.2,cx2+5.5,y+9.6);}
+  else if(md==="worried"){g.moveTo(cx2-5.5,y+9.8);g.lineTo(cx2-1.8,y+8.6);g.moveTo(cx2+1.8,y+8.6);g.lineTo(cx2+5.5,y+9.8);}
+  else if(md==="serious"){g.moveTo(cx2-5.5,y+9);g.lineTo(cx2-1.8,y+9.6);g.moveTo(cx2+1.8,y+9.6);g.lineTo(cx2+5.5,y+9);}
+  else{g.moveTo(cx2-5.5,y+9.4);g.lineTo(cx2-1.8,y+9.4);g.moveTo(cx2+1.8,y+9.4);g.lineTo(cx2+5.5,y+9.4);}
+  g.stroke();
+  R(cx2,y+14,1,2,skD);
+  if(o.glasses){g.strokeStyle="#3A3040";g.lineWidth=.9;g.beginPath();g.arc(cx2-3.6,y+12.5,2.6,0,Math.PI*2);g.moveTo(cx2+6.2,y+12.5);g.arc(cx2+3.6,y+12.5,2.6,0,Math.PI*2);g.moveTo(cx2-1,y+12);g.lineTo(cx2+1,y+12);g.stroke();}
+  if(o.beard!=null){const bd=col(o.beard);g.save();g.beginPath();g.ellipse(cx2,y+12,9.6,10.6,0,0,Math.PI*2);g.clip();ell(cx2,y+20,9,6.5,bd);g.restore();ell(cx2,y+22,6,3.5,bd);ell(cx2+4,y+20,4,4,mix(bd,"b",.18));}
+  g.strokeStyle=o.beard!=null?"#5A2A20":mix(sk,"b",.55);g.lineWidth=1;g.beginPath();
+  if(md==="happy"){g.moveTo(cx2-2.6,y+17);g.quadraticCurveTo(cx2,y+19.2,cx2+2.6,y+17);}
+  else if(md==="worried"){g.moveTo(cx2-2.2,y+18.2);g.quadraticCurveTo(cx2,y+16.8,cx2+2.2,y+18.2);}
+  else if(md==="serious"){g.moveTo(cx2-2,y+17.6);g.lineTo(cx2+2,y+17.6);}
+  else{g.moveTo(cx2-2.4,y+17.5);g.quadraticCurveTo(cx2,y+18.1,cx2+2.4,y+17.5);}
+  g.stroke();
+  /* headwear */
+  if(o.hat!=null){ell(cx2,y+3.5,12,2.6,mix(o.hat,"b",.2));R(x+7,y-4,14,8,o.hat);R(x+16,y-4,5,8,mix(o.hat,"b",.25));}
+  if(o.crown){poly([x+7,y+3,x+7,y-4,x+10.5,y,x+14,y-6,x+17.5,y,x+21,y-4,x+21,y+3],"#FFD84A");poly([x+16,y+3,x+17.5,y,x+21,y-4,x+21,y+3],"#D8A82A");ell(cx2,y,1.4,1.4,"#C0304A");}
+  if(o.wizard!=null){poly([x+2,y+5,x+14,y-18,x+26,y+5],o.wizard);poly([x+14,y-18,x+26,y+5,x+18,y+5],mix(o.wizard,"b",.28));ell(cx2,y+5,13,2.6,mix(o.wizard,"b",.15));ell(x+13,y-4,1.4,1.4,"#FFE27A");}}
+/* bright storybook backdrops; the starship's ribs are faint arches in a sunny sky */
+function ribs(){g.save();g.lineWidth=2;g.strokeStyle="rgba(255,255,255,.35)";for(let k=0;k<3;k++){g.beginPath();for(let x=0;x<=320;x+=4){const u=(x-160)/160,y=10+k*12+38*u*u-k*3;x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}g.restore();}
+function cloud(x,y,s){for(const [dx,dy,r] of [[0,0,9],[10,-4,11],[22,0,9],[12,3,9]]){ell(x+dx*s,y+dy*s+2,r*s,r*.7*s,"#C8D8EE");ell(x+dx*s,y+dy*s,r*s,r*.7*s,"#FFFFFF");}}
+function sky(){grad(0,0,320,64,["#2F78D8","#6AAEF0","#B8E2FA"]);glow(270,14,34,"rgba(255,250,200,.85)");ell(270,14,8,8,"#FFF6C0");ribs();cloud(34,22,1);cloud(150,14,.8);cloud(216,30,1.1);}
+function hills(){g.fillStyle="#7EB8C8";g.beginPath();g.moveTo(0,62);for(let x=0;x<=320;x+=8)g.lineTo(x,44+7*Math.sin(x/41)+4*Math.sin(x/17));g.lineTo(320,62);g.fill();
+  const hg=g.createLinearGradient(0,48,0,64);hg.addColorStop(0,"#78C850");hg.addColorStop(1,"#44A034");g.fillStyle=hg;g.beginPath();g.moveTo(0,64);for(let x=0;x<=320;x+=6)g.lineTo(x,53+5*Math.sin(x/29+1)+3*Math.sin(x/11));g.lineTo(320,64);g.fill();}
+function grass(){grad(0,60,320,44,["#5CB844","#48A436","#3C8E2E"]);
+  for(let i=0;i<46;i++){const x=(i*47+11)%316,y=64+(i*31)%36,c=["#FF5A5A","#FFE24A","#FFFFFF","#E070E0"][i%4];ell(x,y,1.5,1.3,c);ell(x+3,y+1,1.3,1.1,c);R(x+1,y+2,1,2,"#2E7A24");}}
+function ground(){grad(0,104,320,66,["#E2C488","#D0AE70","#B89058"]);for(let i=0;i<60;i++){const x=(i*61)%320,y=110+(i*37)%56;ell(x,y,2,1.1,i%2?"rgba(140,104,60,.45)":"rgba(255,240,200,.55)");}R(0,104,320,2,"#3C8E2E");}
+function northPath(){g.fillStyle="#E2C488";g.beginPath();g.moveTo(153,62);g.lineTo(167,62);g.lineTo(183,106);g.lineTo(137,106);g.closePath();g.fill();}
+function tree(x,y,s){s=s||1;const tx=x+11*s;R(tx-3*s,y+24*s,6*s,28*s,"#8A5A30");R(tx+1*s,y+24*s,2*s,28*s,"#6A4220");
+  for(const [dx,dy,r] of [[0,10,13],[-8,16,10],[8,16,10],[0,2,9]]){ell(tx+dx*s,y+dy*s,r*s+1,r*.85*s+1,"#2A5A1C");ell(tx+dx*s,y+dy*s,r*s,r*.85*s,"#3E9A2E");ell(tx+dx*s-2*s,y+dy*s-3*s,r*.6*s,r*.45*s,"#6CC444");}}
+function house(x,y){R(x-1,y-1,48,34,"#2A1A14");R(x,y,46,32,"#F4E8C8");R(x+34,y,12,32,"#D8C8A0");for(const bx of [x+15,x+30])R(bx,y,2,32,"#8A5A30");R(x,y+15,46,2,"#8A5A30");
+  poly([x-6,y+1,x+23,y-16,x+52,y+1],"#2A1A14");poly([x-4,y,x+23,y-14,x+50,y],"#C8402E");poly([x+23,y-14,x+50,y,x+38,y],"#9A2E22");
+  R(x+18,y+16,10,16,"#2A1A14");R(x+19,y+17,8,15,"#9A5A2A");for(const wx of [x+4,x+34]){ell(wx+4,y+9,4.5,4.5,"#2A1A14");ell(wx+4,y+9,3.5,3.5,"#8FD6F0");R(wx+4,y+5,1,8,"#2A1A14");}}
+
+const LK={
+  you:{skin:6,hair:0,shirt:2,shade:0,pants:6,collar:10,lanyard:false},
+  abby:{mood:"happy",skin:12,hair:6,long:true,shirt:13,shade:5,glasses:true,robe:true},
+  zero:{skin:6,hair:8,shirt:7,shade:8,pants:7,hat:8,collar:7},
+  regina:{skin:12,hair:0,long:true,shirt:1,shade:0,robe:true,wizard:1},
+  percy:{mood:"happy",skin:6,hair:7,beard:7,shirt:6,shade:0,hat:6,collar:14,pants:0},
+  tess:{mood:"worried",skin:12,hair:14,long:true,shirt:10,shade:2},
+  sal:{skin:12,hair:7,bald:true,glasses:true,shirt:15,shade:7,tie:1},
+  imelda:{mood:"serious",skin:6,hair:0,long:true,shirt:5,shade:0,glasses:true,robe:true},
+  bytey:{mood:"happy",skin:12,hair:4,shirt:14,shade:6,hat:4,collar:14,pants:1},
+  lou:{mood:"serious",skin:6,hair:6,beard:6,shirt:4,shade:0,collar:7,pants:8,hat:7},
+  lupe:{mood:"worried",skin:11,hair:9,long:true,shirt:11,shade:3,robe:true},
+  bea:{mood:"happy",skin:6,hair:4,long:true,shirt:12,shade:4,robe:true,wizard:4},
+  ray:{skin:12,hair:6,shirt:4,shade:0,collar:14,hat:4},
+  stacy:{skin:6,hair:0,long:true,shirt:3,shade:1},
+  jay:{mood:"happy",skin:12,hair:7,beard:7,shirt:5,shade:0,robe:true,crown:true},
+  gigi:{mood:"serious",skin:11,hair:11,shirt:3,shade:1,robe:true,holo:true},
+  archie:{skin:12,hair:15,bald:true,beard:15,glasses:true,shirt:7,shade:8,robe:true,holo:true},
+  mnemo:{mood:"happy",skin:11,hair:9,shirt:9,shade:1,robe:true,holo:true,wizard:9},
+  elder1:{skin:12,hair:7,beard:15,shirt:8,shade:0,robe:true,wizard:8},
+  elder2:{mood:"worried",skin:6,hair:15,long:true,shirt:1,shade:0,robe:true}};
+
+/* ============================== items, places, state ============================== */
+const ABI=0,ACCT=1,BUDGET=2,WARE=3,SHELF=4,QA=5,WATCH=6,EXEC=7,SLIP=8,BOX=9,LABK=10,CHECK=11,CIDER=12,STONE=13;
+const M={intro:0,zero:1,percy:2,plaque:3,tess:4,cider:5,incident:6,won:7};
+const ABI_TABLE=`<table class="abi"><thead><tr><th scope="col">Number</th><th scope="col">Name</th><th scope="col">What it's for</th></tr></thead><tbody>
+<tr><td>x0</td><td>zero</td><td>Always 0. Writes are thrown away.</td></tr><tr><td>x1</td><td>ra</td><td>Return address</td></tr><tr><td>x2</td><td>sp</td><td>Stack pointer</td></tr>
+<tr><td>x5 to x7</td><td>t0 to t2</td><td>Temporaries (any call may overwrite)</td></tr><tr><td>x8, x9</td><td>s0 (fp), s1</td><td>Saved (a function must restore them)</td></tr>
+<tr><td>x10 to x17</td><td>a0 to a7</td><td>Arguments in, results out (a0, a1)</td></tr><tr><td>x18 to x27</td><td>s2 to s11</td><td>Saved</td></tr><tr><td>x28 to x31</td><td>t3 to t6</td><td>Temporaries</td></tr></tbody></table>
+<p>x3 (gp) and x4 (tp) are the global and thread pointers. Leave them alone.</p>`;
+const ITEMS=[
+  ["Rune card","Abby's card of the 32 rune-registers: each one's number, name and job.",()=>ABI_TABLE],
+  ["Market token","Regina's brass token. The market gatekeeper takes nothing else.",null],
+  ["Ledger page","Sal's saved copy: 120 gold in, 45 gold out, a 3-gold ferry fee, and a note: the speaking stone listens at 115200 baud.",null],
+  ["Miner's lantern","Imelda's lantern, signed out for exactly 2047 gold. It lights the Crystal Caves.",null],
+  ["Cave map","Bytey's map of the crystal shelves.",()=>`<table class="abi"><thead><tr><th scope="col">Address</th><th scope="col">Offset from 0x100</th><th scope="col">Crystal</th><th scope="col">Glow</th></tr></thead><tbody><tr><td>0x100</td><td>0</td><td>0</td><td>17</td></tr><tr><td>0x108</td><td>8</td><td>1</td><td>23</td></tr><tr><td>0x110</td><td>16</td><td>2</td><td>31</td></tr><tr><td>0x118</td><td>24</td><td>3</td><td>40</td></tr></tbody></table><p>Each reading is one 64-bit doubleword: 8 bytes. Addresses count bytes.</p>`],
+  ["Ferry bell","Lou's bell. Ring it at the river west of the crossroads and the ferry comes.",null],
+  ["Hourglass","Lupe's hourglass. The sand finally stopped looping.",null],
+  ["Royal summons","Bea's scroll with the King's seal. The castle guards will let you pass.",null],
+  ["Herald's scroll","Ray's scroll: “When you call on the King, I write down where to send you back.”",null],
+  ["Stack crate","Stacy's 16-byte crate: one stack frame.",()=>`<p>The Stack Tower grows down. To make a frame: <code>addi sp, sp, -16</code>. To give it back: <code>addi sp, sp, 16</code>. Keep sp 16-byte aligned. On RV64 each saved register takes 8 bytes, so a 16-byte frame holds two.</p>`],
+  ["Crest key","The King's crest key. It opens the starship ruin south of the crossroads.",null],
+  ["Guardian's charm","Gigi's charm, engraved with her rule: revoke a spoken true name, forge a new one, keep it where no stone can show it, then close the case in GitGuardian.",null],
+  ["Flask of cold cider","A gift from the village. It went cold while you were being told about the prophecy.",null],
+  ["Codestone","A sliver of the HART, the ship's heart-crystal. It runs RV64I spells. Use the Codestone button to cast them.",null]];
+/* the kingdom: [name, short name, gate item, exits {n,s,e,w}] */
+const ROOMS=[
+  ["Village Square","the village square",-1,{n:4,w:1,e:2,s:3}],
+  ["Zero's Well","Zero's Well",-1,{e:0,n:7,s:6}],
+  ["Market of Immediates","the market",ACCT,{w:0,n:5,s:8}],
+  ["The Crossroads","the crossroads",-1,{n:0,w:6,e:8,s:9}],
+  ["Castle Riscovia","the castle",EXEC,{s:0,w:7,e:5}],
+  ["The Stack Tower","the Stack Tower",EXEC,{w:4,s:2}],
+  ["Loop Falls","Loop Falls",QA,{e:3,n:1}],
+  ["The Whispering Wood","the Whispering Wood",-1,{s:1,e:4}],
+  ["The Crystal Caves","the Crystal Caves",WARE,{w:3,n:2}],
+  ["The Starship Ruin","the starship ruin",LABK,{n:3}]];
+const MAPXY=[[1,1],[0,1],[2,1],[1,2],[1,0],[2,0],[0,2],[0,0],[2,2],[1,3]];
+const DIRN={n:"north",s:"south",e:"east",w:"west"};
+/* where each guardian's trial happens */
+const CHR=[0,2,8,6,4,9];
+let S=null,room=0,verb="walk",P={x:150,tx:150,cb:null},anim=null,lastHover=null,shown=0;
+const fresh=()=>({room:0,items:(1<<CIDER)|(1<<STONE),solved:0,tries:0,misc:0,boss:0,learned:0});
+const has=i=>!!(S.items&(1<<i));
+const got=i=>{S.items|=1<<i;};
+const mis=k=>!!(S.misc&(1<<M[k]));
+const setm=k=>{S.misc|=1<<M[k];};
+const solved=i=>!!(S.solved&(1<<i));
+const bossDone=f=>!!(S.boss&(1<<f));
+const canRoom=r=>ROOMS[r][2]<0||has(ROOMS[r][2]);
+const canTrial=f=>canRoom(CHR[f]);
+
+/* ============================== the spells ============================== */
+/* each option: [code, 1 if it works, why it fails (or a note when it works)] */
+const PZ=[
+{f:0,t:"Prime the beacon",need:[ABI],
+ b:"Regina wants the Codestone primed. The HART's beacon should pulse 5 times: put 5 in a0, then a backup copy in a1.",
+ pre:"Every register starts at 0.",
+ code:["# beacon settings","@0","@1"],
+ s:[{p:"Put 5 in a0",o:[["li 5, a0",0,"Backwards. The register being written, the destination, always comes first in RISC-V assembly: li a0, 5."],["li a0, 5",1],["li x0, 5",0,"x0 is wired to zero. The hardware throws away anything written to it, so a0 is still 0. Zero at the well would understand."],["lw a0, 5",0,"lw loads a word from memory. You want the number 5 itself, an immediate, so use li (load immediate)."]]},
+    {p:"Copy a0 into a1",o:[["mv a0, a1",0,"mv copies right into left. This copies a1 (still 0) over your 5, so both end up 0."],["li a1, a0",0,"li only takes a constant number. To copy one register into another, use mv."],["mv a1, a0",1],["add a1, a0, a0",0,"add a1, a0, a0 puts a0 + a0 = 10 in a1. The backup has to match."]]}],
+ tr:[[1,"a0 = 5"],[2,"a1 = 5"]],
+ learn:"li and mv are pseudo-instructions: shorthand the assembler expands into real ones. li a0, 5 becomes addi a0, x0, 5, and mv a1, a0 becomes addi a1, a0, 0. Both lean on x0 always being zero."},
+{f:0,t:"Clear the fault count",need:[ABI],
+ b:"Last night's storm left 3 in t2, the HART's fault counter. Clear it to 0, then put your apprentice number, 0x2A, in s1.",
+ pre:"t2 = 3\nevery other register = 0",
+ code:["# reset before nightfall","@0","@1"],
+ s:[{p:"Set t2 to 0",o:[["mv zero, t2",0,"That copies t2 into x0, which is also called zero. Writes to x0 vanish, and t2 is still 3."],["mv t2, zero",1,"Copying from x0 is the classic way to get a zero."],["addi t2, t2, 0",0,"That adds 0 to t2, so t2 stays 3."],["li t2, 0",1]]},
+    {p:"Put 0x2A in s1",o:[["li a1, 0x2A",0,"a1 is x11, the second argument register. s1 is x9. Check Abby's rune card."],["li s1, 0x2A",1],["li x9, 0x2A",1,"Same register: s1 is the ABI name for x9. The hardware only knows the numbers."],["li s1, 42",1,"Same value: 0x2A is 42. The assembler takes decimal or hex."]]}],
+ tr:[[1,"t2 = 0"],[2,"s1 = 0x2A (42)"]],
+ learn:"Every register has a number, x0 to x31, and an ABI name that says what it's for: a for arguments, t for temporaries, s for saved. The hardware only knows the numbers. The names are for people, and every RISC-V programmer uses them."},
+{f:1,t:"Balance the treasury",need:[BUDGET],
+ b:"Gold in is in a0 and gold out is in a1. Imelda wants the profit in a0: gold in, minus gold out, minus the 3-gold ferry fee.",
+ pre:"a0 = 120   (gold in)\na1 = 45    (gold out)",
+ code:["# profit = in - out - fee","@0","@1"],
+ s:[{p:"a0 = a0 minus a1",o:[["sub a0, a1, a0",0,"sub rd, rs1, rs2 computes rs1 minus rs2. This is 45 minus 120: -75. Imelda reaches for her smelling salts."],["sub a0, a0, a1",1],["add a0, a0, -a1",0,"There's no way to negate a register inside an operand. Subtracting a register is what sub is for."],["sub a0, a0, 45",0,"sub is register-register: its operands are two registers. The 45 is already in a1, so use it."]]},
+    {p:"Take off the 3-gold fee",o:[["subi a0, a0, 3",0,"The assembler stops: unrecognized opcode. The ISA defines no subi. addi with a negative number does the same job."],["addi a0, a0, 3",0,"That adds the fee instead of paying it: 78."],["addi a0, a0, -3",1],["sub a0, a0, 3",0,"sub is register-register, not register-constant. For a constant, use addi with -3."]]}],
+ tr:[[1,"a0 = 120 - 45 = 75"],[2,"a0 = 75 + (-3) = 72"]],
+ learn:"Arithmetic reads registers and writes a register, destination first: sub a0, a0, a1 means a0 = a0 minus a1. The i in addi means the last operand is an immediate: a constant packed into the instruction itself."},
+{f:1,t:"Tune the speaking stone",need:[BUDGET],
+ b:"The speaking stone is a UART, a serial port. It listens at 115200 baud, or the Council hears gibberish. Put 115200 in t0.",
+ pre:"t0 = 0",
+ code:["# speaking stone speed","@0"],
+ s:[{p:"t0 = 115200",o:[["addi t0, zero, 115200",0,"The assembler refuses: immediate out of range. addi's constant is 12 bits, signed, so it only fits -2048 to 2047."],["lui t0, 28\naddiw t0, t0, 512",1,"Exactly what the assembler builds from li on RV64. lui puts 28 in bits 12 to 31 (28 × 4096 = 114688), and addiw adds the last 512, working on the low 32 bits and sign-extending the result to 64."],["lui t0, 115200",0,"lui shifts its number left 12 bits into the top of the register. That loads 115200 × 4096 = 471,859,200. A very fast stone."],["li t0, 115200",1,"li is a pseudo-instruction. For this value on RV64, the GNU assembler emits lui t0, 28 and then addiw t0, t0, 512."]]}],
+ tr:[[1,"t0 = 115200 (0x0001C200)"]],
+ learn:"Every RV64I instruction is 32 bits long, so a big constant can't fit inside one. lui (load upper immediate) places its 20 bits in bits 12 to 31, zeros the low 12, and sign-extends the 32-bit result to 64 bits; addiw then adds a signed 12-bit low part. li does that split for you, and for a full 64-bit constant it emits a longer sequence."},
+{f:2,t:"Read the third crystal",need:[SHELF],
+ b:"a0 holds the address of the crystal table, a row of 64-bit doublewords. Crystal 0 comes first. Load crystal 2, the third one, into t0.",
+ pre:"a0 = 0x100\nmem[0x100] = 17   crystal 0\nmem[0x108] = 23   crystal 1\nmem[0x110] = 31   crystal 2\nmem[0x118] = 40   crystal 3",
+ code:["# t0 = crystal 2","@0"],
+ s:[{p:"Load crystal 2",o:[["ld t0, 2(a0)",0,"Addresses count bytes, and each doubleword is 8 bytes, so crystal 2 starts at byte 16. Address 0x102 is in the middle of crystal 0, and the Codestone raises a load address-misaligned exception."],["ld t0, 24(a0)",0,"Offset 24 is crystal 3. Counting starts at 0: crystal 0 at offset 0, crystal 1 at 8, crystal 2 at 16."],["ld t0, 16(a0)",1],["lw t0, 16(a0)",0,"lw reads only 4 of the 8 bytes, the low word, and sign-extends it. With a small reading it looks right, but the upper half of the doubleword is ignored. For 64-bit values, use ld."]]}],
+ tr:[[1,"t0 = mem[0x100 + 16] = mem[0x110] = 31"]],
+ learn:"Loads use offset(base): the address is a base register plus a constant. Addresses count bytes. On RV64 a doubleword is 8 bytes, so doubleword n of a table sits at offset n × 8, and ld loads all 64 bits."},
+{f:2,t:"Recharge and store",need:[SHELF],
+ b:"Crystal 2 glows 10 too dim. Its reading is already in t0. Add 10 and write the whole doubleword back to the same place in the table.",
+ pre:"a0 = 0x100\nt0 = 31\nmem[0x110] = 31",
+ code:["# crystal 2 += 10","@0","@1"],
+ s:[{p:"Add 10",o:[["addi 16(a0), 16(a0), 10",0,"RISC-V is a load-store architecture: arithmetic instructions operate only on registers. Memory is reached only through loads and stores."],["addi t0, t0, 10",1],["addi t0, a0, 10",0,"That adds 10 to the table's address, 0x100, giving 0x10A. You wanted to add to the value in t0."]]},
+    {p:"Write it back",o:[["sd 16(a0), t0",0,"Syntax error. sd takes the register to store first, then offset(base): sd t0, 16(a0)."],["sw t0, 16(a0)",0,"sw stores only the low 4 bytes. The upper half of the doubleword keeps whatever was there before, so a big reading would come out wrong. Store all 8 bytes with sd."],["sd t0, 16(a0)",1],["ld t0, 16(a0)",0,"That loads the old 31 back over your recharged value. You want a store, not a load."]]}],
+ tr:[[1,"t0 = 31 + 10 = 41"],[2,"mem[0x110] = 41 (all 8 bytes)"]],
+ learn:"sd is the odd one out: its first register is read, not written. The value comes first and the address second, the same layout as ld. Match the store to the data: sd for doublewords, sw for words, sb for bytes."},
+{f:2,t:"Any crystal by number",need:[SHELF],
+ b:"Lou wants a spell that reads any crystal. a0 has the table address and a1 has the crystal number. Get that doubleword into t0. The Codestone is plain RV64I, with no multiply instruction.",
+ pre:"a0 = 0x100\na1 = 3\nmem[0x118] = 40   crystal 3",
+ code:["# t0 = crystal number a1","@0","@1","@2"],
+ s:[{p:"t1 = a1 × 8",o:[["mul t1, a1, 8",0,"The Codestone has no M extension, so there's no mul. And mul takes two registers anyway, not a constant."],["slli t1, a1, 2",0,"Shifting left by 2 multiplies by 4: that's the step for 32-bit words. These are 8-byte doublewords, so crystal 3 would come from offset 12, the middle of crystal 1, and the misaligned ld raises an exception."],["slli t1, a1, 3",1,"Shifting left by 3 bits multiplies by 8, the size of a doubleword."]]},
+    {p:"t1 = the crystal's address",o:[["add t1, a0, t1",1],["addi t1, a0, t1",0,"addi needs a constant as its last operand. To add two registers, use add."],["add t1, t1, 8",0,"The add instruction is register-register; adding a constant is addi's job. And 24 + 8 = 32 lands nowhere near the table at 0x100."]]},
+    {p:"Load it",o:[["ld t0, t1(a0)",0,"Offsets must be constants. RISC-V has no register-plus-register addressing, which is exactly why you built the address in t1."],["ld t0, 0(t1)",1],["ld t1, 0(t0)",0,"That loads from the address in t0 (which is 0) into t1. Flip them: ld t0, 0(t1)."]]}],
+ tr:[[1,"t1 = 3 << 3 = 24"],[2,"t1 = 0x100 + 24 = 0x118"],[3,"t0 = mem[0x118] = 40"]],
+ learn:"Shifting left by n multiplies by 2ⁿ (bits shifted out the top are lost), and slli is in the base ISA, which has no multiply: slli by 3 multiplies by 8. Reading item i of a doubleword table always goes: shift the index by 3, add the base, ld at offset 0. (For a table of 32-bit words, you'd shift by 2 and use lw.)"},
+{f:3,t:"Count down the pulses",need:[WATCH],
+ b:"The beacon must flip exactly a0 times, then stop. a0 starts at 5. t0 already points at the beacon.",
+ pre:"a0 = 5\nt0 = beacon register\nt1 = 0 (beacon dark)",
+ code:["pulse:","    xori t1, t1, 1     # flip the beacon bit","    sw t1, 0(t0)       # show it","    @0","    @1","    # falls through when done"],
+ s:[{p:"Count down",o:[["addi a0, a0, 1",0,"Counting up from 5 doesn't reach 0 until a0 wraps around 2⁶⁴, about 18 quintillion pulses later. The kingdom goes to bed."],["addi a0, a0, -1",1],["sub a0, a0, 1",0,"sub needs two registers. Decrement with addi a0, a0, -1."]]},
+    {p:"Loop while pulses are left",o:[["beqz a0, pulse",0,"This only loops back when a0 is zero. After the first pass a0 is 4, so it falls through after one pulse."],["j pulse",0,"An unconditional jump: the loop never ends, and the beacon flips forever. Ask Lupe how that feels."],["bnez a0, pulse",1,"bnez a0, pulse is shorthand for bne a0, zero, pulse."],["bne a0, a0, pulse",0,"a0 always equals itself, so this branch is never taken. One pulse."]]}],
+ tr:[[3,"a0: 5, 4, 3, 2, 1, 0"],[4,"jumps back 4 times, falls through when a0 = 0"],[2,"beacon written 5 times"]],
+ learn:"A loop is a label plus a branch back to it. Branches compare two registers: beq, bne, blt, bge, bltu, bgeu. beqz and bnez are pseudo-instructions that compare against x0."},
+{f:3,t:"Sum the crystals",need:[WATCH],
+ b:"Add up the a1 crystal readings in the table at a0, and leave the total in t0. t1 counts how many you've done.",
+ pre:"a0 = 0x100\na1 = 4\nreadings: 17, 23, 31, 40 (doublewords)",
+ code:["    li t0, 0           # sum","    li t1, 0           # i","loop:","    @0","    ld t2, 0(a0)","    add t0, t0, t2","    @1","    addi t1, t1, 1","    @2","done:"],
+ s:[{p:"Leave when i reaches the count",o:[["blt t1, a1, done",0,"That leaves while i is still less than the count: on the very first pass. Sum: 0."],["bge t1, a1, done",1],["beq t1, a1, done",1,"Works here, since i climbs by exactly 1 from 0. bge is the safer habit: if the count were ever negative, beq wouldn't match until i wrapped around 2⁶⁴."]]},
+    {p:"Step to the next crystal",o:[["addi a0, a0, 4",0,"4 bytes is a 32-bit word. These are 8-byte doublewords, so a0 lands in the middle of crystal 0 and the misaligned ld raises an exception."],["addi a0, a0, 8",1],["addi t2, t2, 8",0,"t2 is the value you just loaded, not the address. a0 never moves, so you add crystal 0 four times: 68."]]},
+    {p:"Go around again",o:[["ret",0,"ret jumps to the address in ra. Nothing here set ra, so it leaves the loop after one pass and goes wherever ra happens to point."],["j loop",1,"j loop is shorthand for jal x0, loop: jump, and throw the return address into x0."],["beq t1, a1, loop",0,"That only loops when you're done, which is backwards. After one pass t1 is 1, so it falls into done with just crystal 0."]]}],
+ tr:[[4,"t2 = 17, 23, 31, 40"],[5,"t0 = 17, 40, 71, 111"],[3,"t1 reaches 4: exit to done with t0 = 111"]],
+ learn:"The usual loop shape: test at the top and branch out, do the work, step the pointer and the counter, jump back. blt and bge compare signed numbers; bltu and bgeu treat them as unsigned."},
+{f:4,t:"Call upon the beacon",need:[SLIP],
+ b:"main must call the pulse function with 3 pulses. pulse reads its count from the first argument register and ends with ret.",
+ pre:"ra = (whatever called main)\na0 = 0",
+ code:["main:","    @0","    @1","    # ...the spell continues here"],
+ s:[{p:"Pass 3 as the argument",o:[["li t0, 3",0,"Arguments travel in a0 through a7. pulse reads a0, which is still 0: no pulses."],["li a0, 3",1],["li ra, 3",0,"ra is the return-address register, and the call on the next line overwrites it anyway. Meanwhile a0 is still 0, so pulse runs zero times."]]},
+    {p:"Call it",o:[["j pulse",0,"j doesn't save a return address. pulse runs, hits ret, and jumps to whatever old address was in ra: main's caller, skipping the rest of main."],["call pulse",1,"call is a pseudo-instruction: auipc plus jalr through ra, which the linker may relax to jal ra, pulse when pulse is within jal's ±1 MiB reach."],["jal ra, pulse",1,"jal jumps and saves the address of the next instruction in ra. ret jumps back there."],["jal zero, pulse",0,"Saving the return address into x0 throws it away. That's exactly what j does."]]}],
+ tr:[[1,"a0 = 3"],[2,"ra = address of the next line; jump to pulse"],[3,"pulse runs 3 times, ret jumps to ra: back here"]],
+ learn:"jal saves the return address in ra and jumps. ret is really jalr x0, 0(ra): jump to the address in ra. Arguments go in a0 to a7, and results come back in a0 (and a1 for values that need two registers)."},
+{f:4,t:"A spell that calls spells",need:[SLIP,BOX],
+ b:"double_pulse calls pulse twice. Every call overwrites ra, so double_pulse must save its own return address on the stack first, and restore it before its ret. On RV64 an address is 64 bits: 8 bytes.",
+ pre:"sp = 0x80000\nra = back in main",
+ code:["double_pulse:","    @0","    @1","    call pulse","    call pulse","    @2","    @3","    ret"],
+ s:[{p:"Make room on the stack",o:[["addi sp, sp, 16",0,"The stack grows down, toward lower addresses. Adding 16 moves sp into your caller's frame, and you overwrite their saved data."],["addi sp, sp, -16",1],["addi sp, sp, -8",0,"Eight bytes would hold ra, but the RISC-V psABI requires sp to stay 16-byte aligned throughout. Stacy refuses."]]},
+    {p:"Save ra",o:[["ld ra, 8(sp)",0,"That loads stale stack data into ra, wiping out the real return address before you've saved it."],["sw ra, 8(sp)",0,"sw saves only the low 32 bits of ra. On RV64 return addresses are 64 bits, and restoring with ld would bring back 4 stale upper bytes. Save all 8 bytes with sd."],["sd ra, 8(sp)",1]]},
+    {p:"Restore ra",o:[["ld ra, 8(sp)",1],["sd ra, 8(sp)",0,"Right now ra points just after the second call pulse, inside double_pulse. Saving it overwrites the good copy, so ret jumps back to this very line: it stores, pops 16 more bytes and returns here again, climbing up through the caller's stack."],["lw ra, 8(sp)",0,"lw loads only 4 bytes and sign-extends them, so the upper half of the 64-bit return address is replaced by copies of bit 31."]]},
+    {p:"Give the space back",o:[["addi sp, sp, -16",0,"Another 16 down. Each call leaks 16 bytes of stack, and main's sp is wrong when you return."],["addi sp, sp, 16",1]]}],
+ tr:[[1,"sp = 0x7FFF0"],[2,"mem[0x7FFF8] = ra (8 bytes: back in main)"],[3,"ra = after this call; pulse runs"],[4,"ra = after this call; pulse runs"],[5,"ra = back in main again"],[6,"sp = 0x80000"],[7,"returns to main"]],
+ learn:"A function that makes calls must save ra first. On RV64, registers are 8 bytes, so frames use sd and ld. The prologue grows the stack and saves; the epilogue restores and shrinks it. sp and s0 to s11 must hold the same values when you return; ra, t and a registers are not preserved across calls, which is why a function that makes calls saves its own ra."},
+{f:5,t:"Light the HART",need:[LABK],
+ b:"Inside the ruin, the HART's lamp is memory-mapped: writing 1 to address 0x10012000 lights it.",
+ pre:"every register = 0",
+ code:["# light the heart","@0","    li t1, 1","@1"],
+ s:[{p:"Point t0 at the lamp register",o:[["li t0, 0x10012",0,"That's address 0x00010012, nowhere near the lamp. Three hex digits short."],["lui t0, 0x10012",1,"lui fills the upper 20 bits: 0x10012 shifted left 12 is 0x10012000. The low 12 bits are 0, which is exactly the address."],["addi t0, zero, 0x10012000",0,"Immediate out of range. addi holds 12 bits."],["li t0, 0x10012000",1,"The assembler turns this into lui t0, 0x10012. The low bits are zero, so it doesn't need an addi."]]},
+    {p:"Write the 1",o:[["lw t1, 0(t0)",0,"That reads the lamp register instead of writing it. The HART stays dark."],["sw t1, 0(t0)",1,"The lamp register is 32 bits wide, so sw (store word) is the right size even on RV64."],["sw t0, 0(t1)",0,"That writes the address to memory address 1. Misaligned, and not the lamp: the Codestone raises a store address-misaligned exception."]]}],
+ tr:[[1,"t0 = 0x10012000"],[2,"t1 = 1"],[3,"mem[0x10012000] = 1: the HART lights"]],
+ learn:"Memory-mapped I/O: devices answer to addresses, so an ordinary sw drives hardware. The base ISA has no I/O instructions."},
+{f:5,t:"Teach the stone to speak",need:[LABK],
+ b:"The Council listens to the speaking stone: storing a byte at 0x10013000 speaks one character. msg is a string of one-byte characters that ends with a 0 byte. Speak it.",
+ pre:"msg: 'H' 'E' 'L' 'L' 'O' 0",
+ code:["    la a0, msg         # a0 = address of the string","    lui t0, 0x10013    # t0 = speaking stone","speak:","    @0","    @1","    sb t1, 0(t0)       # speak one character","    @2","    j speak","done:","msg: .string \"HELLO\""],
+ s:[{p:"Read one character",o:[["lw t1, 0(a0)",0,"lw grabs four characters at once as one number. And after the first step a0 isn't a multiple of 4, so the Codestone raises a load address-misaligned exception."],["lbu t1, 0(a0)",1,"lbu loads one byte and fills the rest of the register with zeros."],["lb t1, 0(a0)",1,"Fine for plain ASCII. lb sign-extends, so a byte above 0x7F would come out negative; lbu is the safer habit."]]},
+    {p:"Stop at the end",o:[["bnez t1, done",0,"That leaves on the first real character. The stone says nothing."],["beqz t1, done",1],["beq t1, a0, done",0,"That compares the character with the string's address. They never match, so it runs past the 0 and recites whatever memory comes next."]]},
+    {p:"Next character",o:[["addi a0, a0, 4",0,"Characters are one byte each. Stepping 4 speaks H and O, then skips past the 0 and keeps reciting memory."],["addi a0, a0, 1",1],["addi t1, t1, 1",0,"That changes t1, which gets reloaded anyway. a0 never moves, so the stone says H forever."]]}],
+ tr:[[3,"t1 = 'H', 'E', 'L', 'L', 'O', then 0"],[5,"the stone says: HELLO"],[4,"t1 = 0: jump to done"]],
+ learn:"Strings are just bytes in memory with a 0 at the end. lb and lbu load one byte; sb stores one. la is a pseudo-instruction that builds an address, the way li builds a number."},
+{f:5,t:"Unspeak the true name",need:[LABK],needM:"incident",
+ b:"GitGuardian found the sky-relay's true name, its secret key, carved into firmware/boot.S on the public rune stone. The HART's secure element keeps the key and never lets it out: reading the doubleword at 0x10014000 gives a spell a 64-bit handle that names the key.",
+ pre:"boot.S, line 88:\napi_key: .string \"hk_live_7Qm2...\"",
+ code:["load_key:","    @0","    ret","@1"],
+ s:[{p:"Get the key into a0",o:[["la a0, api_key",0,"That's the leak itself: the true name is baked into every copy of the spell. Anyone with the binary can run strings on it."],["lui t0, 0x10014\nld a0, 0(t0)",1,"The handle is a 64-bit doubleword, so ld loads all of it. The key itself never enters a register."],["ld a0, 0x10014000",0,"The ld instruction addresses memory as offset(base) with a signed 12-bit offset, and 0x10014000 doesn't fit. Build the address with lui first."]]},
+    {p:"And the carved line?",o:[["api_key: .string \"hk_live_7Qm2...\"",0,"The string still ships in the binary even if nothing reads it. GitGuardian keeps the incident open."],["api_key: .string \"aGtfbGl2ZV83UW0y...\"  # base64",0,"Encoding isn't encryption. Base64 comes apart in one command, and the key still ships in every binary."],["# (deleted: the key stays in the secure element)",1]]}],
+ tr:[[1,"t0 = 0x10014000; a0 = the key's handle from the secure element"],[3,"no true name left in the binary"]],
+ learn:"Taking the key out of the code stops the next leak. It doesn't undo this one: the old key is still in git history and in every copy people downloaded. Gigi will tell you what comes next."}];
+
+/* Mnemo's worked examples: the same idea as each spell, on a different problem */
+const EX=[
+ ["Put 9 in t3 and copy it to t4:","li t3, 9\nmv t4, t3"],
+ ["Three ways to zero t5. They're all the same instruction underneath:","li   t5, 0\nmv   t5, zero\naddi t5, zero, 0   # what both really are"],
+ ["t0 = t1 minus t2, then add 10:","sub  t0, t1, t2\naddi t0, t0, 10"],
+ ["Load 70000 (0x11170): upper part 0x11 = 17, low part 0x170 = 368:","lui   t1, 17\naddiw t1, t1, 368\n# or just: li t1, 70000"],
+ ["A doubleword table starts at s0. Load doubleword 1 into t3:","ld t3, 8(s0)       # doubleword 1 is 1 × 8 = 8 bytes in"],
+ ["Double doubleword 0 of the table at s0, in place:","ld  t3, 0(s0)\nadd t3, t3, t3\nsd  t3, 0(s0)"],
+ ["Load doubleword number a2 from the table at s0:","slli t4, a2, 3     # a2 × 8\nadd  t4, s0, t4    # base + offset\nld   t5, 0(t4)"],
+ ["Count t0 up from 0 to 3:","    li   t0, 0\n    li   t1, 3\nup:\n    addi t0, t0, 1\n    blt  t0, t1, up"],
+ ["Add 1 to each of the a1 doublewords in the table at a0:","    li   t1, 0\nnext:\n    bge  t1, a1, end\n    ld   t2, 0(a0)\n    addi t2, t2, 1\n    sd   t2, 0(a0)\n    addi a0, a0, 8\n    addi t1, t1, 1\n    j    next\nend:"],
+ ["Call square with 7; the answer comes back in a0:","li   a0, 7\ncall square\nmv   s0, a0"],
+ ["A frame that keeps ra and s0:","addi sp, sp, -16\nsd   ra, 8(sp)\nsd   s0, 0(sp)\n# ...calls...\nld   s0, 0(sp)\nld   ra, 8(sp)\naddi sp, sp, 16\nret"],
+ ["Send the value 7 to a device at 0x20005000:","lui t2, 0x20005\nli  t3, 7\nsw  t3, 0(t2)"],
+ ["Count the characters of the string at a0:","    li   t2, 0\ncount:\n    lbu  t1, 0(a0)\n    beqz t1, counted\n    addi t2, t2, 1\n    addi a0, a0, 1\n    j    count\ncounted:"],
+ ["Read a doubleword from a device at 0x30001000:","lui t0, 0x30001\nld  a0, 0(t0)\n# and never keep a secret as a .string in the code"]];
+
+/* ============================== the lessons ==============================
+   Each guardian teaches before they test. A page is a bit of story, the theory in plain words,
+   an example or diagram, and sometimes a quick check you answer before turning the page. */
+const BITS=(cells)=>`<table class="bits"><tbody><tr>${cells.map(([n,w,c])=>`<td style="width:${w/32*100}%" class="${c||""}">${esc(n)}<br><small>${w} bits</small></td>`).join("")}</tr></tbody></table>`;
+const LESSONS=[
+{t:"What a spell is",who:"Mnemo",lk:"mnemo",role:"Spirit of the Codestone",
+ ref:[["one instruction","One small step: 32 bits, 4 bytes, in RV32I and RV64I"],["pc","The program counter: address of the next instruction"]],
+ pages:[
+ {story:"The Codestone warms in your hand, and a small voice clears its throat. “At last, an apprentice. I'm Mnemo. I live in the stone, and I remember the short names for things. You've heard of RISC-V, I'm told. Good. Tonight you'll learn to speak it.”",
+  theory:"<p>The HART, like every processor, does only very small things: add two numbers, copy a number, fetch a number from memory, jump somewhere else. Each small thing is one <b>instruction</b>. A program, or in Riscovia a spell, is a list of instructions run one after another.</p><p>The processor reads instructions as <b>machine code</b>: plain 32-bit numbers. Nobody wants to write those, so we write <b>assembly</b>: one readable line per instruction, like <code>add a0, a0, a1</code>. A program called the <b>assembler</b> turns each line into its 32-bit number.</p>",
+  code:"add a0, a0, a1      # assembly: what you write\n0x00B50533          # machine code: what the HART reads"},
+ {story:"“Every instruction the HART understands is exactly 32 bits long,” says Mnemo. “Four bytes. That's why Percy at the crossroads counts in fours.”",
+  theory:"<p>The HART keeps one special register, the <b>program counter</b> (pc). It holds the address of the next instruction. Over and over, the HART:</p><ol><li><b>Fetches</b> the 4-byte instruction at pc.</li><li><b>Decodes</b> it: which operation, which registers, which number.</li><li><b>Executes</b> it, and moves pc on by 4.</li></ol><p>Unless an instruction says otherwise, the next one runs next. Jumps and branches are the instructions that say otherwise: you'll meet them at Loop Falls.</p>",
+  code:"pc = 0x00   add  ...\npc = 0x04   addi ...\npc = 0x08   sd   ...     # each step: pc + 4",
+  check:{q:"The Codestone's registers are 64 bits wide. How many bytes long is one RV64I instruction?",o:["2","4","8","16"],a:1,why:"Still 4. RV64 widens the registers to 64 bits, but every base instruction stays 32 bits long, so pc still steps by 4."}},
+ {story:"“Last thing before you go,” says Mnemo. “RV64I is the name of the HART's spellbook. RV for RISC-V, 64 for the 64-bit registers, I for the base integer instructions. No multiply, no floating point. Small enough to learn in one night.”",
+  theory:"<p>RISC-V is built in layers. <b>RV64I</b> is the 64-bit base: integer arithmetic, loads and stores, branches, jumps. It's the RV32I base widened to 64 bits, plus a handful of instructions for working with 32-bit values. Extra letters add more: M for multiply and divide, F and D for floating point, C for compressed 2-byte forms of common instructions. The Codestone has only the base, so every spell tonight uses RV64I.</p><p>Some lines you'll write aren't real instructions at all. <b>Pseudo-instructions</b> like <code>li</code> and <code>mv</code> are shorthand the assembler turns into real ones. I'll point them out as we go.</p>",
+  check:{q:"What does the 64 in RV64I describe?",o:["The number of instructions","The width of each register, in bits","The number of registers"],a:1,why:"XLEN, the register width, is 64. There are still 32 registers, and instructions are still 32 bits long."}}]},
+{t:"The register file",who:"Regina File",lk:"regina",role:"Royal Archivist · Village Square",
+ ref:[["li rd, imm","Load a constant into rd (pseudo)"],["mv rd, rs","Copy rs into rd (pseudo)"],["x0 / zero","Always 0; writes are discarded"]],
+ pages:[
+ {story:"Regina leads you to her tower of drawers. “Thirty-two drawers, apprentice. Each holds exactly one number of 64 bits. These are the HART's <b>registers</b>, and every spell does its work in them.”",
+  theory:"<p>RISC-V gives you <b>32 integer registers</b>, x0 to x31. On RV64 each is <b>64 bits</b> wide (on RV32, 32 bits). Memory holds far more, but RISC-V is a <b>load-store</b> architecture: only loads and stores access memory, and arithmetic instructions operate on registers (plus, for the immediate forms, a constant inside the instruction). To work on a number from memory, you load it into a register first.</p>",
+  diagram:`<table class="drawers"><tbody>${[0,1,2,3].map(r=>"<tr>"+[0,1,2,3,4,5,6,7].map(c=>`<td>x${r*8+c}</td>`).join("")+"</tr>").join("")}</tbody></table>`},
+ {story:"“Read every spell line the same way,” says Regina. “The operation first. Then the drawer that gets <i>written</i>. Then the drawers or numbers it reads. Destination first. Always.”",
+  theory:"<p>The pattern is <code>op rd, rs1, rs2</code>: <b>rd</b> is the destination register, <b>rs1</b> and <b>rs2</b> are the sources. Two shorthands you'll use constantly:</p><ul><li><code>li rd, 5</code>: load immediate. Put the constant 5 into rd.</li><li><code>mv rd, rs</code>: move. Copy rs into rd. rs is unchanged; despite the name, nothing moves out.</li></ul>",
+  code:"li t3, 9       # t3 = 9\nmv t4, t3      # t4 = t3 (both now 9)",
+  check:{q:"After mv a1, a0 runs, which register has changed?",o:["a0","a1","Both"],a:1,why:"Destination first: mv a1, a0 writes a1. a0 is only read."}},
+ {story:"Regina points out the window at the old well. “Drawer x0 isn't really a drawer. It's Zero's Well. Read it and you get 0. Write to it and the number vanishes. It sounds useless. It's the most useful drawer I have.”",
+  theory:"<p><b>x0 is hardwired to zero.</b> Because a zero is always on hand, RISC-V needs fewer instructions. For a small constant, <code>li a0, 5</code> assembles to <code>addi a0, x0, 5</code> (0 + 5). <code>mv a1, a0</code> is <code>addi a1, a0, 0</code>. Writing to x0 isn't an error; the result is simply thrown away.</p>",
+  code:"li a0, 5      # really: addi a0, x0, 5\nmv a1, a0     # really: addi a1, a0, 0\nli x0, 7      # legal; no register changes"},
+ {story:"“Last, the names,” says Regina. “Abby the scribe has a card. The HART only knows numbers, but people call each drawer by what it's for. Learn the names: every spell in this kingdom uses them.”",
+  theory:"<p>The <b>ABI names</b> come from the calling convention, the agreement about how spells share registers:</p><ul><li><b>a0 to a7</b>: arguments in, results out</li><li><b>t0 to t6</b>: temporaries, free to scribble on</li><li><b>s0 to s11</b>: saved, must be put back</li><li><b>ra</b> (return address), <b>sp</b> (stack pointer), <b>zero</b> (x0)</li></ul><p>You'll see why t and s differ at the market and the castle. For now: s1 and x9 are the same drawer, just two names.</p>",
+  check:{q:"What's in x0 after li x0, 42?",o:["42","0","It traps"],a:1,why:"Writes to x0 are discarded. It always reads 0."}}]},
+{t:"Arithmetic and immediates",who:"Imelda Mediate",lk:"imelda",role:"Royal Treasurer · Market of Immediates",
+ ref:[["add rd, rs1, rs2","rd = rs1 + rs2 (64-bit)"],["sub rd, rs1, rs2","rd = rs1 - rs2 (64-bit)"],["addi rd, rs1, imm","rd = rs1 + imm (-2048 to 2047)"],["lui rd, imm","rd = imm << 12, sign-extended to 64 bits"],["addw / subw / addiw","32-bit math, result sign-extended to 64"]],
+ pages:[
+ {story:"Imelda doesn't look up from her ledger. “Gold comes in two kinds of purse, apprentice. Gold in a register, and gold written right on the order slip. Learn the difference or go broke.”",
+  theory:"<p>Arithmetic comes in two forms. The <b>register form</b> combines two registers: <code>add rd, rs1, rs2</code> and <code>sub rd, rs1, rs2</code>. The <b>immediate form</b> combines a register with a constant written inside the instruction itself: <code>addi rd, rs1, imm</code>. The i means immediate.</p><p>Order matters for sub: <code>sub t0, t1, t2</code> is t1 minus t2.</p>",
+  code:"sub t0, t1, t2     # t0 = t1 - t2\naddi t0, t0, 10    # t0 = t0 + 10",
+  check:{q:"sub a0, a1, a2 computes…",o:["a1 - a2","a2 - a1","a0 - a1 - a2"],a:0,why:"rd = rs1 - rs2: the first source minus the second."}},
+ {story:"“Now, my famous limit.” Imelda taps the banner: MAX 2047. “Every order slip is 32 bits. The operation takes some, the drawer numbers take some. What's left for the gold is twelve bits.”",
+  theory:"<p>Here's an addi, bit by bit. The constant gets only <b>12 bits</b>, and it's signed, so it ranges from <b>-2048 to 2047</b>.</p>",
+  diagram:BITS([["imm",12,"hl"],["rs1",5],["funct3",3],["rd",5],["opcode",7]]),
+  after:"<p>Negative numbers use <b>two's complement</b>: -3 in the 12-bit immediate field is 0xFFD, and the hardware sign-extends it, so on RV64 the register ends up holding 0xFFFFFFFFFFFFFFFD. You don't have to do that by hand; writing <code>-3</code> is enough.</p>"},
+ {story:"“And no, there is no subi,” says Imelda. “Look it up: the spellbook has none. addi takes a signed number, so addi with a minus sign already does the job.”",
+  theory:"<p>To subtract a constant, add its negative: <code>addi a0, a0, -3</code>. The base ISA defines no subi. addi's immediate is signed (-2048 to 2047), so the same instruction covers adding and subtracting a constant.</p>",
+  code:"addi a0, a0, -3    # a0 = a0 - 3\nsubi a0, a0, 3     # error: no such instruction",
+  check:{q:"What does addi t0, t0, -1 do?",o:["Sets t0 to -1","Subtracts 1 from t0","Nothing"],a:1,why:"t0 = t0 + (-1): it subtracts 1."}},
+ {story:"“So how do I pay out a big sum, like 70000?” Imelda smiles for the first time. “Two slips. One for the big part, one for the change.”",
+  theory:"<p><b>lui</b> (load upper immediate) puts a 20-bit number into bits 12 to 31 of a register and zeros the bottom 12. On RV64 it then <b>sign-extends</b> bit 31 across the upper 32 bits. Then <code>addiw</code> adds a sign-extended 12-bit immediate for the low part, working on the low 32 bits and sign-extending the result.</p><p>70000 is 0x11170: upper part 0x11 = 17, low part 0x170 = 368. <code>li t1, 70000</code> writes both lines for you. (If the low part is 0x800 or more, the add would subtract, so the assembler bumps the upper part by one. And a full 64-bit constant takes a longer sequence. More reasons to let li do it.)</p>",
+  code:"lui   t1, 17         # t1 = 17 × 4096 = 69632\naddiw t1, t1, 368    # t1 = 70000\nli    t1, 70000      # the same two lines, written for you",
+  check:{q:"Why can't addi t0, zero, 70000 work?",o:["70000 is too big for a 12-bit immediate","addi can't read zero","70000 is odd"],a:0,why:"addi's constant must fit in -2048 to 2047. Bigger numbers need lui first."}},
+ {story:"Imelda pulls out two ledgers, one twice as wide as the other. “The crown keeps its gold in big 64-bit purses. But the old village accounts are kept in 32-bit purses, and they must overflow exactly the way they always have.”",
+  theory:"<p>On RV64, <code>add</code>, <code>sub</code> and <code>addi</code> work on all 64 bits. For 32-bit values, like a C <code>int</code>, RV64I adds <b>W instructions</b>: <code>addw</code>, <code>subw</code>, <code>addiw</code>, and 32-bit shifts like <code>sllw</code>. Each one works on the low 32 bits only, then <b>sign-extends</b> the 32-bit result to fill the 64-bit register.</p><p>RISC-V vocabulary is fixed whatever the register width: a <b>word</b> is always 32 bits, and a <b>doubleword</b> is 64.</p>",
+  code:"li    t0, 0x7FFFFFFF   # biggest 32-bit int\naddiw t1, t0, 1        # t1 = -2147483648: wraps like a 32-bit int\naddi  t2, t0, 1        # t2 = 2147483648: fine in 64 bits",
+  check:{q:"On RV64, which instruction adds two 32-bit ints the way a 32-bit machine would?",o:["add","addw","addi"],a:1,why:"addw adds the low 32 bits and sign-extends the 32-bit result, so it overflows exactly like a 32-bit int."}}]},
+{t:"Memory, loads and stores",who:"Lou Ward",lk:"lou",role:"Dwarf quartermaster · Crystal Caves",
+ ref:[["ld rd, off(rs1)","rd = 64-bit doubleword at rs1 + off"],["sd rs2, off(rs1)","Store rs2's doubleword at rs1 + off"],["lw / lwu / sw","32-bit word: load sign- or zero-extended, store"],["slli rd, rs1, n","rd = rs1 << n (× 2ⁿ, n up to 63)"]],
+ pages:[
+ {story:"Lou swings his lantern along the shelves. “Memory's one long shelf, apprentice. Every slot holds one byte, and every slot has a number: its address. Count from zero, count every byte.”",
+  theory:"<p>Memory is a row of <b>bytes</b>, each with an address. A <b>word</b> is 4 bytes and a <b>doubleword</b> is 8, so a table of doublewords sits at 0x100, 0x108, 0x110, and so on. The Codestone is <b>little-endian</b>: the lowest byte of a value sits at the lowest address. (The spec allows little- or big-endian memory systems; the standard RVA23 profiles require little-endian.)</p>",
+  diagram:`<table class="mem"><thead><tr><th scope="col">Address</th><td>0x100</td><td>…</td><td>0x107</td><td>0x108</td><td>…</td><td>0x10F</td><td>0x110</td><td>…</td></tr></thead><tbody><tr><th scope="row">Doubleword</th><td colspan="3" class="hl">crystal 0</td><td colspan="3">crystal 1</td><td colspan="2" class="hl">crystal 2…</td></tr></tbody></table>`,
+  check:{q:"A doubleword table starts at 0x200. Where does doubleword 2 start?",o:["0x202","0x208","0x210"],a:2,why:"Doubleword 2 is 2 × 8 = 16 bytes in: 0x200 + 16 = 0x210."}},
+ {story:"“My dwarves don't do sums on the shelves,” says Lou. “You take a crystal down, work on it at the bench, and put it back. That's the rule here, and it's the rule in the HART.”",
+  theory:"<p>RISC-V is a <b>load-store architecture</b>: only loads and stores access memory, and arithmetic instructions operate only on registers.</p><ul><li><code>ld rd, off(rs1)</code>: load the doubleword at rs1 + off into rd.</li><li><code>sd rs2, off(rs1)</code>: store rs2 into the doubleword at rs1 + off.</li><li>Smaller sizes: <code>lw</code>/<code>sw</code> for 32-bit words (lw sign-extends to 64 bits, <code>lwu</code> zero-extends), <code>lh</code>/<code>sh</code> for halfwords, <code>lb</code>/<code>sb</code> for bytes.</li></ul><p>The <b>off(base)</b> form adds a sign-extended 12-bit constant to a base register. Watch the stores: unlike every instruction so far, their first register is read, not written. It's the value being stored.</p>",
+  code:"ld  t3, 0(s0)      # t3 = doubleword at s0\nadd t3, t3, t3     # double it, in a register\nsd  t3, 0(s0)      # put it back",
+  check:{q:"In sd t3, 8(s0), what is written to memory?",o:["The value in t3","The value in s0","The number 8"],a:0,why:"sd stores its first register. 8(s0) is the address."}},
+ {story:"“One more rule,” Lou says. “A crystal starts on a shelf number that divides by eight. Grab one halfway along and the whole rack comes down.”",
+  theory:"<p><b>Alignment</b>: a value should sit at an address that's a multiple of its size: 8 for a doubleword, 4 for a word. On the Codestone, a misaligned ld, sd, lw or sw raises an address-misaligned exception. (The spec lets the execution environment choose: misaligned accesses may be handled in hardware, emulated by an invisible trap handler, or raise an exception. Portable code can't count on them working.)</p><p>To reach doubleword <i>i</i> of a table, you need base + i × 8. The Codestone has no multiply, but shifting left by 3 bits multiplies by 8: <code>slli</code> (shift left logical immediate). On RV64 a shift amount can be 0 to 63.</p>",
+  code:"slli t4, a2, 3     # t4 = a2 × 8\nadd  t4, s0, t4    # t4 = address of doubleword a2\nld   t5, 0(t4)     # load it",
+  check:{q:"slli t0, t0, 3 multiplies t0 by…",o:["3","6","8"],a:2,why:"Each shift left doubles: 3 shifts is × 2 × 2 × 2 = 8."}}]},
+{t:"Branches and loops",who:"Bea Nee",lk:"bea",role:"Ferrywoman of the Branching River · Loop Falls",
+ ref:[["beq / bne rs1, rs2, L","Jump to L if equal / not equal"],["blt / bge rs1, rs2, L","Jump if less than / greater or equal (signed)"],["beqz / bnez rs, L","Compare with zero (pseudo)"],["j L","Always jump: jal x0, L (pseudo)"]],
+ pages:[
+ {story:"Bea leans on her pole as the river splits around a rock. “Most days the river just flows, apprentice: one instruction, then the next. But at a fork, the water asks a question. Which way depends on the answer.”",
+  theory:"<p>Normally pc moves on by 4. A <b>branch</b> compares two registers and, if the test is true, changes pc to another place instead. That place is named by a <b>label</b>: a name followed by a colon, which the assembler turns into an address.</p><ul><li><code>beq</code> / <code>bne</code>: equal, not equal</li><li><code>blt</code> / <code>bge</code>: less than, greater or equal (signed)</li><li><code>bltu</code> / <code>bgeu</code>: the same, unsigned</li></ul>",
+  code:"    bge t0, t1, big    # if t0 >= t1, go to big\n    li  a0, 0          # otherwise this runs\nbig:\n    ..."},
+ {story:"“A branch that points back upstream,” Bea says, nodding at the whirlpool, “makes a loop. Poor Lupe found one with no way out.”",
+  theory:"<p>A <b>loop</b> is a label plus a branch back to it. The safe shape has five parts:</p><ol><li><b>Set up</b> a counter.</li><li><b>Test</b>: leave if you're done.</li><li><b>Work</b>.</li><li><b>Step</b> the counter (and any pointer).</li><li><b>Jump back</b> to the test.</li></ol><p><code>j label</code> always jumps. It's really <code>jal x0, label</code>: jump, and throw the return address into x0.</p>",
+  code:"    li  t1, 0          # set up\nnext:\n    bge t1, a1, end    # test\n    ...                # work\n    addi t1, t1, 1     # step\n    j   next           # jump back\nend:",
+  check:{q:"In that loop, with a1 = 3, how many times does the work run?",o:["2","3","4"],a:1,why:"t1 goes 0, 1, 2 (work runs each time), then t1 = 3 and bge leaves. Three times."}},
+ {story:"“Two ways to drown,” Bea warns. “A loop whose test is never true, like Lupe's. And a loop that tests the wrong thing and stops one lap early or late. Check both before you cast.”",
+  theory:"<p>Shorthand that compares against x0: <code>beqz rs, L</code> and <code>bnez rs, L</code>. A countdown loop is often just a decrement and a <code>bnez</code> back to the top.</p><p><b>Watch for:</b> branches that can never be taken (<code>bne a0, a0</code>), a test that leaves too early (<code>blt</code> where you meant <code>bge</code>), and stepping a pointer by the wrong size.</p>",
+  code:"    li  t0, 0\n    li  t1, 3\nup:\n    addi t0, t0, 1\n    blt  t0, t1, up    # loops while t0 < 3: runs 3 times",
+  check:{q:"Which instruction never jumps?",o:["beq a0, a0, L","bne a0, a0, L","j L"],a:1,why:"a0 always equals itself, so bne a0, a0 is never taken. (beq a0, a0 always is.)"}}]},
+{t:"Functions and the stack",who:"King Jay Al",lk:"jay",role:"King of Riscovia · Castle Riscovia",
+ ref:[["jal ra, f / call f","Jump to f, save the return address in ra"],["ret","Jump back to ra: jalr x0, 0(ra)"],["addi sp, sp, -16","Open a stack frame"],["sd ra, 8(sp) / ld ra, 8(sp)","Save and restore ra (8 bytes on RV64)"]],
+ pages:[
+ {story:"The King adjusts his crown. “A king doesn't walk to every village. He sends for people, they come, and then they go home. To go home, they must remember where home was. That's what Ray is for.”",
+  theory:"<p>A <b>function</b> is a spell you can call from anywhere. <code>jal ra, f</code> (jump and link) jumps to f and saves the address of the next instruction, pc + 4, in <b>ra</b>, the return address. <code>call f</code> is an assembler pseudo-instruction for the same job (auipc + jalr, which the linker may relax to a single jal). When f finishes, <code>ret</code> jumps back to ra. It's really <code>jalr x0, 0(ra)</code>.</p>",
+  code:"    li   a0, 7\n    call square      # ra = next line, jump to square\n    mv   s0, a0      # square's answer came back in a0",
+  check:{q:"What does jal ra, f save in ra?",o:["The address of f","The address of the instruction after the jal","The value in a0"],a:1,why:"jal saves pc + 4: where to come back to."}},
+ {story:"“Everyone in my kingdom follows the same courtesies,” says the King. “Without them, every visit is a mess.”",
+  theory:"<p>The <b>calling convention</b> is that set of courtesies:</p><ul><li>Arguments go in <b>a0 to a7</b>. Results come back in <b>a0</b> (and a1).</li><li><b>t</b> and <b>a</b> registers, and ra, are not preserved across calls: any call may change them. If you need one after a call, save it yourself. (Tess at the market learned this the hard way.)</li><li><b>s0 to s11</b> and <b>sp</b> are preserved across calls (<b>callee-saved</b>): a function that changes them must put them back before returning. (Like Sal's vault.)</li><li>gp and tp are set up by the system; ordinary code leaves them alone.</li></ul>",
+  check:{q:"You need t2's value after calling a function. What's true?",o:["t2 is safe: functions never touch it","The function may overwrite t2, so save it or use an s register","t2 is returned in a0"],a:1,why:"t registers are caller-saved: any call may change them."}},
+ {story:"“Now, Stacy's tower,” says the King. “When someone I've called sends for someone else, Ray's note gets overwritten. So they write their own note and leave it in a crate on Stacy's stack, then take it back before they leave.”",
+  theory:"<p>The <b>stack</b> is memory each function can borrow. It <b>grows down</b>, toward lower addresses, and sp holds the lowest address currently in use. A function that calls others must save ra, because the inner jal overwrites it.</p><p><b>Prologue:</b> open a frame and save. <b>Epilogue:</b> restore, close the frame, ret. The psABI requires sp to be 16-byte aligned on entry to a function and to stay aligned throughout, so frames come in multiples of 16 bytes.</p>",
+  code:"f:  addi sp, sp, -16   # open a 16-byte frame\n    sd   ra, 8(sp)     # save ra (8 bytes)\n    sd   s0, 0(sp)     # save s0 if f uses it\n    ...                # calls are safe now\n    ld   s0, 0(sp)\n    ld   ra, 8(sp)\n    addi sp, sp, 16    # close the frame\n    ret",
+  diagram:`<table class="mem"><tbody><tr><th scope="row">sp + 16</th><td>caller's frame</td></tr><tr><th scope="row">sp + 8</th><td class="hl">saved ra (8 bytes)</td></tr><tr><th scope="row">sp + 0</th><td class="hl">saved s0 (8 bytes)</td></tr></tbody></table>`,
+  check:{q:"Why must a function that calls another save ra first?",o:["The inner call overwrites ra","ra is needed for arguments","sp would be misaligned"],a:0,why:"Every jal ra writes ra. Without a saved copy, ret would jump to the instruction after the inner call, back inside the function itself."}}]},
+{t:"Devices and true names",who:"Gigi",lk:"gigi",role:"The GitGuardian spirit of the starship",
+ ref:[["lbu / lb rd, off(rs1)","Load one byte (zero- / sign-extended)"],["sb rs2, off(rs1)","Store one byte"],["la rd, label","Load an address (pseudo)"]],
+ pages:[
+ {story:"Gigi flickers beside the console. “The HART's lamp, its speaking stone, its secret vault: none of them are instructions, apprentice. They're addresses.”",
+  theory:"<p><b>Memory-mapped I/O</b>: devices answer at fixed addresses. Storing to the lamp's address lights it; loading from a device's address reads it. No special instructions, just ordinary loads and stores. These device addresses are too big for a 12-bit offset, so you build them with <code>lui</code>. Use the access size the device expects: a 32-bit device register takes <code>sw</code>, even on RV64.</p>",
+  code:"lui t2, 0x20005    # t2 = 0x20005000, a device\nli  t3, 7\nsw  t3, 0(t2)      # send it the value 7"},
+ {story:"“The speaking stone takes one letter at a time,” says Gigi. “And a message is just letters in a row, with a zero at the end so you know when to stop.”",
+  theory:"<p>A <b>string</b> is bytes in memory, one per character, ending with a 0 byte. <code>lbu</code> loads one byte (zero-extended), <code>lb</code> loads one byte (sign-extended), and <code>sb</code> stores one. Step through a string 1 byte at a time. <code>la rd, label</code> builds a label's address, the way li builds a number.</p>",
+  code:"    li  t2, 0\ncount:\n    lbu t1, 0(a0)      # next character\n    beqz t1, counted   # 0 byte: end of string\n    addi t2, t2, 1\n    addi a0, a0, 1     # 1 byte per character\n    j   count\ncounted:",
+  check:{q:"How do you know where a string ends?",o:["Its length is stored before it","A 0 byte follows the last character","It always ends at a multiple of 4"],a:1,why:"Strings like these are null-terminated: a 0 byte marks the end."}},
+ {story:"Gigi's light dims. “And now the true name. Someone wrote the sky-relay's secret key into a spell as a string. Spells get copied, apprentice. Every copy carries the name.”",
+  theory:"<p>Anything in source code or a binary is <b>readable by whoever has it</b>: a string in <code>.rodata</code> shows up with one <code>strings</code> command, and base64 isn't protection. Secrets belong in a <b>secure element</b> or vault, outside the code. The HART's secure element never lets the key out: it gives a spell a <b>handle</b>, a number that names the key, and does the signing itself.</p><p>If a secret was ever committed, deleting the line isn't enough: it lives in git history and in every copy. <b>Revoke</b> it, <b>rotate</b> to a new one, then <b>resolve</b> the incident. GitGuardian finds these leaks and tracks that remediation.</p>",
+  code:"lui t0, 0x10014     # the secure element\nld  a0, 0(t0)       # a 64-bit handle for the key; the key stays inside\n# never:  api_key: .string \"hk_live_...\"",
+  check:{q:"A key sits in .rodata as a string. Who can read it?",o:["Only the HART","Anyone with a copy of the binary","Nobody: it's compiled"],a:1,why:"Strings in a binary are plainly readable. The key ships with every copy."}}]}];
+
+/* ============================== the architecture layer ==============================
+   Archie Tekt drew the HART's blueprints. Mnemo teaches how to write a spell; Archie teaches
+   why RISC-V was designed the way it was: what a freshman architecture course covers alongside
+   an assembly course. He adds a page to every guardian's lesson, gives one required lesson,
+   and two optional seminars at his hut in the Whispering Wood. */
+const ARCHIE={who:"Archie Tekt",lk:"archie",role:"Ghost of the starship's chief architect",label:"Why RISC-V works this way"};
+LESSONS.push(
+{t:"Why RISC-V",who:"Archie Tekt",lk:"archie",role:"Ghost of the starship's chief architect",
+ ref:[["ISA","The contract: instructions, registers, memory model"],["RISC","Simple, regular instructions; load-store design"],["hart","A hardware thread: its own pc and registers"]],
+ pages:[
+ {story:"A second voice rises from the Codestone, older and dustier than Mnemo's. “Ahem. Archie Tekt. I drew the HART's blueprints, back when this kingdom was a starship. Mnemo will teach you how to write spells. I'll teach you why the machine was built to understand them. If you're studying architecture alongside assembly, I'm the other half of your course.”",
+  label:"The architecture",
+  theory:"<p>An <b>instruction set architecture</b> (ISA) is a contract between software and hardware. It lists the instructions, the registers, how memory is addressed, and what each instruction must do. It says nothing about <i>how</i> the chip does it.</p><p>A <b>microarchitecture</b> is one way of building that contract: how many pipeline stages, how big the caches are, how fast the clock runs. A tiny sensor chip and a big server chip can both implement RV64I, and the same machine code runs on both.</p>",
+  code:"Software  (your spells, the compiler, the OS)\n--------  the ISA: RV64I  ---------------------\nHardware  (one microarchitecture: the HART)",
+  check:{q:"Two chips implement the same ISA but are built very differently. What's true?",o:["They need different machine code","The same machine code runs on both","Only one of them can be RISC-V"],a:1,why:"The ISA is the contract. Any chip that honors it runs the same programs; how it's built is the microarchitecture."}},
+ {story:"“In my day there were two schools of shipbuilders,” Archie says. “One built machines that could do anything in one enormous instruction. The other built machines that did small things very, very fast. I was the second school.”",
+  label:"The architecture",
+  theory:"<p><b>CISC</b> (complex instruction set computer), like x86, has many instructions, some doing several things at once, and instructions from 1 to 15 bytes long. Arithmetic can read memory directly.</p><p><b>RISC</b> (reduced instruction set computer) keeps instructions simple and regular:</p><ul><li>In the base ISAs, every instruction is 32 bits, on RV32 and RV64 alike. (The optional C extension adds 16-bit forms, and the encoding leaves room for longer instructions.)</li><li>Only loads and stores touch memory; arithmetic uses registers.</li><li>Many registers (32), so values stay close.</li><li>A few regular instruction formats, so decoding is simple.</li></ul><p>Simple, regular instructions are easy to <b>pipeline</b>: the chip works on several at once, each at a different stage. The compiler builds big jobs out of small steps.</p>",
+  check:{q:"Which of these is a RISC trait?",o:["Instructions of many different lengths","Arithmetic that reads memory directly","Only loads and stores access memory"],a:2,why:"Load/store design is a RISC hallmark. Variable lengths and memory-operand arithmetic are CISC traits."}},
+ {story:"“And the V?” Archie chuckles. “It marks the fifth major RISC design from UC Berkeley, after RISC-I, RISC-II, SOAR and SPUR. It was designed for research and education, and then published as a free and open ISA for anyone to implement.”",
+  label:"The architecture",
+  theory:"<p>RISC-V is an <b>open standard ISA</b>. The specifications are freely available, and anyone can build a RISC-V chip, or study one, without licensing the ISA. x86 and Arm are proprietary ISAs. RISC-V International, a nonprofit, maintains the specifications.</p><p>It's <b>modular</b>: a small base plus optional extensions. You'll see names like these:</p><ul><li><b>RV32I</b> / <b>RV64I</b>: 32- or 64-bit base integer ISA</li><li><b>M</b> multiply and divide, <b>A</b> atomics, <b>F</b> and <b>D</b> floating point, <b>C</b> compressed 16-bit instructions, <b>V</b> vectors</li><li><b>G</b>: shorthand for IMAFD plus Zicsr and Zifencei, as in RV64GC</li></ul><p>The ratified base ISAs are RV32I, RV64I, RV32E and RV64E. The Codestone is plain RV64I, which is why there's no <code>mul</code> tonight. RV64I is also the mandatory base of the RVA23 application profiles, the target for application processors running rich operating systems.</p>",
+  check:{q:"What most sets RISC-V apart from x86 and Arm?",o:["It's an open standard anyone can implement","It has no registers","It only runs at 32 bits"],a:0,why:"RISC-V is a free and open ISA. Its ratified bases are 32- and 64-bit; the spec leaves room for a future RV128I."}},
+ {story:"“And why 64?” Archie taps the Codestone. “Because 32-bit addresses run out at 4 GiB, and the HART needed more. But we kept the instructions exactly as they were.”",
+  label:"The architecture",
+  theory:"<p>The register width is called <b>XLEN</b>. RV64I sets XLEN to 64: every integer register is 64 bits, and so is the address space. What doesn't change matters as much:</p><ul><li>Instructions stay <b>32 bits</b>, with the same formats and the same 12-bit immediates.</li><li>There are still <b>32 registers</b>.</li><li>A <b>word</b> is still 32 bits; the 64-bit unit is a <b>doubleword</b>, with its own <code>ld</code> and <code>sd</code>.</li><li>For 32-bit math there are <b>W instructions</b> (<code>addw</code>, <code>addiw</code>, <code>sllw</code>…) that sign-extend their results.</li></ul><p>With virtual memory on, RV64 systems don't translate all 64 bits: the privileged spec defines Sv39, Sv48 and Sv57, with 39-, 48- and 57-bit virtual addresses.</p>",
+  check:{q:"Going from RV32I to RV64I, what stays the same?",o:["Register width","The 32-bit instruction length","Address width"],a:1,why:"Registers and addresses grow to 64 bits; instructions stay 32 bits long, with the same formats."}},
+ {story:"Archie's voice softens. “One last word, since you carry a piece of it. We named the crystal after a word in the spec.”",
+  label:"The architecture",
+  theory:"<p>In RISC-V, a <b>hart</b> is a <b>hardware thread</b>: one independent stream of instructions, with its own pc and its own registers. In the spec's terms, a <b>core</b> is a component with its own instruction fetch unit, and a core may support several harts through multithreading. A chip can have many cores. When the spec describes what a hart does, it means that one stream.</p><p>The HART in Riscovia is one hart: one pc, thirty-two registers, one spell at a time. If you want more theory later, find my hut in the Whispering Wood. I teach two seminars there: traps and privilege, and pipelines.</p>",
+  check:{q:"What is a hart?",o:["A memory chip","A hardware thread with its own pc and registers","A kind of instruction"],a:1,why:"Hart is RISC-V's word for a hardware thread."}}]},
+{t:"Seminar: traps, modes and CSRs",who:"Archie Tekt",lk:"archie",role:"Seminar in the Whispering Wood",
+ ref:[["trap","Jump to a handler on an exception or interrupt"],["mcause / mepc","CSRs: why the trap happened, where it happened"],["M / S / U mode","Machine, supervisor, user privilege"]],
+ pages:[
+ {story:"Archie's hut is full of blueprints pinned to tree trunks. “Every time you've died tonight,” he says cheerfully, “the HART wrote down why. Let's read the notes.”",label:"The architecture",
+  theory:"<p>When an instruction can't complete normally (an illegal instruction, or on the Codestone a misaligned load) or a device needs attention, the hart takes a <b>trap</b>: it stops the current program and jumps to a <b>trap handler</b>. An <b>exception</b> is caused by the instruction itself; an <b>interrupt</b> comes from outside, like a timer.</p><p>The hart records what happened in <b>control and status registers</b> (CSRs), read and written with the Zicsr instructions such as <code>csrr</code>:</p><ul><li><b>mcause</b>: why. For exceptions, 0 is instruction address misaligned, 2 illegal instruction, 4 load address misaligned, 6 store/AMO address misaligned.</li><li><b>mepc</b>: for an exception, the address of the instruction that caused it.</li><li><b>mtvec</b>: where the handler lives.</li></ul>",
+  code:"csrr t0, mcause    # why did we trap?\ncsrr t1, mepc      # where?",
+  check:{q:"Percy's 0x06 path ended with mcause = 0. What happened?",o:["An illegal instruction","A misaligned instruction address","A timer interrupt"],a:1,why:"mcause 0 is an instruction-address-misaligned exception: pc wasn't a multiple of 4."}},
+ {story:"“Not every program should be allowed to do everything,” says Archie. “A ship has a captain, officers and passengers.”",label:"The architecture",
+  theory:"<p>RISC-V defines <b>privilege modes</b>:</p><ul><li><b>M</b> (machine): full control of the hardware. It is the only privilege mode every RISC-V hardware platform must have. Simple embedded systems may run everything here.</li><li><b>S</b> (supervisor): where an operating system kernel runs, managing virtual memory.</li><li><b>U</b> (user): where ordinary programs run, unable to touch hardware directly.</li></ul><p>A user program asks the OS for help with <code>ecall</code>, which raises an environment-call exception that a more privileged mode handles. M-mode can wall off regions of memory with physical memory protection (PMP), one way to keep a secure element's secrets away from ordinary code.</p>",
+  check:{q:"Which instruction does a user program use to ask the operating system for a service?",o:["ecall","jal","ret"],a:0,why:"ecall raises an environment-call exception, trapping into a more privileged mode."}}]},
+{t:"Seminar: pipelines",who:"Archie Tekt",lk:"archie",role:"Seminar in the Whispering Wood",
+ ref:[["IF ID EX MEM WB","The classic textbook five-stage pipeline"],["hazard","When one instruction needs another's unfinished result"]],
+ pages:[
+ {story:"Archie unrolls a long blueprint of five rooms in a row. “The HART doesn't finish one instruction before starting the next. That would leave four rooms out of five empty. Mind you, the ISA doesn't require this: pipelining is an implementation choice.”",label:"The architecture",
+  theory:"<p>The classic RISC pipeline has five stages:</p><ol><li><b>IF</b>: instruction fetch (read 4 bytes at pc)</li><li><b>ID</b>: instruction decode and read registers</li><li><b>EX</b>: execute (the ALU adds, compares, computes an address)</li><li><b>MEM</b>: memory access (loads and stores only)</li><li><b>WB</b>: write back to the destination register</li></ol><p>With five stages, up to five instructions are in flight at once, each in a different room. This is the textbook design, not something the ISA specifies. RISC's choices make this work: fixed-length instructions are easy to fetch, register fields sit in the same bits in every format so ID can read registers before decoding is finished, and each instruction accesses data memory at most once.</p>",
+  code:"cycle:     1   2   3   4   5   6   7\nadd     IF  ID  EX  MEM WB\nsub         IF  ID  EX  MEM WB\nld              IF  ID  EX  MEM WB",
+  check:{q:"Which stage do only loads and stores really use?",o:["IF","EX","MEM"],a:2,why:"MEM is the memory-access stage. Arithmetic passes through it without touching memory."}},
+ {story:"“Of course,” Archie admits, “sometimes the rooms trip over each other.”",label:"The architecture",
+  theory:"<p>A <b>hazard</b> is when the pipeline can't simply start the next instruction:</p><ul><li><b>Data hazard</b>: an instruction needs a result that isn't written back yet. Hardware forwards the value straight from EX or MEM, or stalls (in the classic five-stage design, a load followed immediately by a use of its result costs one stall cycle even with forwarding).</li><li><b>Control hazard</b>: a branch isn't resolved until a later stage, so instructions fetched after it before then may be the wrong ones. Chips predict which way branches go, and throw away work when they guess wrong.</li></ul><p>This is why compilers schedule instructions to avoid stalls, and why a predictable loop branch costs little on such chips.</p>",
+  code:"ld   t2, 0(a0)\nadd  t0, t0, t2    # needs t2 next cycle: a load-use stall",
+  check:{q:"ld t2, 0(a0) followed right away by add t0, t0, t2 is an example of…",o:["A control hazard","A data hazard","An illegal instruction"],a:1,why:"add needs t2 before the load has finished: a data hazard, usually solved with one stall plus forwarding."}}]});
+const ARCH_PAGES={
+ 1:{story:"As Regina closes her drawers, the Codestone clears its throat. “Archie here. Ask yourself why thirty-two drawers, and not eight, or a thousand.”",
+  theory:"<p>Each register field in an instruction is <b>5 bits</b>, and 2⁵ = 32. Three register fields take 15 of the 32 bits, leaving room for the opcode and constants. More registers would need wider fields, and fewer registers would mean keeping more values in memory instead.</p><p>In the base ISA, x1 to x31 are all general-purpose: no instruction is tied to a particular one, and there is no dedicated stack pointer or return-address register. The jobs you just learned (ra in x1, sp in x2, a for arguments, s for saved) come from the <b>calling convention</b> in the RISC-V psABI, a software agreement that lets code from different compilers call each other. (Two footnotes: hardware may treat jumps that link through x1 or x5 as calls and returns when it predicts them, and the C extension's short forms mostly reach only x8 to x15.) And x0 is a design trick: with a free zero, RISC-V needs no separate move, clear or compare-with-zero instructions.</p>",
+  check:{q:"Why does RISC-V have exactly 32 integer registers?",o:["A register field is 5 bits, and 2⁵ = 32","32 is the word size","The number is random"],a:0,why:"5-bit register fields can name 32 registers. (The E bases, RV32E and RV64E, use only 16 of them.)"}},
+ 2:{story:"“Archie again,” says the Codestone, as Imelda counts her gold. “You saw one instruction format. There are four core formats and two variants, and they were designed to line up.”",
+  theory:"<p>RV64I uses the same formats as RV32I: four core formats, <b>R</b> (register-register, like add), <b>I</b> (immediate, like addi and lw), <b>S</b> (stores) and <b>U</b> (upper immediate, like lui), plus two variants that handle immediates differently, <b>B</b> (branches) and <b>J</b> (jal). Wherever a format has rs1, rs2 or rd, they sit in the same bit positions, and the sign bit of every immediate is bit 31, so sign extension can proceed in parallel with instruction decoding.</p>",
+  diagram:BITS([["funct7",7],["rs2",5],["rs1",5],["funct3",3],["rd",5],["opcode",7]]).replace("<table","<table aria-label=\"R-type: add, sub\"")+BITS([["imm[31:12]",20,"hl"],["rd",5],["opcode",7]]).replace("<table","<table aria-label=\"U-type: lui\""),
+  after:"<p>Top: the R format of add and sub. Bottom: the U format of lui, whose 20-bit immediate fills the upper bits. On RV64, lui's result is sign-extended from bit 31, which is why <code>lui t0, 0x80000</code> gives 0xFFFFFFFF80000000. Notice too what's missing: RISC-V has <b>no condition flags</b>. add doesn't record overflow; the result simply wraps. If you care, you test with a branch.</p>",
+  check:{q:"In every RISC-V instruction format, where is an immediate's sign bit?",o:["Bit 0","Bit 31","It depends on the format"],a:1,why:"The designers always put the sign bit at bit 31, so sign extension can start early."}},
+ 3:{story:"Lou's lantern flickers and Archie's voice joins in. “You'll have noticed sd looks backwards. There's a reason in the bits.”",
+  theory:"<p>A store has two source registers (the address base and the value) and no destination, so it uses the <b>S format</b>: the 12-bit offset is split into two pieces so that rs1 and rs2 stay in their usual places. Same fields, same positions: simpler decoding.</p><p>Two more design choices. RV64I has a 64-bit address space, so a hart is no longer limited to 4 GiB; the execution environment decides which parts are legal to access, and with virtual memory on, the privileged spec defines Sv39, Sv48 and Sv57 (39-, 48- and 57-bit virtual addresses). And the ISA leaves misaligned accesses to the execution environment: handled in hardware, emulated by a trap handler, or reported as an exception. That's the ISA-versus-implementation split in action; the Codestone reports the exception.</p>",
+  diagram:BITS([["imm[11:5]",7,"hl"],["rs2",5],["rs1",5],["funct3",3],["imm[4:0]",5,"hl"],["opcode",7]]),
+  check:{q:"Why does the S format split its immediate into two pieces?",o:["To keep rs1 and rs2 in the same bit positions as other formats","To make stores slower","Because stores have no registers"],a:0,why:"Splitting the immediate keeps the register fields fixed across formats, which simplifies decoding."}},
+ 4:{story:"Archie speaks over the roar of the falls. “On the old CISC ships, a fork in the river took two steps. We did it in one.”",
+  theory:"<p>Many CISC ISAs compare first (setting <b>condition flags</b>) and then branch on the flags. RISC-V has no flags: <code>beq</code>, <code>blt</code> and the rest <b>compare two registers and branch in one instruction</b>.</p><p>Branch targets are <b>pc-relative</b>: the B format stores an offset from the branch itself, reaching about ±4 KiB; jal's J format reaches about ±1 MiB. Pc-relative code works wherever it's loaded in memory. (The ISA says nothing about speed, but pipelined chips usually fetch past a branch before they know its outcome, so they predict it; a loop branch that goes the same way every time is easy to predict.)</p>",
+  check:{q:"How does a RISC-V branch decide whether to jump?",o:["It reads condition flags set earlier","It compares two registers itself","It asks the operating system"],a:1,why:"RISC-V has no condition flags; each branch compares its two registers directly."}},
+ 5:{story:"Archie lowers his voice in the throne room. “Here's a secret about kings: there's nothing royal about a call. It's just a jump that remembers.”",
+  theory:"<p>RV64I has no call, return, push or pop instructions. <code>jal</code> and <code>jalr</code> are general jumps that can write a return address into any register; <code>call</code> and <code>ret</code> are pseudo-instructions, and using x1 for the return address, x2 for sp and the stack frame layout are <b>conventions</b> from the calling convention. The stack is just memory. (The spec does suggest that hardware treat jumps linking through x1 or x5 as calls and returns when it predicts them.)</p><p>x86's CALL instruction pushes the return address onto the stack in memory. RISC-V leaves it in a register (ra), so a <b>leaf function</b>, one that calls nobody, never has to store its return address to memory.</p>",
+  check:{q:"On a call, where does RISC-V put the return address?",o:["On the stack, automatically","In the register ra (x1)","In pc"],a:1,why:"jal writes the return address to ra. The function saves it to the stack only if it needs to make calls of its own."}},
+ 6:{story:"Gigi's light flickers as Archie speaks. “The secure element is outside the ISA, apprentice, but how you talk to it isn't.”",
+  theory:"<p>Some architectures, like x86, have separate I/O instructions and an I/O address space. The RISC-V base ISA has none: the execution environment defines how devices are reached, and in practice they are <b>memory-mapped</b>, sharing the address space so that ordinary loads and stores reach them. The spec notes that memory-mapped devices are typically accessed with uncached loads and stores, and <code>fence</code> has separate device-input and device-output bits to order I/O against memory accesses when the order matters.</p><p>Keeping secrets is partly an architecture job too: privilege modes and physical memory protection decide which code may read which addresses. My seminar in the Whispering Wood goes deeper on traps and modes.</p>",
+  check:{q:"How does RISC-V code reach a device such as the speaking stone?",o:["With special I/O port instructions","With ordinary loads and stores to its address","Only through the operating system"],a:1,why:"The base ISA has no I/O port instructions. Devices like the stone are memory-mapped: they answer at addresses in the normal address space."}}};
+Object.entries(ARCH_PAGES).forEach(([k,p])=>LESSONS[+k].pages.push(Object.assign({},ARCHIE,p)));
+
+const learned=n=>!!(S.learned&(1<<n));
+const prologueDone=()=>learned(0)&&learned(7);
+function prologue(after){lesson(learned(0)?7:0,learned(0)?after:()=>lesson(7,after));}
+let lessonDone=null;
+function lesson(n,after,pg){const L=LESSONS[n],p=pg||0,P=L.pages[p],last=p===L.pages.length-1,W=P.who?P:L;lessonDone=after;
+  const ck=P.check;
+  const body=`<div class="lesson"><p class="lprog">${esc(L.t)} · page ${p+1} of ${L.pages.length}</p><p class="story">${P.story}</p><div class="theory${P.label?" arch":""}"><b>${esc(P.label||"The lore")}</b>${P.theory}${P.diagram||""}${P.after||""}</div>${P.code?`<pre class="term">${P.code.split("\n").map(l=>lineHTML(l,{s:[]})).join("\n")}</pre>`:""}
+    ${ck?`<fieldset class="check"><legend>Quick check: ${esc(ck.q)}</legend><div class="copts">${ck.o.map((o,i)=>`<button type="button" data-c="${i}">${esc(o)}</button>`).join("")}</div><p class="cres" role="status"></p></fieldset>`:""}</div>`;
+  const box=dlg(W.who,W.role,W.lk,body,[...(p>0?[["◀ Back",()=>lesson(n,after,p-1)]]:[]),[last?"I understand. (Finish the lesson)":"Next ▶",()=>{if(last){S.learned|=1<<n;refresh();const f=lessonDone;lessonDone=null;say("Lesson learned: "+L.t+". It's in your Lore book, with the instructions added to your reference.",W.who,f);}else lesson(n,after,p+1);},!!ck]],{keep:true});
+  if(ck){const nb=box.querySelector('.opts button:last-child');box.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const ok=+b.dataset.c===ck.a;const r=box.querySelector(".cres");
+    r.innerHTML=(ok?"<b>Right.</b> ":"<b>Not quite.</b> ")+esc(ck.why);r.className="cres "+(ok?"ok":"no");if(ok){nb.disabled=false;nb.focus();}});}}
+function lorebook(){const ls=LESSONS.map((L,i)=>i).filter(i=>learned(i));const done=PZ.map((p,i)=>i).filter(i=>solved(i));
+  const refs=ls.flatMap(i=>LESSONS[i].ref);
+  const box=openLayer(`<h2>Lore book</h2>${ls.length?`<h3>Lessons</h3><div class="plist">${ls.map(i=>`<button type="button" data-l="${i}"><span>${esc(LESSONS[i].t)}</span><span class="st">${esc(LESSONS[i].who)}</span></button>`).join("")}</div>`:"<p>No lessons yet. The people of Riscovia will teach you.</p>"}
+    ${refs.length?`<h3>Instruction reference</h3><table class="tr"><thead><tr><th scope="col">Write</th><th scope="col">Means</th></tr></thead><tbody>${refs.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table>`:""}
+    ${done.length?`<h3>Spell notes</h3>${done.map(i=>`<div class="learn"><b>${esc(PZ[i].t)}</b>${esc(PZ[i].learn)}</div>`).join("")}`:""}
+    <p style="margin-top:10px"><b>Next:</b> ${esc(hint().replace(/^Next: /,""))}</p><div class="btns"><button type="button" id="okB">Back</button></div>`,"msg wide");
+  box.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>lesson(+b.dataset.l,lorebook));$("#okB").onclick=closeLayer;}
+
+/* ============================== guardians ============================== */
+const BOSS=[
+{who:"Regina File",role:"Royal Archivist · Village Square",lk:"regina",
+ ask:"“So you're the apprentice the prophecy mentioned. The HART is failing, and its spells are written in RISC-V. Before anyone lets you past the market gate, show me you can load registers. Abby the scribe has the rune card. Cast spells with your Codestone: the button below the picture.”",
+ ready:"“Both spells held? Good. Two riddles, then the Market token.”",
+ q:[["After li x0, 42 runs, what's in x0?",["42","0","Nothing: the Codestone traps"],1,"“x0 is hardwired to zero. Writes to it are discarded, with no error at all.”","“Zero. It's always zero, and that's what makes it useful.”"],
+    ["RV64I registers are 64 bits wide. How many integer registers are there?",["16","32: x0 through x31","64"],1,"“Still 32, x0 to x31. The 64 is the width of each one, not the count. (The tiny embedded variants, RV32E and RV64E, cut it to 16.)”","“Thirty-two, each 64 bits wide. My archive has exactly that many drawers.”"]],
+ give:ACCT,win:"“Here's your Market token. Imelda the Treasurer keeps the market, east of the square. She signs anything up to 2047. Not a gold more.”",
+ after:"“The market is east of here. Give the gatekeeper your token.”"},
+{who:"Imelda Mediate",role:"Royal Treasurer · Market of Immediates",lk:"imelda",
+ ask:"“Two numbers, both in registers, both right: the profit, and the speaking stone's baud rate. The ledger page with the figures went missing. Tess had it last.”",
+ ready:"“The numbers check out. Two riddles.”",
+ q:[["Why doesn't RISC-V have a subi instruction?",["Somebody forgot it","addi with a negative number already does the job","Subtracting constants is slow"],1,"“Nobody forgot. The ISA defines no subi, because addi's immediate is signed: addi with a negative number does the same thing.”","“Exactly. One instruction covers both.”"],
+    ["What's the biggest constant addi can add?",["2047","4095","65535"],0,"“The immediate is 12 bits and signed: -2048 up to 2047. Anything bigger needs lui first, or li to do it for you.”","“2047. Above that, lui.”"]],
+ give:WARE,win:"“A miner's lantern, signed out for exactly 2047 gold. The Crystal Caves are south of here, and east of the crossroads. Lou Ward runs them.”",
+ after:"“The caves are south. And there is still no subi.”"},
+{who:"Lou Ward",role:"Dwarf quartermaster · Crystal Caves",lk:"lou",
+ ask:"“Three spells. Read crystal 2. Recharge it and put it back. Then read any crystal by number. Get the cave map from Bytey first, or you'll be counting crystals until the HART goes out.”",
+ ready:"“Three for three. Two riddles and you can go.”",
+ q:[["In sd t0, 16(a0), what gets written to memory?",["The value in t0","The value in a0","The number 16"],0,"“sd stores its first register. a0 plus 16 is only the address.”","“Right. First register is the value; offset(base) is the place.”"],
+    ["Crystal 5 in a table of doublewords starts at what offset?",["5","20","40"],2,"“Doublewords are 8 bytes and counting starts at 0, so crystal 5 is at 5 × 8 = 40.”","“Forty. You'll do.”"]],
+ give:QA,win:"“Take the ferry bell. The river west of the crossroads leads to Loop Falls, and Bea Nee runs the ferry. She loves a good loop.”",
+ after:"“Ring the bell at the river, west of the crossroads.”"},
+{who:"Bea Nee",role:"Ferrywoman of the Branching River · Loop Falls",lk:"bea",
+ ask:"“Two loops: pulse the beacon exactly a0 times, then sum the crystals. Lupe has the hourglass, if you can get her out of that whirlpool.”",
+ ready:"“Both loops end. You'd be amazed how rare that is around here. Two riddles.”",
+ q:[["j loop is shorthand for which real instruction?",["jal x0, loop","jal ra, loop","jalr loop"],0,"“j is jal with x0 as the destination: jump, and throw the return address away.”","“Correct. x0 eats the return address.”"],
+    ["blt compares two registers as…",["Signed numbers","Unsigned numbers","Floating point"],0,"“blt and bge are signed. bltu and bgeu are the unsigned versions.”","“Signed. bltu is the unsigned one.”"]],
+ give:EXEC,win:"“A royal summons. The castle is north of the village square. King Jay only takes proper calls.”",
+ after:"“The castle is north of the village.”"},
+{who:"King Jay Al",role:"King of Riscovia · Castle Riscovia",lk:"jay",
+ ask:"“I don't grant audiences. I take calls. Proper ones: the argument in a0, a jal, and you come back exactly where you started. Ray the herald keeps my calendar. Stacy keeps the Stack Tower, east of here.”",
+ ready:"“Clean calls, clean returns. Two riddles, then the crest key.”",
+ q:[["Where does a function leave its return value?",["a0","ra","sp"],0,"“Results come back in a0, and in a0 and a1 together if the value needs two registers. ra is only the return address.”","“a0. The same place the first argument came in.”"],
+    ["Which registers must a function hand back unchanged?",["t0 to t6","s0 to s11, plus sp","a0 to a7"],1,"“The s registers and sp are callee-saved: if you touch them, you put them back. t and a registers can be overwritten by any call.”","“Right. Callee-saved.”"]],
+ give:LABK,win:"“The crest key opens the starship ruin, south of the crossroads. The Council of Elders is already waiting beside the HART. And the Guardian has been asking for you.”",
+ after:"“The ruin is south of the crossroads. Go.”"},
+{who:"Gigi",role:"The GitGuardian spirit of the starship",lk:"gigi",
+ ask:"“Unspeak the true name first, then light the HART and teach the stone to speak. All three are cast on your Codestone.”",
+ ready:"“The true name is out of the spell. Now the part most apprentices get wrong.”",
+ q:[["The key is gone from boot.S, but the old carving is still on the public stone. What do you do first?",["Nothing: the spell is fixed","Revoke the leaked key and forge a new one","Smash the rune stone"],1,"“Deleting the line doesn't unspeak it. It's in git history, in every fork, and in every copy people downloaded. Revoke it so it stops working, then rotate to a new one.”","“Revoke, then rotate. Then we resolve the incident in GitGuardian.”"],
+    ["Where should the new key live?",["In the secure element, set at the forge, never in git","In a .env file committed beside the firmware","Base64-encoded in the firmware"],0,"“Anything in the repo or the binary ships to everyone. The secure element keeps the key and hands the spell only a handle, so the spell never holds it.”","“Exactly. The spell never sees the secret.”"]],
+ give:CHECK,win:"“Revoked, rotated, and resolved in GitGuardian. Take my charm. Now wake the HART: the altar is ready.”",
+ after:"“The altar is ready. Wake the HART.”"}];
+
+/* ============================== scoring ============================== */
+const MAX=12*2+PZ.length*10+BOSS.length*5+6;
+function score(){if(!S)return 0;let n=0;for(let i=0;i<=CHECK;i++)if(has(i))n+=2;
+  PZ.forEach((_,i)=>{if(solved(i))n+=(S.tries&(1<<i))?6:10;});BOSS.forEach((_,f)=>{if(bossDone(f))n+=5;});
+  if(mis("zero"))n+=2;if(mis("percy"))n+=2;if(mis("plaque"))n+=2;return n;}
+
+/* ============================== scenes ============================== */
+function sign(t){R(80,2,160,13,0);R(81,3,158,11,1);TC(160,5,t,14);}
+const SC=[
+  /* 0 village */ ()=>{sky();hills(2);grass();northPath();house(14,40);house(196,36);
+    figure(72,40,LK.abby);R(58,76,54,4,14);R(60,80,50,24,6);D(60,80,50,24,6,0);T(67,88,"SCRIBE",14);R(66,72,10,4,15);R(92,72,10,4,11);
+    R(186,74,40,26,7);D(186,74,40,26,7,8);R(190,70,32,6,8);R(204,56,4,16,11);for(let i=0;i<5;i++)R(196+i*4,58-i%2*3,2,12,11);R(188,92,36,6,0);T(190,92,"0X00",14);
+    R(258,24,44,80,8);D(258,24,44,80,8,7);for(let i=0;i<4;i++)for(let j=0;j<8;j++)R(261+i*10,28+j*9,8,7,6);figure(262,42,LK.regina);ground();sign("VILLAGE SQUARE");},
+  /* 1 well */ ()=>{sky();hills(2);grass();northPath();tree(8,30,1.4);tree(50,40,1);tree(280,34,1.2);
+    R(92,72,48,30,7);D(92,72,48,30,7,8);R(90,70,52,4,8);R(96,74,40,6,0);R(94,46,4,26,6);R(134,46,4,26,6);R(92,42,48,5,6);R(114,47,2,22,7);R(112,66,6,6,6);T(98,88,"X0",15);
+    figure(196,42,LK.zero);L(222,48,230,106,6);L(223,48,231,106,6);ground();sign("ZERO'S WELL");},
+  /* 2 market */ ()=>{sky();hills(2);grass();northPath();
+    for(const [x,c] of [[56,4],[178,1]]){R(x,40,62,6,c);D(x,40,62,6,c,15);R(x+2,46,3,58,6);R(x+57,46,3,58,6);R(x,78,62,26,6);D(x,78,62,26,6,0);}
+    R(64,68,10,10,14);R(76,70,8,8,12);R(88,68,10,10,10);figure(80,42,LK.tess);R(98,72,10,8,15);R(102,64,8,6,15);
+    R(186,66,22,14,6);R(188,68,18,4,14);T(186,82,"SAVED",14);figure(208,42,LK.sal);
+    R(250,24,64,12,0);TC(282,27,"MAX 2047",14);figure(268,42,LK.imelda);R(252,80,60,24,6);R(254,76,16,4,14);R(272,74,12,6,14);ground();sign("MARKET OF IMMEDIATES");},
+  /* 3 crossroads */ ()=>{sky();hills(2);grass();northPath();tree(4,36,1.1);
+    R(104,40,4,64,6);for(const [y,t,d] of [[42,"N VILLAGE",1],[54,"E CAVES",1],[66,"W FALLS",-1],[78,"S RUIN",-1]]){const x=d>0?108:56;R(x,y,48,9,7);R(x+1,y+1,46,7,15);T(x+3,y+2,t,0);}
+    figure(66,42,LK.percy);
+    for(let x=206;x<320;x+=6){R(x,64,8,40,2);D(x,64,8,40,2,0);}R(236,72,20,32,6);D(236,72,20,32,6,8);R(232,64,30,9,0);T(234,65,"0X06",12);ground();sign("THE CROSSROADS");},
+  /* 4 castle */ ()=>{sky();hills(2);grass();
+    R(40,22,240,82,7);D(40,22,240,82,7,8);for(let i=0;i<12;i++)R(40+i*20,16,10,6,7);
+    for(const x of [30,262]){R(x,8,28,96,8);D(x,8,28,96,8,7);R(x+4,2,20,8,8);R(x+8,-2,12,4,4);for(let k=0;k<3;k++)R(x+6+k*6,96,4,8,11);}
+    R(140,52,40,52,0);for(let y=54;y<84;y+=5)R(142,y,36,1,8);R(150,40,20,10,4);R(156,42,8,6,14);
+    figure(88,42,LK.ray);figure(212,40,LK.jay);R(206,90,40,14,4);ground();sign("CASTLE RISCOVIA");},
+  /* 5 stack tower */ ()=>{sky();hills(2);grass();northPath();
+    R(70,60,90,44,0);D(70,60,90,44,0,8);for(let i=0;i<4;i++){const y=62+i*10;R(82+i*4,y,64-i*8,8,6);D(82+i*4,y,64-i*8,8,6,14);}
+    R(54,30,8,74,8);R(168,30,8,74,8);R(54,26,122,6,8);L(114,32,114,58,15);L(110,54,114,58,15);L(118,54,114,58,15);T(120,40,"SP",15);
+    figure(210,42,LK.stacy);ground();sign("THE STACK TOWER");},
+  /* 6 loop falls */ ()=>{sky();hills(2);grass();northPath();
+    R(8,10,30,66,11);D(8,10,30,66,11,15);R(0,66,140,38,1);D(0,66,140,38,1,9);
+    for(let a=0;a<360;a+=10){const t=a*Math.PI/180;R(70+26*Math.cos(t),92+7*Math.sin(t),2,1,15);}figure(56,30,LK.lupe);R(40,84,60,20,1);D(40,84,60,20,1,9);
+    R(194,90,50,10,6);R(198,86,42,4,6);R(232,60,2,26,6);R(222,60,12,8,7);figure(256,42,LK.bea);ground();sign("LOOP FALLS");},
+  /* 7 wood */ ()=>{sky();hills();grass();R(0,0,320,104,"rgba(10,40,20,.32)");
+    for(const [x,s] of [[0,1.6],[270,1.5],[230,1]])tree(x,14,s);
+    R(52,52,62,52,6);D(52,52,62,52,6,0);for(let r=0;r<18;r++)R(48+r*1.6,51-r,70-r*3.2,1,8);R(74,74,18,30,0);R(58,62,10,10,14);R(98,62,10,10,14);R(58,66,10,1,6);R(98,66,10,1,6);T(56,96,"ARCHIE",14);
+    figure(96,44,LK.archie);
+    R(130,70,120,30,8);D(130,70,120,30,8,7);for(let i=0;i<8;i++){R(136+i*14,64-i%2*4,10,8,7);T(138+i*14,72,i%2?"1":"0",14);}
+    R(226,60,30,22,8);R(244,66,6,4,12);R(250,74,12,2,7);L(130,90,104,96,8);L(130,91,104,97,8);T(140,86,"Z Z Z",15);
+    ground();sign("THE WHISPERING WOOD");},
+  /* 8 caves */ ()=>{R(0,0,320,104,8);D(0,0,320,104,8,0);for(let x=0;x<320;x+=16){R(x,0,10,6+((x*7)%14),7);}
+    northPath();R(150,60,20,44,0);
+    for(let r=0;r<2;r++){R(34,40+r*32,104,3,6);for(let i=0;i<4;i++){const x=38+i*25,y=26+r*32;R(x+6,y,8,14,[11,13,10,14][i]);R(x+8,y-4,4,4,15);if(r===1){R(x,y+16,22,9,0);TC(x+11,y+17,["100","108","110","118"][i],15);}}}
+    R(188,76,40,22,8);D(188,76,40,22,8,7);R(190,98,8,6,0);R(218,98,8,6,0);figure(194,40,LK.bytey);figure(268,42,LK.lou);ground();sign("THE CRYSTAL CAVES");},
+  /* 9 ruin */ ()=>{R(0,0,320,104,8);D(0,0,320,104,8,1);for(let x=0;x<320;x+=40)R(x,0,4,104,7);R(0,0,320,6,7);
+    R(140,30,40,74,0);R(142,32,36,70,1);D(142,32,36,70,1,0);T(146,60,"EXIT",11);
+    R(20,40,58,40,7);R(22,42,54,30,15);R(22,42,54,7,0);T(24,43,"GG",15);R(26,52,46,9,4);T(28,53,"CRIT",15);R(26,64,30,2,8);R(26,68,38,2,8);
+    figure(88,40,LK.gigi);
+    const lit=mis("won");R(190,82,60,22,7);D(190,82,60,22,7,8);
+    for(let r=0;r<20;r++){const w=r<10?r*2:(20-r)*2;R(220-w/2,58+r,w+1,1,lit?14:12);}if(lit){R(214,54,12,1,14);R(206,66,1,4,14);R(233,66,1,4,14);}
+    R(192,30,56,20,0);R(193,31,54,18,8);TC(220,37,lit?"HELLO":"...",lit?15:7);
+    figure(256,40,LK.elder1);figure(288,42,LK.elder2);R(0,104,320,66,7);for(let y=104;y<170;y+=11)R(0,y,320,1,8);for(let x=0;x<320;x+=32)R(x,104,1,66,8);R(0,104,320,2,0);sign("THE STARSHIP RUIN");}];
+
+/* ============================== hotspots ============================== */
+function exits(){const ex=ROOMS[room][3],L2=[];
+  const mk=(d,x,y,w,h,wx)=>{const to=ex[d];if(to==null)return;const nm=ROOMS[to][0];
+    L2.push({id:"go "+d+" "+DIRN[d]+" "+nm.toLowerCase(),name:({n:"↑",s:"↓",e:"→",w:"←"}[d])+" "+nm,kind:"exit",x,y,w,h,wx,def:"use",look:"The path "+DIRN[d]+" leads to "+ROOMS[to][1]+".",use:()=>leave(d)});};
+  mk("n",140,62,40,42,146);mk("w",0,100,16,70,0);mk("e",304,100,16,70,292);mk("s",128,156,64,14,146);return L2;}
+function spots(){if(!S)return [];const L2=[];
+  if(room===0)L2.push(
+    {id:"abby scribe",name:"Abby the scribe",kind:"who",x:66,y:40,w:40,h:66,wx:90,def:"talk",look:"Abby the scribe, behind a stall of laminated rune cards.",talk:abby},
+    {id:"fountain inscription plaque",name:"Fountain",kind:"thing",x:184,y:54,w:44,h:50,wx:180,def:"look",look:()=>{if(!mis("plaque")){setm("plaque");refresh();}return "Carved on the fountain: HERE FELL THE HARTWELL. HER HEART STILL BEATS: RV64I, 32 REGISTERS OF 64 BITS, NO EXCUSES. Under it, the number 0x00.";}},
+    {id:"regina archivist boss",name:"Regina File",kind:"who",x:256,y:30,w:48,h:76,wx:236,def:"talk",look:"Regina File, the Royal Archivist, before a tower of exactly 32 drawers.",talk:()=>boss(0)});
+  if(room===1)L2.push(
+    {id:"zero keeper",name:"Zero",kind:"who",x:194,y:40,w:40,h:66,wx:176,def:"talk",look:"Zero, keeper of the well. Whatever falls in is never seen again.",talk:zero},
+    {id:"well",name:"The well",kind:"thing",x:88,y:40,w:56,h:64,wx:110,def:"look",look:"Zero's Well, marked X0. Drop anything in and you never hear it land.",use:()=>death("Discarded","You climb onto the rim of Zero's Well and lean in for a better look. You keep leaning. You keep falling. Nothing down there is kept, and now that includes you.","Anything written to x0 is thrown away, and reading x0 always gives 0. Never store something you need in zero.")});
+  if(room===2)L2.push(
+    {id:"tess apprentice",name:"Tess",kind:"who",x:76,y:40,w:36,h:66,wx:100,def:"talk",look:"Tess, a temp apprentice, surrounded by notes she doesn't remember writing.",talk:tess},
+    {id:"vault chest saved",name:"Sal's vault chest",kind:"thing",x:184,y:62,w:26,h:30,wx:170,def:"look",look:"A chest labeled SAVED. Whatever goes in comes back out exactly the way it went in."},
+    {id:"sal vault keeper",name:"Sal",kind:"who",x:206,y:40,w:34,h:66,wx:190,def:"talk",look:"Sal, keeper of the vault. He saves everything.",talk:sal},
+    {id:"imelda treasurer boss",name:"Imelda Mediate",kind:"who",x:264,y:38,w:40,h:68,wx:240,def:"talk",look:"Imelda Mediate, the Royal Treasurer. Her banner says MAX 2047.",talk:()=>boss(1)});
+  if(room===3)L2.push(
+    {id:"percy wayfinder",name:"Percy Counter",kind:"who",x:62,y:38,w:36,h:68,wx:90,def:"talk",look:"Percy Counter, the wayfinder. He counts every step, four at a time.",talk:percy},
+    {id:"signpost",name:"Signpost",kind:"thing",x:54,y:38,w:104,h:52,wx:110,def:"look",look:"North to the village, east to the caves, west to Loop Falls, south to the starship ruin."},
+    {id:"hedge path 0x06",name:"Overgrown path marked 0x06",kind:"exit",x:228,y:62,w:36,h:42,wx:230,def:"use",look:"A narrow path into the hedge, marked 0x06. Nobody seems to use it.",use:()=>death("Instruction address misaligned","You squeeze down the path marked 0x06. Halfway between two stepping stones, the ground simply isn't there. A red light flickers in the hedge: mcause = 0. Far above, Percy sighs. “Every step's a multiple of four, apprentice.”","Base RISC-V instructions are 4 bytes long, on RV64 as on RV32, so the program counter moves in steps of 4. (Chips with the compressed C extension also allow 2-byte steps. The Codestone doesn't have it.)")});
+  if(room===4)L2.push(
+    {id:"ray herald",name:"Ray the herald",kind:"who",x:84,y:38,w:36,h:68,wx:110,def:"talk",look:"Ray, the royal herald. He writes down where every visitor came from.",talk:ray},
+    {id:"king jay boss",name:"King Jay Al",kind:"who",x:206,y:36,w:42,h:70,wx:186,def:"talk",look:"King Jay Al, crown slightly askew, phone-shaped rune stone in hand.",talk:()=>boss(4)},
+    {id:"gate castle",name:"Castle gate",kind:"thing",x:140,y:40,w:40,h:64,wx:146,def:"look",look:"The castle gate. The towers are old starship engines, pointed at the ground."});
+  if(room===5)L2.push(
+    {id:"stack pit crates",name:"The Stack",kind:"thing",x:54,y:26,w:122,h:78,wx:100,def:"look",look:"A tower built downward into a pit. Each new crate goes below the last one. An arrow marked SP points at the lowest.",use:()=>say("You'd rather not fall into the stack. Ask Stacy.")},
+    {id:"stacy keeper",name:"Stacy Pointer",kind:"who",x:206,y:40,w:36,h:66,wx:186,def:"talk",look:"Stacy Pointer keeps the Stack Tower. She always knows where the lowest crate is.",talk:stacy});
+  if(room===6)L2.push(
+    {id:"lupe sprite whirlpool",name:"Lupe",kind:"who",x:40,y:28,w:60,h:66,wx:110,def:"talk",look:"Lupe, a water sprite, swimming in a tight circle in the whirlpool. She looks tired.",talk:lupe},
+    {id:"lake water swim",name:"The lake",kind:"thing",x:0,y:64,w:40,h:40,wx:20,def:"look",look:"The lake below the falls, spinning in one great whirlpool.",use:()=>death("Infinite loop","You wade into the lake. The whirlpool takes you around once. Then again. Then again. The sun never sets in the hull, so you have no idea how long it's been.","A loop with no exit condition never ends. Every loop needs a branch that can fall through.")},
+    {id:"bea ferrywoman boss",name:"Bea Nee",kind:"who",x:252,y:36,w:40,h:70,wx:232,def:"talk",look:"Bea Nee, the ferrywoman. Her boat is tied up below a sign that says EXIT?",talk:()=>boss(3)});
+  if(room===7)L2.push(
+    {id:"archie architect hut seminar",name:"Archie Tekt's hut",kind:"who",x:50,y:34,w:76,h:72,wx:110,def:"talk",look:"A hut papered with blueprints. Archie Tekt, ghost of the starship's chief architect, flickers in the doorway.",talk:archieHut},
+    {id:"wyrm dragon bit",name:"The sleeping Bit Wyrm",kind:"who",x:128,y:54,w:136,h:48,wx:100,def:"look",look:"A long iron wyrm, asleep. Its scales are flipped bits: 0, 1, 0, 1. It snores in binary.",
+      talk:()=>death("Bit-flipped","You tap the Bit Wyrm on the nose. It opens one eye and breathes on you, and every one of your bits flips. You are now the opposite of an adventurer.","Some things are best left asleep. (xori with 1 flips one bit; this wyrm flips all 64 at once, like xori with -1, the not pseudo-instruction.)"),
+      use:()=>death("Bit-flipped","You poke the Bit Wyrm. It opens one eye and breathes on you, and every one of your bits flips. You are now the opposite of an adventurer.","Some things are best left asleep. (xori with 1 flips one bit; this wyrm flips all 64 at once, like xori with -1, the not pseudo-instruction.)")});
+  if(room===8)L2.push(
+    {id:"crystals shelves",name:"Crystal shelves",kind:"thing",x:32,y:20,w:108,h:66,wx:80,def:"look",look:"Crystals on shelves. The bottom row is labeled 100, 108, 110, 118: eight bytes per crystal."},
+    {id:"bytey gnome cart",name:"Bytey",kind:"who",x:186,y:36,w:46,h:70,wx:170,def:"talk",look:"Bytey, a gnome in a mine cart that rolls exactly one byte at a time.",talk:bytey},
+    {id:"lou dwarf boss",name:"Lou Ward",kind:"who",x:264,y:38,w:40,h:68,wx:240,def:"talk",look:"Lou Ward, dwarf quartermaster. Loads in, stores out.",talk:()=>boss(2)});
+  if(room===9)L2.push(
+    {id:"console gitguardian monitor",name:"GitGuardian console",kind:"thing",x:18,y:38,w:62,h:44,wx:40,def:"look",look:()=>{if(mis("incident")){incidentCard();return null;}return "An old ship console showing a GitGuardian incident marked CRITICAL. The spirit beside it is watching you.";}},
+    {id:"gigi guardian spirit boss",name:"Gigi the Guardian",kind:"who",x:84,y:34,w:36,h:72,wx:110,def:"talk",look:"Gigi, the starship's guardian spirit, flickering in cyan. She runs GitGuardian.",talk:gigi},
+    {id:"altar heart hart crystal",name:"The HART",kind:"exit",x:188,y:28,w:64,h:76,wx:196,def:"use",look:"The HART, the ship's heart-crystal, on an altar beneath the speaking stone.",use:altar},
+    {id:"council elders",name:"The Council of Elders",kind:"who",x:252,y:34,w:64,h:72,wx:228,def:"talk",look:"Two elders in long robes. One is reading the HART's datasheet upside down.",talk:()=>say(mis("won")?"“The heart beats again! And the stone said hello!”":"“We were told there would be a light.”","The Council of Elders")});
+  return L2.concat(exits());}
+function hit(o,pt){return pt.x>=o.x&&pt.x<o.x+o.w&&pt.y>=o.y&&pt.y<o.y+o.h;}
+
+/* ============================== moving around ============================== */
+const GATES={
+  2:()=>say("A toll gate bars the market road. “Market token, or no market,” says the gatekeeper. Regina the Archivist in the village square hands them out.","Gatekeeper"),
+  8:()=>dlg("The cave mouth","Crystal Caves","lou",`<p>The Crystal Caves are pitch black. Somewhere inside, a dwarf is singing about word alignment. You'd want a lantern: Imelda the Treasurer, at the market, lends them out.</p>`,[["Go in anyway.",()=>death("Lost in the dark","You feel your way into the dark. The floor ends a few steps before you do.","A lantern from Imelda would have helped. So would counting your steps in fours.")],["Turn back.",null]]),
+  6:()=>dlg("The river","West of the crossroads","bea",`<p>A wide river cuts the road west. On the far bank, a ferry bobs beside an empty bell post. Lou Ward, in the Crystal Caves, keeps the ferry bell.</p>`,[["Swim across.",()=>death("Infinite loop","You wade in. The current carries you downstream into the whirlpool at Loop Falls, around once, then again, then again.","A loop with no exit condition never ends. Every loop needs a branch that can fall through.")],["Turn back.",null]]),
+  4:()=>say("Two guards cross their pikes. “Only with a royal summons.” Bea Nee, the ferrywoman at Loop Falls, carries the King's summons.","Castle guards"),
+  5:()=>say("The road to the Stack Tower runs through the King's lands. A guard shakes her head: “Royal summons first.”","Guard"),
+  9:()=>say("The starship ruin's door is sealed with the royal crest. Only the King's crest key will open it.","Starship ruin")};
+function leave(d){const to=ROOMS[room][3][d];if(to==null)return;if(!canRoom(to)){(GATES[to]||(()=>say("The way is blocked.")))();return;}
+  room=to;S.room=to;P.x=P.tx=d==="w"?280:d==="e"?6:146;refresh();$("#live").textContent=ROOMS[to][0]+".";}
+function mapView(){const grid=[];for(let y=0;y<4;y++){const row=[];for(let x=0;x<3;x++){const r=MAPXY.findIndex(([a,b])=>a===x&&b===y);
+    row.push(r<0?`<td class="void">the hull</td>`:`<td class="${r===room?"here":canRoom(r)?"":"lock"}">${esc(ROOMS[r][0])}${r===room?"<br><b>You are here</b>":canRoom(r)?"":"<br>locked"}</td>`);}grid.push("<tr>"+row.join("")+"</tr>");}
+  openLayer(`<h2>Map of Riscovia</h2><table class="kmap"><caption class="sr">The kingdom, north at the top</caption><tbody>${grid.join("")}</tbody></table><p>North is up. Walk off any edge of a screen, or use the arrow buttons under the picture.</p><div class="btns"><button type="button" id="okB">Back</button></div>`,"msg");$("#okB").onclick=closeLayer;}
+
+/* ============================== drawing and chrome ============================== */
+function draw(){g.clearRect(0,0,320,170);(SC[room]||SC[0])();figure(P.x,98,LK.you);vignette(320,170);quantize(g,320,170);hoverAt(lastHover);}
+function hoverAt(pt){const h=$("#hover");if(!pt||!S){h.textContent="";return;}const s=spots().find(o=>hit(o,pt));h.textContent=s?(VERBN[verb]+" "+s.name):"";}
+function sceneLabel(){const who={0:"Abby the scribe at her stall, a fountain, and Regina File by a tower of 32 drawers. Houses are built from starship hull plates.",
+  1:"Zero standing by a stone well marked X0, among trees.",2:"Market stalls: Tess at a fruit stall, Sal beside a chest labeled SAVED, and Imelda Mediate under a banner that says MAX 2047.",
+  3:"A signpost, Percy Counter the wayfinder, and an overgrown hedge path marked 0x06.",4:"Castle Riscovia, its towers made of old starship engines. Ray the herald and King Jay Al stand before the gate.",
+  5:"A tower built downward into a pit, crates stacked lower and lower, and Stacy Pointer beside it.",6:"A waterfall and a lake with a whirlpool, Lupe the water sprite circling in it, and Bea Nee by her ferry.",
+  7:"A dark wood. Archie Tekt's blueprint-papered hut stands by the path, with Archie in the doorway. A long iron wyrm with scales of 0s and 1s sleeps across the clearing.",8:"Crystal shelves labeled 100, 108, 110 and 118, Bytey in a mine cart, and Lou Ward the dwarf.",
+  9:"Inside the starship: Gigi the Guardian spirit by a GitGuardian console, the HART crystal on an altar under the speaking stone, and two elders."}[room];
+  const ex=Object.entries(ROOMS[room][3]).map(([d,r])=>DIRN[d]+" to "+ROOMS[r][1]).join(", ");
+  return ROOMS[room][0]+". "+who+(room===9&&mis("won")?" The HART glows and the stone says HELLO.":"")+" Paths lead "+ex+".";}
+function walkTo(x,cb){x=Math.max(0,Math.min(292,x));P.tx=x;P.cb=cb;if(reduce){P.x=x;draw();const f=P.cb;P.cb=null;f&&f();return;}if(!anim)loop();}
+function loop(){anim=requestAnimationFrame(()=>{anim=null;const d=P.tx-P.x;if(Math.abs(d)<=1){P.x=P.tx;draw();const f=P.cb;P.cb=null;f&&f();return;}P.x+=Math.sign(d)*Math.min(Math.abs(d),9);draw();loop();});}
+const VERBS=[["walk","Walk"],["look","Look"],["talk","Talk"],["use","Use"]];
+const VERBN={walk:"Walk to",look:"Look at",talk:"Talk to",use:"Use"};
+const ICO={walk:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="1" width="3" height="3"/><rect x="6" y="5" width="4" height="5"/><rect x="4" y="6" width="2" height="1"/><rect x="10" y="6" width="2" height="3"/><rect x="5" y="10" width="2" height="5"/><rect x="9" y="10" width="2" height="3"/><rect x="11" y="13" width="2" height="2"/></svg>',
+ look:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="6" width="12" height="4"/><rect x="4" y="4" width="8" height="8"/><rect x="6" y="6" width="4" height="4" fill="#fff"/><rect x="7" y="7" width="2" height="2"/></svg>',
+ talk:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="12" height="8" fill="none" stroke="#000"/><rect x="4" y="10" width="2" height="3"/><rect x="5" y="5" width="6" height="1"/></svg>',
+ use:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="2" width="2" height="7"/><rect x="7" y="5" width="2" height="4"/><rect x="9" y="6" width="2" height="3"/><rect x="11" y="7" width="2" height="4"/><rect x="4" y="9" width="9" height="5"/><rect x="3" y="7" width="2" height="4"/></svg>',
+ stone:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="1" width="2" height="2" fill="#00AAAA"/><rect x="5" y="3" width="6" height="2" fill="#00AAAA"/><rect x="3" y="5" width="10" height="4" fill="#55FFFF"/><rect x="5" y="9" width="6" height="3" fill="#00AAAA"/><rect x="7" y="12" width="2" height="3" fill="#00AAAA"/><rect x="6" y="6" width="2" height="2" fill="#fff"/></svg>',
+ bag:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="5" width="12" height="9" fill="#AA5500"/><rect x="5" y="2" width="6" height="2" fill="none" stroke="#000"/><rect x="2" y="8" width="12" height="1"/><rect x="7" y="7" width="2" height="3" fill="#FFFF55"/></svg>',
+ map:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="12" fill="#FFFF55"/><rect x="1" y="2" width="14" height="12" fill="none" stroke="#000"/><rect x="5" y="2" width="1" height="12"/><rect x="10" y="2" width="1" height="12"/><rect x="11" y="9" width="3" height="3" fill="#AA0000"/></svg>',
+ menu:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="3" width="12" height="2"/><rect x="2" y="7" width="12" height="2"/><rect x="2" y="11" width="12" height="2"/></svg>'};
+function iconbar(){const b=$("#iconbar");b.innerHTML=VERBS.map(([k,n])=>`<button type="button" class="ic" data-verb="${k}" aria-pressed="${verb===k}">${ICO[k]}${n}</button>`).join("")+
+  `<button type="button" class="ic" id="boardBtn">${ICO.stone}Codestone</button><button type="button" class="ic" id="itemsBtn">${ICO.bag}Items</button><button type="button" class="ic" id="mapBtn">${ICO.map}Map</button><button type="button" class="ic" id="menuBtn">${ICO.menu}Menu</button>`;
+  b.querySelectorAll("[data-verb]").forEach(x=>x.onclick=()=>{verb=x.dataset.verb;iconbar();chips();});
+  $("#boardBtn").onclick=()=>{if(S)board();};$("#itemsBtn").onclick=()=>{if(S)items();};$("#mapBtn").onclick=()=>{if(S)mapView();};$("#menuBtn").onclick=menu;}
+function chips(){const h=$("#here");const ss=spots();if(!ss.length){h.innerHTML="";return;}
+  h.innerHTML=`<span class="lbl">${verb==="walk"?"Here:":VERBN[verb]+"…"}</span>`+ss.map((s,i)=>`<button type="button" class="${s.kind}" data-i="${i}">${esc(s.name)}</button>`).join("");
+  h.querySelectorAll("button").forEach(b=>b.onclick=()=>act(ss[+b.dataset.i],true));}
+const ROUTE={0:"the village square",2:"the market, east of the village square",8:"the Crystal Caves, east of the crossroads",6:"Loop Falls, west of the crossroads",4:"the castle, north of the village square",9:"the starship ruin, south of the crossroads"};
+function hint(){if(mis("won"))return "The HART beats again. Check the Notebook any time.";
+  const left=f=>PZ.map((p,i)=>i).filter(i=>PZ[i].f===f&&!solved(i));
+  if(!prologueDone())return "Next: open the Codestone and listen to Mnemo and Archie";
+  for(let f=0;f<6;f++){if(bossDone(f))continue;const r=CHR[f];
+    if(f===4&&!has(BOX)&&has(SLIP)&&solved(9)&&room!==5)return "Next: visit Stacy at the Stack Tower, east of the castle";
+    if(room!==r&&!(f===4&&room===5))return "Next: go to "+ROUTE[r];
+    const l=left(f);
+    if(!learned(f+1)&&!(f===5&&!mis("incident")))return "Next: talk to "+BOSS[f].who+" for the lesson on "+LESSONS[f+1].t.toLowerCase();
+    if(f===0&&!has(ABI))return "Next: talk to Abby the scribe";
+    if(f===1&&!has(BUDGET))return mis("tess")?"Next: ask Sal for his saved copy":"Next: ask Tess about the ledger page";
+    if(f===2&&!has(SHELF))return "Next: talk to Bytey in the mine cart";
+    if(f===3&&!has(WATCH))return "Next: help Lupe out of the whirlpool";
+    if(f===4&&!has(SLIP))return "Next: talk to Ray the herald";
+    if(f===4&&room===5&&!has(BOX))return "Next: talk to Stacy Pointer";
+    if(f===5&&!mis("incident"))return "Next: talk to Gigi the Guardian";
+    if(l.length)return "Next: open the Codestone and cast “"+PZ[l[0]].t+"”";
+    return "Next: talk to "+BOSS[f].who;}
+  return room===9?"Next: use the HART on its altar":"Next: go to the starship ruin and wake the HART";}
+function status(){if(!S)return;const sc=score();$("#stScore").textContent="Score: "+sc+" of "+MAX;
+  if(sc>shown)$("#live").textContent="Score up "+(sc-shown)+" points. "+$("#live").textContent;shown=sc;
+  $("#stWhere").textContent=ROOMS[room][0];$("#goalTxt").textContent=hint();}
+function refresh(){status();chips();draw();cv.setAttribute("aria-label",S?sceneLabel():"Title screen");}
+function toScene(ev){const r=cv.getBoundingClientRect();return {x:(ev.clientX-r.left)*320/r.width,y:(ev.clientY-r.top)*170/r.height};}
+cv.addEventListener("mousemove",ev=>{lastHover=toScene(ev);hoverAt(lastHover);});
+cv.addEventListener("mouseleave",()=>{lastHover=null;hoverAt(null);});
+cv.addEventListener("click",ev=>{if(!S||$("#msglayer").children.length)return;const pt=toScene(ev);
+  const s=spots().find(o=>hit(o,pt));if(s)act(s,false);else if(verb==="walk"&&pt.y>100)walkTo(pt.x-14);else if(verb==="look")say(sceneLabel());});
+function act(s,fromChip){let v=verb;if(v==="walk"||fromChip&&v!=="look"&&!s[v])v=s.def;
+  const run=()=>{if(v==="look"){const t=typeof s.look==="function"?s.look():s.look;if(t)say(t);return;}
+    if(v==="talk"){if(s.talk)s.talk();else say(s.kind==="who"?"They nod politely.":"It doesn't say much.");return;}
+    if(v==="use"){if(s.use)s.use();else if(s.talk)s.talk();else say("Nothing happens.");return;}};
+  if(s.wx!=null)walkTo(s.wx,run);else run();}
+
+/* ============================== windows ============================== */
+let lastFocus=null;
+function openLayer(html,cls,canEsc){if(S)status();if(!$("#msglayer").children.length)lastFocus=document.activeElement;const Lr=$("#msglayer");Lr.innerHTML=`<div class="msgwrap"><div class="${cls}" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`;
+  const box=Lr.querySelector("[role=dialog]");const hd=box.querySelector("h2,.title,.who");if(hd){hd.id="dlgTitle";box.setAttribute("aria-labelledby","dlgTitle");}else box.setAttribute("aria-label","Message");
+  const first=box.querySelector("button:not([disabled]),input,[tabindex='0']");(first||box).focus();
+  box.addEventListener("keydown",e=>{if(e.key==="Escape"&&canEsc!==false){e.preventDefault();closeLayer();}if(e.key==="Tab"){const f=[...box.querySelectorAll("button:not([disabled]),input,a[href],summary,[tabindex='0']")];if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+  return box;}
+function closeLayer(){$("#msglayer").innerHTML="";refresh();if(lastFocus&&document.body.contains(lastFocus))lastFocus.focus();else cv.focus();}
+function say(text,who,after){openLayer(`${who?`<span class="who">${esc(who)}</span>`:""}<p>${esc(text)}</p><div class="btns"><button type="button" id="okB">OK</button></div>`,"msg");
+  $("#live").textContent=(who?who+": ":"")+text;$("#okB").onclick=()=>{closeLayer();after&&after();};}
+function face(look,bg){const c=document.createElement("canvas");c.width=40;c.height=40;withCtx(c.getContext("2d"),()=>{grad(0,0,40,40,["#6AAEF0","#B8E2FA","#78C850"]);figure(6,6,look);quantize(g,40,40);});return c;}
+function dlg(who,role,lk,bodyHTML,opts){const box=openLayer(`<div class="pf"></div><div><span class="who">${esc(who)}</span><span class="role">${esc(role)}</span>${bodyHTML}</div><div class="opts">${opts.map((o,i)=>`<button type="button" data-o="${i}"${o[2]?" disabled":""}>${esc(o[0])}</button>`).join("")}</div>`,"dlg");
+  const pf=face(LK[lk]);pf.setAttribute("aria-hidden","true");box.querySelector(".pf").appendChild(pf);
+  box.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const f=opts[+b.dataset.o][1];closeLayer();f&&f();});return box;}
+function death(title,text,lesson){openLayer(`<h2>${esc(title)}</h2><p>${esc(text)}</p><p class="lesson">${esc(lesson)}</p><p class="lesson"><i>Thank you for playing x0 Marks the Spot. Luckily, the HART remembers you exactly as you were a moment ago.</i></p><div class="btns"><button type="button" id="tB">Try again</button></div>`,"msg death",false);
+  $("#live").textContent=title+". "+text;$("#tB").onclick=closeLayer;}
+
+/* ============================== people ============================== */
+function abby(){if(!has(ABI)){dlg("Abby","Scribe · Village Square","abby",`<p>“The new apprentice? You'll want this.” She hands you a laminated card.</p><p>“The HART only knows numbers, x0 to x31. These names come from the calling convention, and every spell-writer uses them.”</p>`,[["Thanks. (Take the rune card.)",()=>{got(ABI);items(ABI);}]]);return;}
+  dlg("Abby","Scribe · Village Square","abby","<p>“a for arguments, t for temporaries, s for saved. And never drop anything important down Zero's Well, west of here.”</p>",[["Show me the card again.",()=>items(ABI)],["Thanks.",null]]);}
+function zero(){const first=!mis("zero");if(first){setm("zero");refresh();}
+  const o=[["What is this place?",()=>dlg("Zero","Keeper of the well","zero","<p>“Everything that goes in this well is gone. Ask me anything and the answer's zero. Been that way since the HART was forged.”</p>",[["Back",zero]])],
+    ["What's at the bottom of the well?",()=>dlg("Zero","Keeper of the well","zero","<p>“Zero.”</p>",[["Back",zero]])]];
+  if(has(CIDER))o.push(["Give him your cold cider.",()=>{S.items&=~(1<<CIDER);setm("cider");refresh();say("Zero pours your cider down the well. “Thanks.” You listen for a splash. Nothing. Writing to x0 works the same way: the write happens, and nothing is kept.","Zero");}]);
+  o.push(["Drop the Codestone down the well.",()=>death("Discarded","You drop the Codestone down Zero's Well. You wait for the clink. It never comes. Without it, there are no spells, and without spells, the HART goes dark tonight.","Anything written to x0 is thrown away, and reading x0 always gives 0. Never store something you need in zero.")]);
+  o.push(["Bye.",null]);
+  dlg("Zero","Keeper of the well","zero",first?"<p>A man with a mop stands by a well marked X0. “Name's Zero.”</p>":"<p>“Still zero.”</p>",o);}
+function archieHut(){const sem=[8,9];
+  dlg("Archie Tekt","Ghost of the starship's chief architect","archie","<p>“Welcome to the hut! Two seminars, for apprentices who want the theory behind the theory. Neither is required for the quest, but your architecture professor would approve.”</p>",
+    [...sem.map(n=>[(learned(n)?"✓ ":"")+LESSONS[n].t,()=>{if(!prologueDone()){prologue(archieHut);return;}lesson(n,archieHut);}]),["Reread: Why RISC-V",()=>lesson(7,archieHut)],["Thank you, Archie.",null]]);}
+function percy(){const first=!mis("percy");if(first){setm("percy");refresh();}
+  dlg("Percy Counter","Wayfinder · The Crossroads","percy",first?"<p>“Percy Counter, wayfinder. I count every step, and I count them in fours: 0x00, 0x04, 0x08. A spell walks the same way, one 4-byte instruction at a time. That's what a program counter does.”</p><p>“Village north, caves east, Loop Falls west, the starship ruin south. Don't take the path marked 0x06.”</p>":"<p>“North, east, west, south, all in fours. Not 0x06.”</p>",[["Why not 0x06?",()=>say("“It's not a multiple of four. Nothing that isn't comes back.”","Percy Counter")],["Thanks, Percy.",null]]);}
+function tess(){setm("tess");refresh();
+  dlg("Tess","Temp apprentice · Market","tess",has(BUDGET)?"<p>“Sal had it? Of course he did.”</p>":"<p>“The ledger page? I had it! Then I was called away to a meeting and forgot everything. Temps always do. Anything in a t register can get wiped by a call.”</p><p>“Ask Sal. He's a saved register. Whatever he takes, he puts back.”</p>",[["Thanks, Tess.",null]]);}
+function sal(){if(has(BUDGET)){dlg("Sal","Keeper of the vault · Market","sal","<p>“If I borrow a register, I restore it before I return. That's the rule for s0 to s11.”</p>",[["Good rule.",null]]);return;}
+  if(!mis("tess")){dlg("Sal","Keeper of the vault · Market","sal","<p>“The ledger page? Who had it last, and who lost it? I don't hand copies to strangers.”</p>",[["I'll find out.",null]]);return;}
+  dlg("Sal","Keeper of the vault · Market","sal","<p>“Tess lost it again? I keep a copy of everything. Saved registers survive calls: if I use one, I put it back the way I found it.”</p>",[["Thanks, Sal. (Take the ledger page.)",()=>{got(BUDGET);items(BUDGET);}]]);}
+function bytey(){if(has(SHELF)){dlg("Bytey","Gnome · Crystal Caves","bytey","<p>“One crystal is one doubleword: eight bytes. Count the bytes, not the crystals.”</p>",[["Show me the cave map.",()=>items(SHELF)],["Thanks.",null]]);return;}
+  const q=["0x103","0x118","0x130"];
+  dlg("Bytey","Gnome · Crystal Caves","bytey","<p>“I'll give you my cave map if you can read it. Crystal 0 sits at address 0x100. Every crystal is a doubleword: 8 bytes. Where's crystal 3?”</p>",
+    [...q.map((a,i)=>[a,()=>{if(i===1){got(SHELF);say("“0x118. 3 crystals × 8 bytes = 24, which is 0x18 in hex. Take the map.” You got: Cave map.","Bytey");}else say("“Shelves count bytes, not crystals. 3 crystals × 8 bytes = 24 bytes, which is 0x18 in hex. Try again.”","Bytey",bytey);}]),["Let me think.",null]]);}
+function lupe(){if(has(WATCH)){dlg("Lupe","Water sprite · Loop Falls","lupe","<p>“A loop needs a way out. I'll never forget it.”</p>",[["Good.",null]]);return;}
+  dlg("Lupe","Water sprite · Loop Falls","lupe","<p>Lupe swims in a tight circle around the whirlpool. “I'm stuck in the falls' loop! I can't stop! Nobody ever gave it an exit condition!”</p>",
+    [["Stop when your count reaches zero.",()=>{got(WATCH);say("Lupe slows, then floats free. “Keep going while it's not zero, stop when it is. That's bnez! Thank you. Take my hourglass.” You got: Hourglass.","Lupe");}],
+     ["Stop when your count equals your count.",()=>say("Lupe stops dead, then gets sucked back in. “That's always true! I quit before the first lap. Try again.”","Lupe")],
+     ["Just keep going. You're doing great.",()=>say("“Forever? That's what j does!” She keeps circling.","Lupe")],["Never mind.",null]]);}
+function ray(){if(has(SLIP)){dlg("Ray","Royal herald · Castle Riscovia","ray","<p>“If the King calls anyone else before you leave, my note gets overwritten. Smart callers save it on the stack. Stacy keeps the Stack Tower, east of here.”</p>",[["Got it.",null]]);return;}
+  const q=["The King's address","The address of the instruction right after my call","Nothing"];
+  dlg("Ray","Royal herald · Castle Riscovia","ray","<p>“I keep the King's calendar. When you jal to him, I write something down, so that when he says ret, I know where to send you. Before I give you a herald's scroll: what do I write down?”</p>",
+    [...q.map((a,i)=>[a,()=>{if(i===1){got(SLIP);say("“Exactly: the address right after your jal. That's the return address, and I'm ra. Here's your scroll.” You got: Herald's scroll.","Ray");}else say("“The King's address is where you're going. I write down where to come back to: the instruction right after your jal.”","Ray",ray);}]),["Let me think.",null]]);}
+function stacy(){if(has(BOX)){dlg("Stacy Pointer","Keeper of the Stack Tower","stacy","<p>“Grow down to make room, grow back up before you leave. Always in sixteens.”</p>",[["Show me the crate again.",()=>items(BOX)],["Thanks.",null]]);return;}
+  dlg("Stacy Pointer","Keeper of the Stack Tower","stacy","<p>“I'm Stacy Pointer. This tower grows down, toward lower addresses. Every spell that needs room gets a frame below the last one. To make room, which way do I move sp?”</p>",
+    [["Up: add to sp",()=>say("“Other way. The stack grows toward lower addresses, so making room means subtracting from sp. Giving it back means adding.”","Stacy Pointer",stacy)],
+     ["Down: subtract from sp",()=>{got(BOX);say("“Down. Here's a crate: one 16-byte frame. We always move sp in multiples of 16, so it stays aligned.” You got: Stack crate.","Stacy Pointer");}],["Let me think.",null]]);}
+function incidentCard(after){openLayer(`<h2>GitGuardian incident</h2><div class="gg"><div class="bar">Generic High Entropy Secret <span>riscovia/hart-firmware · public</span></div><dl>
+  <dt>Status</dt><dd>Triggered</dd><dt>Severity</dt><dd><span class="chip red">Critical</span></dd><dt>Validity</dt><dd><span class="chip amb">No checker</span> GitGuardian can't test a homemade key, so Gigi did: it's live.</dd>
+  <dt>Occurrence</dt><dd><code>firmware/boot.S</code>, line 88: <code>api_key: .string "hk_live_7Qm2..."</code></dd><dt>Presence</dt><dd>In the latest commit and in git history</dd><dt>Remediation</dt><dd>Remove it from the code, revoke it, rotate to a new key, then resolve the incident</dd></dl></div>
+  <div class="btns"><button type="button" id="okB">OK</button></div>`,"msg wide");$("#okB").onclick=()=>{closeLayer();after&&after();};}
+function gigi(){if(!mis("incident")){setm("incident");refresh();
+  dlg("Gigi","The GitGuardian spirit of the starship","gigi","<p>“Halt, apprentice. Before you wake the HART: someone carved the sky-relay's true name, its secret key, into the firmware, and the rune stone it lives on is public. GitGuardian caught it this morning.”</p>",[["Show me.",()=>incidentCard(()=>boss(5))]]);return;}
+  boss(5);}
+function altar(){if(mis("won")){ending();return;}
+  if(!bossDone(5)){const left=PZ.map((p,i)=>i).filter(i=>PZ[i].f===5&&!solved(i));
+    say(left.length?"The HART is cold. Still to cast on your Codestone: "+left.map(i=>PZ[i].t).join(", ")+". And Gigi has questions.":"Gigi drifts between you and the altar. “Not until we've talked about that true name.”","The HART");return;}
+  setm("won");refresh();ending();}
+
+/* ============================== guardians ============================== */
+function boss(f){const B=BOSS[f];if(!prologueDone()){say("Before "+B.who+" can teach you, the Codestone hums: Mnemo and Archie have something to say first.","The Codestone",()=>prologue(()=>boss(f)));return;}if(!learned(f+1)){lesson(f+1,()=>boss(f));return;}if(bossDone(f)){dlg(B.who,B.role,B.lk,`<p>${B.after}</p>`,[["Thanks.",null]]);return;}
+  const mine=PZ.map((p,i)=>i).filter(i=>PZ[i].f===f),left=mine.filter(i=>!solved(i));
+  if(left.length){dlg(B.who,B.role,B.lk,`<p>${B.ask}</p><p><b>Still to cast:</b> ${left.map(i=>esc(PZ[i].t)).join(", ")}.</p>`,[["Open the Codestone now",board],["I'll get on it.",null]]);return;}
+  bossQ(f,0);}
+function bossQ(f,k){const B=BOSS[f],Q=B.q[k];
+  dlg(B.who,B.role,B.lk,`<p>${k===0?B.ready:"“One more.”"}</p><p><b>${esc(Q[0])}</b></p>`,[...Q[1].map((o,i)=>[o,()=>{if(i===Q[2])say(Q[4],B.who,()=>{k+1<B.q.length?bossQ(f,k+1):bossWin(f);});else say(Q[3],B.who,()=>bossQ(f,k));}]),["Let me think.",null]]);}
+function bossWin(f){const B=BOSS[f];S.boss|=1<<f;got(B.give);refresh();say(B.win+" You got: "+ITEMS[B.give][0]+".",B.who);}
+
+/* ============================== the Codestone ============================== */
+const WHO={[ABI]:"Abby the scribe in the village square",[BUDGET]:"the market folk",[SHELF]:"Bytey in the Crystal Caves",[WATCH]:"Lupe at Loop Falls",[SLIP]:"Ray the herald at the castle",[BOX]:"Stacy Pointer at the Stack Tower",[LABK]:"King Jay Al at the castle"};
+const TRIAL=["Regina File · Village Square","Imelda Mediate · Market","Lou Ward · Crystal Caves","Bea Nee · Loop Falls","King Jay Al · Castle","Gigi · Starship Ruin"];
+function avail(i){const p=PZ[i];if(!canTrial(p.f))return "locked";if(!prologueDone())return "listen to Mnemo and Archie first";if(!learned(p.f+1))return "learn it from "+BOSS[p.f].who;const miss=p.need.find(n=>!has(n));if(miss!=null)return "needs "+ITEMS[miss][0];if(p.needM&&!mis(p.needM))return "talk to Gigi first";return "";}
+function board(){const fl=[0,1,2,3,4,5].filter(f=>canTrial(f));
+  const html=fl.map(f=>`<h3>${esc(TRIAL[f])}</h3><div class="plist">${PZ.map((p,i)=>i).filter(i=>PZ[i].f===f).map(i=>{const a=avail(i);
+    return `<button type="button" data-p="${i}"${a?" aria-disabled=\"true\"":""}><span>${esc(PZ[i].t)}</span><span class="st">${solved(i)?"✓ Cast":a?esc(a):"Not cast yet"}</span></button>`;}).join("")}</div>`).join("");
+  const box=openLayer(`<h2>The Codestone</h2><p>Pick a spell. Each one has blanks: choose a line for every blank, then cast it. Mnemo has a worked example for every spell, and your lessons are in the Lore book.</p>${html||"<p>No spells yet. Talk to Regina File in the village square.</p>"}<div class="btns"><button type="button" id="okB">Close</button><button type="button" id="lbB">Lore book</button>${prologueDone()?"":`<button type="button" id="mnB">Listen to Mnemo and Archie</button>`}</div>`,"msg wide");
+  $("#lbB").onclick=lorebook;if($("#mnB"))$("#mnB").onclick=()=>prologue(board);
+  box.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const i=+b.dataset.p,a=avail(i);if(a){const p=PZ[i],miss=p.need.find(n=>!has(n));
+    if(!prologueDone()&&canTrial(p.f)){prologue(board);return;}say(!canTrial(p.f)?"You can't reach that trial yet.":!learned(p.f+1)?"Mnemo stirs in the stone. “You haven't learned this one yet. "+BOSS[p.f].who+" will teach you: talk to them first.”":miss!=null?"You need the "+ITEMS[miss][0]+" first. Try "+WHO[miss]+".":"Talk to Gigi in the starship ruin first.","Codestone",board);return;}openPz(i);});
+  $("#okB").onclick=closeLayer;}
+let sel=[];
+function lineHTML(line,p){const m=line.match(/^(\s*)@(\d)$/);
+  if(m){const k=+m[2],ch=sel[k];const txt=ch==null?"[ blank "+(k+1)+" ]":p.s[k].o[ch][0];return txt.split("\n").map(l=>m[1]+`<span class="sl${ch==null?" empty":""}">${esc(l)}</span>`).join("\n");}
+  const c=line.indexOf("#");let code=c<0?line:line.slice(0,c),com=c<0?"":line.slice(c);
+  code=esc(code).replace(/^(\s*)([A-Za-z_]\w*:)/,'$1<span class="lbl">$2</span>');return code+(com?`<span class="c">${esc(com)}</span>`:"");}
+function lineText(p,li){const line=p.code[li],m=line.match(/^\s*@(\d)$/);if(m){const o=p.s[+m[1]].o[sel[+m[1]]];return o?o[0]:"";}const c=line.indexOf("#");return (c<0?line:line.slice(0,c)).trim();}
+function openPz(i){const p=PZ[i];sel=p.s.map(()=>null);
+  const fs=p.s.map((s,k)=>`<fieldset><legend>Blank ${k+1}: ${esc(s.p)}</legend>${s.o.map((o,j)=>`<label><input type="radio" name="b${k}" value="${j}"><code>${esc(o[0])}</code></label>`).join("")}</fieldset>`).join("");
+  const box=openLayer(`<h2>${esc(p.t)}</h2><p>${esc(p.b)}</p><div class="pz"><pre class="term" id="lst" aria-label="Spell listing"></pre><div class="side"><h3>Before you cast</h3><pre class="term">${esc(p.pre)}</pre></div></div>
+    <details class="ex"><summary>Mnemo's worked example</summary><p>${esc(EX[i][0])}</p><pre class="term">${EX[i][1].split("\n").map(l=>lineHTML(l,{s:[]})).join("\n")}</pre><p><button type="button" id="rlB">Reread ${esc(BOSS[p.f].who)}'s lesson</button></p></details>
+    <form class="pick" id="pf">${fs}</form><div id="res" role="status"></div><div class="btns" id="pb"><button type="button" id="runB">▶ Cast it</button><button type="button" id="bkB">Back to the Codestone</button></div>`,"msg wide");
+  const draw2=()=>{$("#lst").innerHTML=p.code.map(l=>lineHTML(l,p)).join("\n");};draw2();
+  box.querySelectorAll("input[type=radio]").forEach(r=>r.onchange=()=>{sel[+r.name.slice(1)]=+r.value;draw2();$("#res").innerHTML="";});
+  $("#bkB").onclick=board;$("#runB").onclick=()=>runPz(i);$("#rlB").onclick=()=>lesson(p.f+1,()=>openPz(i));}
+function runPz(i){const p=PZ[i],res=$("#res");const miss=sel.findIndex(x=>x==null);
+  if(miss>=0){res.innerHTML=`<div class="res bad"><b class="h">Not yet</b>Pick a line for blank ${miss+1} first.</div>`;return;}
+  for(let k=0;k<p.s.length;k++){const o=p.s[k].o[sel[k]];if(!o[1]){S.tries|=1<<i;status();
+    res.innerHTML=`<div class="res bad"><b class="h">The spell fizzles</b><p>Blank ${k+1}, <code>${esc(o[0]).replace(/\n/g,"; ")}</code>: ${esc(o[2])}</p><p>Change a line and cast it again.</p></div>`;res.querySelector(".res").scrollIntoView({block:"nearest"});return;}}
+  const first=!solved(i);S.solved|=1<<i;status();
+  const notes=p.s.map((s,k)=>s.o[sel[k]]).filter(o=>o[2]).map(o=>`<li><code>${esc(o[0]).replace(/\n/g,"; ")}</code>: ${esc(o[2])}</li>`).join("");
+  const rows=p.tr.map(([li,eff])=>`<tr><td>${esc(lineText(p,li))}</td><td>${esc(eff)}</td></tr>`).join("");
+  const fb=PZ.filter(q=>q.f===p.f).every(q=>solved(PZ.indexOf(q)));
+  res.innerHTML=`<div class="res good"><b class="h">The spell holds!</b>${first?`<p>${(S.tries&(1<<i))?"+6 points.":"+10 points: first try."}</p>`:""}<table class="tr"><thead><tr><th scope="col">Line</th><th scope="col">What happened</th></tr></thead><tbody>${rows}</tbody></table>${notes?`<ul>${notes}</ul>`:""}</div><div class="learn"><b>Added to your notebook</b>${esc(p.learn)}</div>${fb&&!bossDone(p.f)?`<p><b>Every spell for this trial holds.</b> Go see ${esc(BOSS[p.f].who)}.</p>`:""}`;
+  $("#runB").remove();box2();res.scrollIntoView({block:"nearest"});$("#bkB").focus();}
+function box2(){document.querySelectorAll("#pf input").forEach(x=>x.disabled=true);}
+
+/* ============================== notebook, items, menus ============================== */
+function notes(){return lorebook();
+}
+function notesOld(){const done=PZ.map((p,i)=>i).filter(i=>solved(i));
+  openLayer(`<h2>Apprentice's notebook</h2>${done.length?done.map(i=>`<div class="learn"><b>${esc(PZ[i].t)}</b>${esc(PZ[i].learn)}</div>`).join(""):"<p>Empty for now. Every spell you cast on the Codestone adds a page.</p>"}
+    <p style="margin-top:10px"><b>Next:</b> ${esc(hint().replace(/^Next: /,""))}</p><div class="btns"><button type="button" id="okB">Back</button></div>`,"msg wide");$("#okB").onclick=closeLayer;}
+function items(open){const list=ITEMS.map((it,i)=>i).filter(i=>has(i));
+  openLayer(`<h2>Items</h2><div class="items">${list.map(i=>`<details${open===i?" open":""}><summary>${esc(ITEMS[i][0])}</summary><p>${esc(ITEMS[i][1])}</p>${ITEMS[i][2]?ITEMS[i][2]():""}</details>`).join("")}</div>
+    ${mis("cider")?"<p>Your cider is at the bottom of Zero's Well. Well, it isn't, and that's the point.</p>":""}<div class="btns"><button type="button" id="okB">Back</button><button type="button" id="hB">Open the Codestone</button></div>`,"msg");
+  $("#okB").onclick=closeLayer;$("#hB").onclick=board;}
+function useCider(){if(!has(CIDER)){say("Your cider is gone. Zero has it. Or rather, nobody does.");return;}
+  death("Short circuit","You pour cold cider over the Codestone. It fizzes, hums like a dial-up modem, and turns into a very pretty, very useless paperweight.","Some writes can't be undone. Luckily, this is a game.");}
+function help(){openLayer(`<h2>How to play</h2><ul>
+  <li><b>The quest:</b> the HART, the heart-crystal of the starship the kingdom grew inside, is failing. Its spells are RISC-V assembly. You know what RISC-V is. You've never written assembly. Tonight you will.</li>
+  <li><b>Walk the kingdom</b> screen by screen: walk off an edge, or use the arrow buttons under the picture. The Map button shows where you are.</li>
+  <li><b>Archie Tekt</b>, the ghost of the starship's architect, explains how RISC-V itself is designed: what an ISA is, RISC versus CISC, instruction formats, why there are 32 registers, and more. He adds a page to every guardian's lesson, and runs two optional seminars at his hut in the Whispering Wood.</li>
+  <li><b>Every guardian teaches before they test.</b> Their lesson tells the story behind the idea, explains the theory, shows an example, and checks you understood. Mnemo, the spirit in your Codestone, starts you off. Reread any lesson in the Lore book, where your instruction reference grows as you learn.</li>
+  <li><b>Six guardians</b> each set a trial. Their neighbors have what you need: fetch it first. Some paths stay closed until a guardian gives you the way through.</li>
+  <li><b>The Codestone button</b> opens your spells. Each one has blanks. Pick a line for every blank and cast it. If it fizzles, you'll learn exactly why.</li>
+  <li><b>Nothing really compiles.</b> Every line you can pick carries flags, and the Codestone reacts the way RV64I hardware without misaligned-access support would.</li>
+  <li><b>You can die,</b> in the old tradition. You'll always get to try again from the moment before.</li>
+  <li><b>Points:</b> 10 for a spell that holds on the first cast, 6 if it took a few. Items, guardians and a little curiosity are worth points too.</li>
+  <li><b>Walk</b> to people and things, or pick a verb: Look, Talk, Use. You can also type: <b>talk abby</b>, <b>go east</b>, <b>n</b>, <b>codestone</b>, <b>items</b>, <b>map</b>, <b>notes</b>, <b>save</b>.</li>
+  <li><b>Save codes</b> keep your progress. Nothing is stored in the browser.</li></ul>
+  <div class="btns"><button type="button" id="okB">Got it</button></div>`,"msg");$("#okB").onclick=()=>{closeLayer();if(!S)title();};}
+function menu(){openLayer(`<h2>Menu</h2><div class="btns" style="flex-direction:column;align-items:stretch"><button type="button" id="m0">Codestone</button><button type="button" id="m7">Map</button><button type="button" id="m1">Lore book</button><button type="button" id="m2">Items</button><button type="button" id="m3">Save code</button><button type="button" id="m4">How to play</button><button type="button" id="m5">Title screen</button><button type="button" id="m6">Back</button></div>`,"msg");
+  const need=fn=>()=>{if(S)fn();else title();};
+  $("#m0").onclick=need(board);$("#m7").onclick=need(mapView);$("#m1").onclick=need(notes);$("#m2").onclick=need(()=>items());$("#m3").onclick=need(saveCode);$("#m4").onclick=help;$("#m5").onclick=title;$("#m6").onclick=closeLayer;}
+function ending(){const sc=score();openLayer(`<h2>The HART beats again</h2><p>You lay the Codestone on the altar. The HART flares gold. Above it, the speaking stone says <code>HELLO</code>, one byte at a time. Far overhead, the hull's old lamps come on one by one, and all of Riscovia has a sunrise for the first time in a hundred years.</p>
+  <p>An elder asks how many instructions that took. “About thirty,” you say. “Every one of them earned.”</p>
+  <p>Gigi's case is closed: the spoken true name is revoked, and its replacement lives in the secure element, where no rune stone can show it. Percy counts you home in fours. Zero waves. His well is still empty.</p>
+  <p>Final score: <b>${sc} of ${MAX}</b>.${sc===MAX?" A perfect quest.":""}</p><p>Victory code:</p><p class="code">${encode(S)}</p>
+  <p>Want to cast real RISC-V next? Paste your spells into the <a href="https://venus.cs61c.org/" target="_blank" rel="noopener">Venus simulator</a>.</p>
+  <div class="btns"><button type="button" id="nB">Read the Lore book</button><button type="button" id="rB">New quest</button><button type="button" id="cB">Keep exploring</button></div>`,"msg wide");
+  $("#nB").onclick=lorebook;$("#rB").onclick=()=>{S=fresh();room=0;shown=0;P.x=P.tx=146;closeLayer();intro();};$("#cB").onclick=closeLayer;}
+
+/* ============================== save codes ============================== */
+const B32="0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const FIELDS=[["room",4],["items",14],["solved",14],["tries",14],["misc",8],["boss",6],["learned",10]];
+const PAY=FIELDS.reduce((n,f)=>n+f[1],0),NCH=Math.ceil((PAY+9)/5);
+function sum8(st){let s=0;for(const [k] of FIELDS)s=(s*31+st[k]+7)%256;return (s+PZ.length+ROOMS.length)%256;}
+function encode(st){let v=0n;for(const [k,b] of FIELDS)v=(v<<BigInt(b))|BigInt(st[k]&((1<<b)-1));
+  v=(1n<<BigInt(PAY+8))|(v<<8n)|BigInt(sum8(st));let s="";for(let i=0;i<NCH;i++){s=B32[Number(v&31n)]+s;v>>=5n;}
+  return "X0-"+s.match(/.{1,4}/g).join("-");}
+function decode(code){const raw=code.toUpperCase().replace(/^\s*X0/,"").replace(/[^0-9A-Z]/g,"").replace(/O/g,"0").replace(/[IL]/g,"1");
+  if(raw.length!==NCH)return null;let v=0n;for(const ch of raw){const i=B32.indexOf(ch);if(i<0)return null;v=(v<<5n)|BigInt(i);}
+  if((v>>BigInt(PAY+8))!==1n)return null;const sum=Number(v&255n);v=(v>>8n)&((1n<<BigInt(PAY))-1n);const st={};
+  for(let f=FIELDS.length-1;f>=0;f--){const [k,b]=FIELDS[f];st[k]=Number(v&BigInt((1<<b)-1));v>>=BigInt(b);}
+  if(sum8(st)!==sum||st.room>=ROOMS.length)return null;return st;}
+function saveCode(){const c=encode(S);openLayer(`<h2>Save code</h2><p class="code">${c}</p><p>This code keeps where you stand, your items, your spells and your score. Enter it from the title screen on any device.</p><p id="cpM" role="status"></p><div class="btns"><button type="button" id="okB">Back</button><button type="button" id="cpB">Copy code</button></div>`,"msg");
+  $("#okB").onclick=closeLayer;$("#cpB").onclick=()=>{try{navigator.clipboard.writeText(c).then(()=>{$("#cpM").textContent="Copied.";},()=>{$("#cpM").textContent="Copy didn't work here. Select the code and copy it by hand.";});}catch(e){$("#cpM").textContent="Copy didn't work here. Select the code and copy it by hand.";}};}
+function loadDlg(){openLayer(`<h2>Enter a save code</h2><form id="lf"><label for="ci">Save code</label><br><input class="codein" id="ci" autocomplete="off" spellcheck="false" placeholder="X0-XXXX-XXXX-XXXX-XXXX" aria-describedby="le"><p id="le" class="err" role="alert"></p><div class="btns"><button type="submit">Resume</button><button type="button" id="bB">Back</button></div></form>`,"msg",false);
+  $("#ci").focus();$("#bB").onclick=title;
+  $("#lf").onsubmit=ev=>{ev.preventDefault();const st=decode($("#ci").value);if(!st){$("#le").textContent="That code doesn't check out. Check for typos and try again.";return;}
+    S=st;room=S.room;shown=score();P.x=P.tx=146;closeLayer();say("Welcome back, apprentice. You're at "+ROOMS[room][1]+".","The Codestone");};}
+
+/* ============================== title and intro ============================== */
+function title(){openLayer(`<p class="title">x0 Marks the Spot</p><p class="sub">A RISC-V QUEST IN THE KINGDOM OF RISCOVIA</p>
+  <p>A hundred years ago the starship Hartwell fell from the sky. A kingdom grew up inside its hull, warmed and lit by the ship's heart-crystal, the HART. Tonight the HART is failing, and the last spell-writer has left the kingdom.</p>
+  <p>The spells are written in RISC-V assembly. You know what RISC-V is. You have never written a line of it. Somebody hands you a Codestone and points you at the village square.</p>
+  <div class="btns"><button type="button" id="nB">▶ ${S&&mis("intro")?"Continue":"Begin the quest"}</button><button type="button" id="lB">Enter a save code</button><button type="button" id="hB">How to play</button></div>`,"msg wide",false);
+  $("#nB").onclick=()=>{if(!S){S=fresh();room=0;shown=0;P.x=P.tx=146;}closeLayer();if(!mis("intro"))intro();};$("#lB").onclick=loadDlg;$("#hB").onclick=help;}
+function intro(){setm("intro");refresh();say("You stand in the village square of Riscovia with a Codestone, a sliver of the HART, and a flask of cold cider. Above you, the starship's hull arches like a sky. Regina File, the Royal Archivist, is waving you over from her tower of drawers. Then the Codestone in your hand begins to speak.","The village square",()=>prologue(null));}
+
+/* ============================== typed commands ============================== */
+$("#parser").onsubmit=ev=>{ev.preventDefault();const inp=$("#cmd"),t=inp.value.trim().toLowerCase();inp.value="";if(!t)return;if(!S){title();return;}
+  const [w,...rest]=t.split(/\s+/),obj=rest.join(" ");
+  if(/cider/.test(t)&&/(codestone|stone|crystal)/.test(t))return useCider();
+  if(/cider/.test(t)&&/(zero|well)/.test(t)&&room===1)return zero();
+  const dirs={n:"n",north:"n",s:"s",south:"s",e:"e",east:"e",w:"w",west:"w"};
+  if(dirs[w]&&!obj)return leave(dirs[w]);
+  if((w==="go"||w==="walk")&&dirs[obj])return leave(dirs[obj]);
+  if(["codestone","stone","spell","spells","cast","code","board"].includes(w))return board();
+  if(["items","item","inventory","inv","i","bag"].includes(w))return items();
+  if(["map","m"].includes(w))return mapView();
+  if(["notes","note","notebook","lore","book","lessons","learn"].includes(w))return lorebook();
+  if(w==="save")return saveCode();if(w==="help"||w==="?")return help();if(w==="menu")return menu();
+  if(w==="score")return say("Score: "+score()+" of "+MAX+".");
+  if(/jump|climb/.test(w)&&room===1&&/well/.test(obj))return spots().find(o=>o.id==="well").use();
+  if(/swim/.test(w)&&room===6)return spots().find(o=>/lake/.test(o.id)).use();
+  const vmap={look:"look",l:"look",examine:"look",talk:"talk",ask:"talk",speak:"talk",use:"use",go:"use",enter:"use",open:"use",take:"use",give:"talk",poke:"use",wake:"use",walk:"walk"};
+  const v=vmap[w];if(!v){say("I don't know how to “"+w+"”. Try look, talk, use, go north, codestone, items, map or notes.");return;}
+  if(!obj){if(v==="look")return say(sceneLabel());return say(w[0].toUpperCase()+w.slice(1)+" what?");}
+  const ss=spots();const key=o=>(o.name+" "+o.id).toLowerCase();
+  const s=ss.find(o=>key(o).includes(obj))||ss.find(o=>obj.split(/\s+/).some(k=>k.length>2&&key(o).includes(k)));
+  if(!s)return say("You don't see “"+obj+"” here.");const keep=verb;verb=v;act(s,false);verb=keep;};
+$("#notesBtn").onclick=()=>{if(!S){title();return;}notes();};
+
+/* ============================== go ============================== */
+iconbar();S=null;draw();$("#stScore").textContent="Score: 0 of "+MAX;$("#goalTxt").textContent="Press Begin the quest";title();
+</script>
+</body>
+</html>

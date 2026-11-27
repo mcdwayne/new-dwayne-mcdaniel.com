@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>x0 Marks the Spot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="A King's Quest-style sci-fi-fantasy adventure that teaches RISC-V assembly: wake the heart-crystal of a fallen starship with fourteen spells. Free, in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap">
+<style>
+/* Same landing look as the other games: an EGA night sky with Sierra message boxes. */
+:root{
+  --sky:#0a0e2c; --sky2:#121a4a; --ega-blue:#0000aa; --ega-cyan:#00aaaa; --ega-lcyan:#55ffff;
+  --ega-red:#aa0000; --ega-lred:#ff5555; --ega-yellow:#ffff55; --ega-green:#55ff55; --ega-gray:#aaaaaa; --ega-dgray:#555555;
+  --paper:#ffffff; --ink:#0a0e2c; --ink-soft:#2c3460; --bar:#aaaaaa; --bar-ink:#000000;
+  --px:"Pixelify Sans","Courier New",monospace; --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif; --vt:"VT323","Courier New",monospace;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,"Courier New",monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--sky);color:var(--paper);font:400 1.0625rem/1.6 var(--body);
+  background-image:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 9%,#fff6 50%,transparent 51%),
+  radial-gradient(1px 1px at 41% 33%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 88% 41%,#fff7 50%,transparent 51%),
+  radial-gradient(1px 1px at 23% 62%,#fff4 50%,transparent 51%),radial-gradient(1px 1px at 63% 77%,#fff5 50%,transparent 51%),
+  linear-gradient(var(--sky) 0,var(--sky2) 100%);background-attachment:fixed}
+a{color:var(--ega-lcyan)}
+a:hover{color:var(--ega-yellow)}
+:focus-visible{outline:3px solid var(--ega-yellow);outline-offset:3px}
+.wrap{max-width:68rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.skip{position:absolute;left:-999px;top:0;background:var(--paper);color:var(--ink);padding:.5rem 1rem;z-index:20}
+.skip:focus{left:max(16px,env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bar)}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bar);color:var(--bar-ink);font:400 1.25rem/1 var(--vt);border-bottom:2px solid #000}
+.status .wrap{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding-block:.4rem;flex-wrap:wrap}
+.status nav{display:flex;gap:.25rem 1.1rem;flex-wrap:wrap}
+.status a{color:var(--bar-ink);text-decoration:none}
+.status a:hover,.status a:focus-visible{background:#000;color:var(--bar);outline:none}
+.status .score{white-space:nowrap}
+.hero{padding-block:3.5rem 2.5rem}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2.5rem;align-items:center}
+.kicker{font:400 1.35rem/1 var(--vt);color:var(--ega-lcyan);letter-spacing:.06em;text-transform:uppercase;margin:0 0 .9rem}
+h1{font:700 clamp(2.6rem,7vw,4.6rem)/.95 var(--px);margin:0 0 1rem;text-wrap:balance;color:var(--ega-yellow);text-shadow:4px 4px 0 var(--ega-red)}
+h1 small{display:block;font-size:.42em;line-height:1.2;color:var(--paper);text-shadow:2px 2px 0 var(--ega-blue);margin-top:.6rem;font-weight:600}
+.lede{font-size:1.2rem;max-width:34rem;margin:0 0 1.6rem;color:#dfe3ff}
+.cta{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:.5rem;font:600 1.15rem/1 var(--px);text-decoration:none;padding:.85rem 1.25rem;border:3px solid #000;
+  background:var(--paper);color:var(--ink);box-shadow:inset -3px -3px 0 var(--ega-gray),inset 3px 3px 0 #fff,4px 4px 0 #000;min-height:48px}
+.btn:hover{background:var(--ega-yellow);color:var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:inset 3px 3px 0 var(--ega-gray),2px 2px 0 #000}
+.btn.play{font-size:clamp(1.5rem,4.2vw,2.2rem);padding:1.1rem 2rem;min-height:72px;background:var(--ega-yellow);box-shadow:inset -4px -4px 0 #AAAA00,inset 4px 4px 0 #fff,6px 6px 0 #000}
+.btn.play:hover{background:#fff}
+@media (max-width:820px){.btn.play{width:100%;justify-content:center}}
+.btn.alt{background:var(--ega-blue);color:var(--paper);box-shadow:inset -3px -3px 0 #000066,inset 3px 3px 0 #3d3dff,4px 4px 0 #000}
+.btn.alt:hover{background:var(--ega-cyan);color:#000}
+.fine{font:400 1.15rem/1.2 var(--vt);color:var(--ega-gray);margin:1rem 0 0}
+/* a HART-1 terminal instead of a screenshot */
+.screen{margin:0;border:4px solid #000;background:#000;box-shadow:0 0 0 4px var(--ega-gray),10px 10px 0 4px #000}
+.screen pre{margin:0;padding:1rem 1.1rem;font:1rem/1.55 var(--mono);color:#fff;overflow-x:auto}
+.screen .c{color:#bdbdbd}.screen .l{color:var(--ega-lcyan)}.screen .b{background:var(--ega-blue);color:var(--ega-yellow);padding:0 .2em}
+.screen figcaption{background:var(--ega-blue);color:var(--paper);font:400 1.15rem/1.25 var(--vt);padding:.35rem .6rem}
+.box{background:var(--paper);color:var(--ink);border:4px double var(--ega-blue);outline:4px solid var(--paper);box-shadow:0 0 0 8px #000, 12px 12px 0 8px rgba(0,0,0,.55);
+  padding:1.6rem 1.8rem;margin:3.5rem 8px;max-width:46rem}
+.box h2{font:700 1.7rem/1.15 var(--px);margin:0 0 .8rem;color:var(--ega-blue);text-wrap:balance}
+.box h3{font:600 1.2rem/1.2 var(--px);margin:1.4rem 0 .4rem;color:var(--ink)}
+.box p,.box li{max-width:65ch}
+.box p{margin:0 0 .9rem}
+.box p:last-child{margin-bottom:0}
+.box a{color:var(--ega-blue);font-weight:700}
+.box a:hover{color:var(--ega-red)}
+.box code{font:400 .95rem/1 var(--mono);background:#e8ebff;padding:0 .3rem}
+.box ul{padding-left:1.2rem;margin:.4rem 0 1rem}
+.box li{margin:.3rem 0}
+.box.wide{max-width:none}
+.right{margin-left:auto}
+.verbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:1rem 0}
+.verb{border:3px solid #000;background:var(--ega-gray);color:#000;text-align:center;padding:.6rem .3rem;box-shadow:inset -3px -3px 0 var(--ega-dgray),inset 3px 3px 0 #fff}
+.verb b{display:block;font:600 1.1rem/1.1 var(--px)}
+.verb span{font:400 1.1rem/1.1 var(--vt)}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-top:1rem}
+.case{border:3px solid var(--ink);padding:.8rem .9rem;background:#f3f5ff;min-width:0}
+.case .day{font:400 1.2rem/1 var(--vt);color:var(--ega-red);text-transform:uppercase;letter-spacing:.05em}
+.case h3{margin:.3rem 0 .35rem}
+.case p{font-size:.97rem;margin:0}
+.death{background:var(--paper);color:var(--ink);border:4px double var(--ega-red);outline:4px solid var(--paper);box-shadow:0 0 0 8px #000,12px 12px 0 8px rgba(0,0,0,.55);
+  padding:1.4rem 1.6rem;margin:3.5rem 8px 3.5rem auto;max-width:36rem}
+.death .t{font:700 1.4rem/1 var(--px);color:var(--ega-red);margin:0 0 .5rem}
+.death p{margin:0 0 .7rem}
+.death .lesson{border-top:2px dashed var(--ega-gray);padding-top:.7rem;font-size:.97rem;margin:0}
+.codes{width:100%;border-collapse:collapse;font-size:.98rem}
+.codes th,.codes td{text-align:left;padding:.45rem .6rem;border-bottom:2px solid #d5daf5}
+.codes th{font:600 1rem/1.2 var(--px);color:var(--ega-blue);border-bottom-color:var(--ega-blue)}
+.codes code{white-space:nowrap}
+.scroll{overflow-x:auto;margin:.6rem 0 1rem}
+details summary{cursor:pointer;font-weight:700;color:var(--ega-blue)}
+.box :focus-visible{outline:3px solid var(--ega-blue);outline-offset:3px}
+footer{border-top:2px solid var(--ega-dgray);margin-top:4rem;padding-block:2rem calc(2rem + env(safe-area-inset-bottom,0px));color:var(--ega-gray);font-size:.95rem}
+footer p{max-width:70ch;margin:0 0 .6rem}
+footer a{color:var(--ega-lcyan)}
+@media (max-width:820px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-block:2rem 1rem}
+  .box{padding:1.2rem 1.1rem}
+  .verbs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cases{grid-template-columns:minmax(0,1fr)}
+  .status nav{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#readme">Skip to the readme</a>
+<div class="status" role="banner">
+  <div class="wrap">
+    <span>Riscovia · Village Square</span>
+    <nav aria-label="Sections">
+      <a href="#readme">What is this?</a><a href="#play">How it plays</a><a href="#floors">The trials</a><a href="#codes">Save codes</a><a href="x0marksthespot/index.html">Play</a>
+    </nav>
+    <span class="score">Score: 0 of 200</span>
+  </div>
+</div>
+
+<main id="main">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker">A RISC-V quest in the kingdom of Riscovia</p>
+      <h1>x0 Marks the Spot <small>Or: The Heart of the Fallen Starship</small></h1>
+      <p class="lede">A hundred years ago the starship Hartwell fell from the sky, and a kingdom grew up inside its hull. Tonight its heart-crystal, the HART, is failing. Its spells are written in RISC-V assembly. You know what RISC-V is. You've never written a line of it. Tonight you will.</p>
+      <a class="btn play" href="x0marksthespot/index.html">▶ Click here to play</a>
+      <p class="fine">Free. Runs in your browser, on desktop or phone. Nothing to install, nothing compiles: it's all simulated.</p>
+    </div>
+    <figure class="screen">
+<pre aria-label="Example program from the game"><span class="l">double_pulse:</span>
+    <span class="b">addi sp, sp, -16</span>
+    <span class="b">sd ra, 8(sp)</span>
+    call pulse
+    call pulse
+    <span class="b">ld ra, 8(sp)</span>
+    <span class="b">addi sp, sp, 16</span>
+    ret              <span class="c"># back to main. Probably.</span></pre>
+      <figcaption>Fill in the blanks, then cast it on your Codestone.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="wrap">
+
+<section class="box" id="readme" aria-labelledby="readme-h">
+  <h2 id="readme-h">What is this?</h2>
+  <p>A quest in the style of the late-1980s King's Quest games: walk a kingdom screen by screen, talk to everyone, carry things to the people who need them, and die in silly ways. Riscovia is a fairy-tale kingdom built inside a fallen starship. The sky is the hull, the castle towers are old engines, and the magic is RISC-V.</p>
+  <p><b>Everything targets RV64I</b>, the 64-bit base that the RVA23 application profiles are built on: 64-bit registers and addresses, doubleword loads and stores, the W instructions for 32-bit math, and 8-byte stack slots. Instructions are still 32 bits long, and the game makes a point of it.</p>
+  <p><b>It's a learning game first.</b> Before any trial, the characters teach you. Mnemo, the spirit of mnemonics who lives in your Codestone, opens with what assembly is and how a processor fetches, decodes and executes. Then each guardian tells the lore of their idea in story: Regina's tower of 32 drawers is the register file, Imelda's 12-bit order slips are immediates, Lou's shelves are byte-addressed memory, Bea's forking river is a branch, the King's herald is the return address. Every lesson has the theory in plain words, a diagram or worked example, and a quick check before you turn the page.</p>
+  <p><b>And it teaches the architecture alongside the assembly.</b> Archie Tekt, the ghost of the starship's chief architect, lives in the Codestone too. He explains what an instruction set architecture is, how RISC differs from CISC, why RISC-V is an open standard, and what a hart is. Then he adds a page to every guardian's lesson on why RISC-V is built the way it is: why there are exactly 32 registers, how the instruction formats line up, why there are no condition flags, and why a call keeps its return address in a register. Two optional seminars at his hut cover traps and privilege modes, and pipelines. It's written for a first-year student taking an assembly course and a RISC-V architecture course at the same time.</p>
+  <p>Each of six guardians then sets a trial, and every trial is a short RISC-V program: a spell. You cast it on your Codestone, a sliver of the ship's heart-crystal, by picking the right line for each blank. Nothing is assembled or run. Every line carries flags, and the Codestone reacts the way a real RV64I chip without misaligned-access support would: a misaligned load traps, a write to x0 vanishes, a loop with no exit spins forever. When a spell fizzles, you learn exactly why. When it holds, you see what each line did, and a page goes into your notebook.</p>
+  <h3>Who it's for</h3>
+  <ul>
+    <li><b>Developers who know what RISC-V is</b> and want to read and write its assembly without installing a toolchain.</li>
+    <li><b>First-year students</b> taking assembly and computer architecture together, who need registers, memory, branches, calls, instruction formats and RISC design to click.</li>
+    <li><b>Anyone who misses parser quests</b> and doesn't mind a lot of puns about registers.</li>
+  </ul>
+  <p>And yes, there's a leaked secret near the end. Someone carved the sky-relay's true name into a public rune stone, and the starship's GitGuardian spirit noticed.</p>
+</section>
+
+<section class="box right" id="play" aria-labelledby="play-h">
+  <h2 id="play-h">How it plays</h2>
+  <p>Pick a verb and click something in the scene, or use the row of buttons under the picture. Walk off any edge to reach the next screen. You can also type: <code>talk abby</code>, <code>go east</code>, <code>n</code>, <code>codestone</code>, <code>map</code>.</p>
+  <div class="verbs" role="list">
+    <div class="verb" role="listitem"><b>Walk</b><span>the kingdom</span></div>
+    <div class="verb" role="listitem"><b>Look</b><span>at anything</span></div>
+    <div class="verb" role="listitem"><b>Talk</b><span>to everyone</span></div>
+    <div class="verb" role="listitem"><b>Use</b><span>at your peril</span></div>
+  </div>
+  <ul>
+    <li><b>Everyone is a register.</b> Zero keeps a well that swallows everything. Ray the herald writes down where you came from. Stacy Pointer's tower grows down into the ground.</li>
+    <li><b>Ten screens, six trials.</b> Paths open as guardians hand you the way through: a market token, a lantern, a ferry bell, a royal summons, a crest key.</li>
+    <li><b>The Codestone button</b> opens your spells: fourteen of them, each with Mnemo's worked example of the same idea on a different problem.</li>
+    <li><b>The Lore book</b> keeps every lesson to reread, and an instruction reference that grows as you learn.</li>
+    <li><b>Points, Sierra style:</b> 10 for a spell that holds on the first cast, 6 if it took a few, plus items, guardians and curiosity. 200 is a perfect quest.</li>
+  </ul>
+</section>
+
+<div class="death" role="note" aria-label="Example of a death message">
+  <p class="t">INSTRUCTION ADDRESS MISALIGNED</p>
+  <p>You squeeze down the hedge path marked 0x06. Halfway between two stepping stones, the ground simply isn't there. A red light flickers in the hedge: mcause = 0.</p>
+  <p class="lesson"><b>Seven ways to die, and each one teaches something.</b> Base RISC-V instructions are 4 bytes long, on RV64 as on RV32, so the program counter moves in steps of 4. Then you try again from the moment before.</p>
+</div>
+
+<section class="box wide" id="floors" aria-labelledby="floors-h">
+  <h2 id="floors-h">The trials</h2>
+  <p>Six guardians, six ideas.</p>
+  <div class="cases">
+    <article class="case"><div class="day">Village Square</div><h3>The register file</h3><p>li, mv, ABI names, and why x0 is always zero. Guardian: Regina File, the Royal Archivist.</p></article>
+    <article class="case"><div class="day">Market of Immediates</div><h3>Arithmetic</h3><p>add, sub, addi, the missing subi, and lui for numbers over 2047. Guardian: Imelda Mediate, the Treasurer.</p></article>
+    <article class="case"><div class="day">Crystal Caves</div><h3>Memory</h3><p>ld and sd on 64-bit doublewords, byte addresses, offset(base), and slli to index a table. Guardian: Lou Ward, the dwarf quartermaster.</p></article>
+    <article class="case"><div class="day">Loop Falls</div><h3>Branches and loops</h3><p>Labels, bnez, bge and j: loops that end. Guardian: Bea Nee, the ferrywoman.</p></article>
+    <article class="case"><div class="day">Castle Riscovia</div><h3>Functions and the stack</h3><p>jal, ret, a0 to a7, and saving ra in a stack frame. Guardian: King Jay Al.</p></article>
+    <article class="case"><div class="day">The Starship Ruin</div><h3>Hardware and secrets</h3><p>Memory-mapped I/O, bytes and strings, and a leaked key GitGuardian found in the firmware. Guardian: Gigi, the ship's spirit.</p></article>
+  </div>
+</section>
+
+<section class="box" id="codes" aria-labelledby="codes-h">
+  <h2 id="codes-h">Save codes</h2>
+  <p>Nothing is stored in your browser. Open the Menu and pick <b>Save code</b> to get a code like <code>X0-XXXX-XXXX-XXXX-XXXX</code>, then enter it on the title screen to pick up where you left off, on any device.</p>
+  <details>
+    <summary>Spoilers: codes for facilitators</summary>
+    <p>Each code is a clean run through that trial, standing where the next one begins. The last one stands you in the starship ruin, ready to wake the HART.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Facilitator save codes"><table class="codes"><thead><tr><th scope="col">Progress</th><th scope="col">Save code</th></tr></thead><tbody>
+      <tr><td>Village trial done</td><td><code>X0-9C03-0060-000G-FZT0</code></td></tr>
+      <tr><td>Market trial done</td><td><code>X0-CC0F-00Y0-008G-ZZWM</code></td></tr>
+      <tr><td>Cave trial done</td><td><code>X0-BC1Z-07Y0-008H-ZZYE</code></td></tr>
+      <tr><td>Falls trial done</td><td><code>X0-AC7Z-0ZY0-008K-ZZR4</code></td></tr>
+      <tr><td>Castle trial done</td><td><code>X0-CXZZ-3ZY0-008Q-ZZSS</code></td></tr>
+      <tr><td>Every trial done</td><td><code>X0-CZZZ-ZZY0-018Z-ZZTS</code></td></tr>
+    </tbody></table></div>
+  </details>
+</section>
+
+<section class="box right" aria-labelledby="more-h">
+  <h2 id="more-h">More games</h2>
+  <p>Same look, different jobs. In <a href="lossy.html">Lossy Inc</a> and <a href="dontbreakprod.html">Don't Break Prod</a> you clean up leaked secrets with GitGuardian. In <a href="thelittlekey.html">The Little Key</a>, a production database key gets copied everywhere. In <a href="whereisdwayne.html">Where in the World Is Dwayne?</a> you chase a developer advocate across a conference trail.</p>
+  <div class="cta"><a class="btn" href="x0marksthespot/index.html">▶ Begin the quest</a><a class="btn alt" href="../games.html">All games</a></div>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>x0 Marks the Spot is one HTML page. It contacts no server and keeps nothing in your browser. Every spell is simulated with flags; nothing is assembled. To run real RISC-V, try the <a href="https://venus.cs61c.org/">Venus simulator</a> (it runs RV32, so swap ld and sd for lw and sw), and read the <a href="https://github.com/riscv/riscv-isa-manual">RISC-V ISA manual</a>, the <a href="https://github.com/riscv-non-isa/riscv-elf-psabi-doc">RISC-V psABI</a> for the calling convention, and the <a href="https://github.com/riscv-non-isa/riscv-asm-manual">RISC-V assembly manual</a> for pseudo-instructions.</p>
+    <p>An original game in the style of late-1980s Sierra quests, not affiliated with Sierra or RISC-V International. Riscovia, the starship Hartwell and everyone in the kingdom are made up.</p>
+  </div>
+</footer>
+</body>
+</html>
