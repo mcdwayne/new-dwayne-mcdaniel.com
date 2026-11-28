@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>/dev/mtl 2026: From Code to Decisions | Dwayne's Blog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Recap of /dev/mtl 2026 in Montréal: human decisions in agentic systems, living hypergraphs, Elixir GenServers, design-first APIs, portable platform contracts, and CLIs built for LLMs." />
+  <meta name="author" content="Dwayne McDaniel" />
+  <meta name="robots" content="index, follow" />
+  <meta name="keywords" content="/dev/mtl, DevMTL, DevMTL 2026, Montréal, AI Agents, Hypergraphs, Elixir, GenServer, OpenAPI, CNCF Score, Agentic CLI, Software Architecture, Dwayne McDaniel, Dwayne's Blog" />
+  <link rel="canonical" href="https://dwayne-mcdaniel.com/blog/DevMTL2026.html" />
+  <link rel="icon" type="image/x-icon" href="../img/favicon_io/favicon.ico" />
+
+  <!-- Open Graph -->
+  <meta property="og:site_name" content="Dwayne's Blog" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="/dev/mtl 2026: From Code to Decisions" />
+  <meta property="og:description" content="Lessons from /dev/mtl 2026 on human decisions, living software, explicit contracts, portable platforms, and interfaces designed for agents." />
+  <meta property="og:url" content="https://dwayne-mcdaniel.com/blog/DevMTL2026.html" />
+  <meta property="og:locale" content="en_CA" />
+  <meta property="article:author" content="Dwayne McDaniel" />
+  <meta property="article:section" content="Conferences" />
+  <meta property="article:tag" content="/dev/mtl" />
+  <meta property="article:tag" content="AI Agents" />
+  <meta property="article:tag" content="Software Architecture" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="/dev/mtl 2026: From Code to Decisions" />
+  <meta name="twitter:description" content="Lessons from /dev/mtl 2026 on the structures that let people and agents build software together." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "/dev/mtl 2026: From Code to Decisions",
+    "description": "Recap of /dev/mtl 2026 in Montréal: human decisions in agentic systems, living hypergraphs, Elixir GenServers, design-first APIs, portable platform contracts, and CLIs built for LLMs.",
+    "author": {
+      "@type": "Person",
+      "name": "Dwayne McDaniel",
+      "url": "https://dwayne-mcdaniel.com/"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Dwayne McDaniel",
+      "url": "https://dwayne-mcdaniel.com/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://dwayne-mcdaniel.com/blog/DevMTL2026.html"
+    },
+    "url": "https://dwayne-mcdaniel.com/blog/DevMTL2026.html",
+    "isPartOf": {
+      "@type": "Blog",
+      "name": "Dwayne's Blog",
+      "url": "https://dwayne-mcdaniel.com/blog.html"
+    },
+    "about": [
+      "/dev/mtl",
+      "AI Agents",
+      "Software Architecture",
+      "Elixir",
+      "OpenAPI",
+      "Cloud Native"
+    ],
+    "inLanguage": "en-CA"
+  }
+  </script>
+  <style>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #020617;
+  --accent: #fbbf24;
+  --text-main: #e5e7eb;
+  --text-muted: #b0b8c4;
+  --text-soft: #cbd5e1;
+  --border-subtle: #1f2933;
+  --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.55);
+  --radius-xl: 1.75rem;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+  background: radial-gradient(circle at top, #111827 0%, var(--bg) 60%);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+  font-size: clamp(14px, 2vw, 16px);
+  line-height: 1.5;
+}
+
+.nav {
+  width: 100%;
+  background: linear-gradient(135deg, rgba(15,23,42,0.9), rgba(17,24,39,0.95));
+  border-bottom: 1px solid rgba(249,191,36,0.1);
+  backdrop-filter: blur(4px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav__menu {
+  list-style: none;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.6rem, 3vw, 1.2rem);
+  max-width: 432px;
+  padding: clamp(0.75rem, 2vw, 1rem) clamp(1rem, 3vw, 2rem);
+}
+
+.nav__link {
+  text-decoration: none;
+  font-weight: 500;
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease;
+  background: linear-gradient(135deg, rgba(251,191,36,0.95), #f59e0b);
+  border: 1px solid rgba(170, 120, 0, 0.25);
+  color: #071021;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+}
+
+.nav__link:hover,
+.nav__link:focus,
+.nav__link:focus-visible {
+  color: #071021;
+  background: linear-gradient(135deg, #ffd166, #f59e0b);
+  border-color: rgba(0,0,0,0.12);
+  font-weight: 700;
+  transform: translateY(-1px);
+}
+
+.page {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  padding-bottom: clamp(1rem, 3vw, 2rem);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+}
+
+.profile {
+  background: linear-gradient(
+    145deg,
+    rgba(17, 24, 39, 0.95),
+    rgba(15, 23, 42, 0.97)
+  );
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+  padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 3vw, 2.25rem);
+  text-align: center;
+  flex-shrink: 0;
+  font-size: 1.25em;
+}
+
+.profile--scrollable {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  overflow: hidden;
+}
+
+.profile--scrollable .profile__content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 0.5rem;
+}
+
+.page > .profile:first-of-type {
+  padding: 0;
+}
+
+.profile__name {
+  font-size: clamp(1.875rem, 4vw, 2.875rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin: 0 0 0.5rem 0;
+}
+
+h1,
+h2 {
+  text-align: center;
+}
+
+a {
+  color: #fef08a;
+}
+
+a:hover,
+a:focus {
+  color: #fde047;
+}
+
+.profile__about {
+  text-align: left;
+  font-size: clamp(0.9rem, 2.5vw, 0.98rem);
+  line-height: 1.8;
+  color: var(--text-main);
+  margin: 1.5rem 0 2rem 0;
+}
+
+.profile__about p {
+  margin: 0 0 1rem 0;
+}
+
+.profile__about p:last-child {
+  margin-bottom: 0;
+}
+
+.profile__about blockquote {
+  margin: 1.25rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--text-soft);
+  font-style: italic;
+}
+
+.session-photo {
+  margin: 1.25rem 0 1.75rem 0;
+  padding: 0;
+  max-width: 100%;
+}
+
+.session-photo a {
+  display: block;
+  line-height: 0;
+}
+
+.session-photo img {
+  width: 100%;
+  height: auto;
+  max-height: min(70vh, 520px);
+  object-fit: cover;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.session-photo figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.scroll-to-top {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 3rem;
+  height: 3rem;
+  background: linear-gradient(135deg, var(--accent), #f59e0b);
+  color: #071021;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(251, 191, 36, 0.2);
+  border: 1px solid rgba(0,0,0,0.08);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
+  z-index: 50;
+  cursor: pointer;
+}
+
+.scroll-to-top:hover {
+  color: #071021;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(251,191,36,0.3);
+}
+
+.scroll-to-top.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+*:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px #00ffff,
+    0 0 0 6px rgba(0, 255, 255, 0.4);
+  border-radius: 0.25rem;
+}
+
+.nav__link:focus-visible {
+  box-shadow:
+    0 0 0 3px #00ffff,
+    0 0 0 6px rgba(0, 255, 255, 0.5),
+    0 0 0 9px rgba(2, 6, 23, 0.85);
+  border-radius: 0.5rem;
+}
+
+.scroll-to-top:focus-visible {
+  box-shadow:
+    0 0 0 3px #00ffff,
+    0 0 0 6px rgba(0, 255, 255, 0.4),
+    0 12px 28px rgba(251, 191, 36, 0.3);
+  border-radius: 50%;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 0.75rem;
+  }
+
+  .profile {
+    padding: clamp(1rem, 3vw, 1.5rem) clamp(0.75rem, 2vw, 1rem);
+  }
+
+  .scroll-to-top {
+    bottom: 1rem;
+    right: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.2rem;
+  }
+}
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Main navigation">
+    <ul class="nav__menu">
+      <li><a class="nav__link" href="../index.html">Home</a></li>
+      <li><a class="nav__link" href="../conferences.html">Conferences</a></li>
+      <li><a class="nav__link" href="../about.html">About</a></li>
+    </ul>
+  </nav>
+  <main class="page">
+    <section class="profile profile--scrollable" aria-label="Dwayne's Blog: /dev/mtl 2026">
+      <div class="profile__content">
+        <div class="profile__about">
+          <p class="profile__name">Dwayne's Blog</p>
+          <article itemscope itemtype="https://schema.org/BlogPosting">
+            <header>
+              <h1 itemprop="headline">/dev/mtl 2026: From Code to Decisions</h1>
+            </header>
+
+            <p>
+              The Island of Montréal is one of <a href="https://en.wikipedia.org/wiki/Hochelaga_Archipelago" target="_blank" rel="noopener">234 islands in the Hochelaga Archipelago</a>. Rivers and channels give each island a boundary. Bridges, ferries, and shared infrastructure turn the separate pieces into a connected region.
+            </p>
+
+            <p>
+              <a href="https://www.dev-mtl.ca/?lang=en" target="_blank" rel="noopener">/dev/mtl 2026</a> gathered Montréal's developer community at Concordia University on November 27. The sessions covered agentic software factories, hypergraphs, Elixir, design-first APIs, cloud platforms, and command-line tools for LLMs.
+            </p>
+
+            <h2>Human Decisions Belong at Deliberate Boundaries</h2>
+
+            <p>
+              <a href="https://www.linkedin.com/in/fabien-antoine-ia" target="_blank" rel="noopener">Fabien Antoine</a>, President of SENT-tech, opened with <strong>“Du code à la décision: les développeurs, éclaireurs de l'IA?”</strong> He described a shift from manually producing code toward designing software factories where agents handle more of the production loop.
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n3cdzz6jxp2z" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreihsqvfijozb6nlgv6dskurafzlb2gs5d5ntkb7d7nm6yqmk6ugnui" alt="Fabien presenting the opening keynote at /dev/mtl 2026." loading="lazy" />
+              </a>
+              <figcaption>Fabien presenting “Du code à la décision.” Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              Fabien organized the agentic software factory into intent and governance, specification and design, and a production loop run by agents. Knowledge graphs connected specifications, user stories, decisions, commits, repositories, and libraries.
+            </p>
+
+            <p>
+              Fabien described analyzing 3,000 business processes to find places where processes and concepts clustered. Those clusters became refactoring zones that could be handled one at a time. Each task could also be tagged to show whether it belonged to a human or an agent.
+            </p>
+
+            <p>
+              His own agents had asked him to make 5,060 decisions during 2026. He argued that a human decision point should avoid blocking the work. The agent should present its outcomes and findings, while the human decides whether the result is good.
+            </p>
+
+            <p>
+              Fabien described an ontology as a wiki for an LLM. The knowledge graph keeps specifications, decisions, code, and organizational knowledge connected while agents do more of the building.
+            </p>
+
+            <h2>Software Can Expose Its Own Shape</h2>
+
+            <p>
+              <a href="https://zackary.dev/" target="_blank" rel="noopener">Zackary Therrien</a> presented <strong>“Software Is Not Text: It's a Living Hypergraph.”</strong> His simulations began with small creatures that changed one pixel at a time. The visual behavior emerged from connected operations rather than a conventional stack of source files.
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n3chjvewzu2l" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreibh5bvideznudxdw2segq6tos44wvpmw4yy35vo2vcoj6vtndoq64" alt="Zackary presenting Software Is Not Text at /dev/mtl 2026." loading="lazy" />
+              </a>
+              <figcaption>Zackary presenting “Software Is Not Text: It's a Living Hypergraph.” Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              A 10,000-line generated JavaScript file pushed Zackary toward dependency visualization. A feature added on one side could break behavior on the other. The red and green lines in a normal diff showed local edits while leaving the wider dependency path hard to see.
+            </p>
+
+            <p>
+              Depgraph mapped functions, parameters, arguments, and global state. The resulting lines quickly became too dense to read. Zackary then explored making the hypergraph executable, so the graph became the program rather than a diagram of it.
+            </p>
+
+            <p>
+              Hyperlang works near the level of assembly operations. Programs contain the operations they execute and build larger structures from small connected nodes. A clock can build the mechanism that builds another clock. A rendering experiment can grow into a three-dimensional engine because the same primitives compose in new ways.
+            </p>
+
+            <p>
+              Zackary demonstrated following opcode execution through an elevator system and viewing the sequence on a forkable timeline. Nested reference frames showed how the open and close buttons passed execution into the next system.
+            </p>
+
+            <p>
+              Current coding-agent interfaces made the code hard to see. Their diff views showed only a small context window for human review. Depgraph and Hyperlang were Zackary's experiments in seeing structure and execution directly.
+            </p>
+
+            <h2>Concurrency Needs a Clear Owner for State</h2>
+
+            <p>
+              <a href="https://guild.host/nurul-islam" target="_blank" rel="noopener">Nurul Islam</a> brought the discussion back to a mature model of structured concurrency with <strong>“GenServers: To Serve or Not to Serve, That Is the Question.”</strong> His introduction to Elixir covered pattern matching, lightweight processes, message passing, and the role of a GenServer.
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n3cl5eeypx2l" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreigpdpo2n3l7insbzftqw3lcse4ugtgam6sjmp3ryr2pvugri2m6gy" alt="Nurul presenting on Elixir GenServers at /dev/mtl 2026." loading="lazy" />
+              </a>
+              <figcaption>Nurul presenting “GenServers: To Serve or Not to Serve.” Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              Elixir processes run inside the BEAM virtual machine and communicate through messages. They carry a small memory footprint and remain independent from direct operating-system thread management. That model makes concurrent work a normal part of the language.
+            </p>
+
+            <p>
+              A GenServer provides a standard behavior for a process that owns state. Calls, casts, and callbacks define how other processes interact with it. Each update produces a new value while the server loop preserves continuity across those updates.
+            </p>
+
+            <p>
+              Nurul also set practical limits. Elixir's <code>Agent</code> fits a simple key-value store. <code>Task</code> fits simple concurrency, ETS supports high-throughput data access, and modules organize stateless functions. GenServers fit background work, resource pooling, serialization, and some forms of state management.
+            </p>
+
+            <h2>Design-First APIs Turn Intent Into a Reviewable Contract</h2>
+
+            <p>
+              <a href="https://pavelmakhov.com/" target="_blank" rel="noopener">Pavel Makhov</a> shared a production migration in <strong>“API Development: Shifting from Code-First to Design-First.”</strong> The team had many valid ways to express common operations. Each service could choose a different path, payload, or convention.
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n3cw7ag67h2l" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreigm5zezqzkl4y3amamjhsaceauchhkjrrf6b7spqtkjpf46xb2zfy" alt="Pavel presenting on design-first API development at /dev/mtl 2026." loading="lazy" />
+              </a>
+              <figcaption>Pavel presenting “API Development: Shifting from Code-First to Design-First.” Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              The OpenAPI document became the reviewed source for the interface. Custom templates generated Java controllers and builders from that contract. A service could change its internal implementation while preserving the behavior its consumers relied on.
+            </p>
+
+            <p>
+              Automated governance kept the contract consistent. OASDiff detected breaking changes. Shared Spectral rules enforced organization-specific conventions. Correlation identifiers followed requests and log messages through the platform, improving observability without asking every team to invent the pattern again.
+            </p>
+
+            <p>
+              CODEOWNERS brought the API guild into relevant pull requests automatically. Technical writers, quality engineers, and security reviewers could see a proposed interface while it was still easy to change. Client generation then moved into one repository that produced consistent Maven and npm packages.
+            </p>
+
+            <p>
+              Pavel recommended beginning with two or three services, measuring the result, and writing a playbook. Project templates help new services start with a working setup. Shared generator configuration gives existing services a gradual migration path.
+            </p>
+
+            <p>
+              Pavel gave one concrete example from a Go service rewritten in Java. The existing specification let the team verify that the rewrite preserved the API contract.
+            </p>
+
+            <h2>A Workload Contract Can Outlive Its Deployment Target</h2>
+
+            <p>
+              <a href="https://www.cncf.io/blog/2019/04/16/meet-the-ambassador-ayrat-khayretdinov/" target="_blank" rel="noopener">Ayrat “Archie” Khayretdinov</a>, CNCF Ambassador, presented <strong>“When Agents Write the Code, Who Runs the Platform? Setting a High Score from Docker to K8s with CNCF Score.”</strong> He placed Score inside the history of cloud-native platforms, from containers and Kubernetes to a CNCF landscape with hundreds of projects.
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n3d22ikxmv2l" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreie7nef6ufyzkjtj5fsko3ucf3hrgvhsdlabx2uvyjzhwwa32zzaaq" alt="Ayrat presenting CNCF Score at /dev/mtl 2026." loading="lazy" />
+              </a>
+              <figcaption>Ayrat presenting Score as a portable workload contract. Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              Ayrat compared prompt-driven deployment platforms with the slower enterprise pattern of sending work through a DevOps queue. His goal was one application with local parity, no cloud lock-in, and no infrastructure YAML for the developer to maintain.
+            </p>
+
+            <p>
+              A <code>score.yaml</code> file describes the workload and the resources it needs. PostgreSQL, object storage, mail, and secret references keep the same application-level meaning across environments. Platform-specific provisioners translate that intent into Google Cloud Run, Kubernetes, or another target.
+            </p>
+
+            <p>
+              Ayrat demonstrated moving from a serverless deployment toward Kubernetes without rewriting the workload definition. The same <code>score.yaml</code> worked with a Google Cloud Run provisioner and a Kubernetes provisioner.
+            </p>
+
+            <p>
+              Ayrat described an internal developer platform built from a developer portal, the <code>score.yaml</code> workload contract, governed provisioners, and CI/CD or GitOps. In his software-factory model, a ticket moves to a coding agent with context and a contract before human approval and production.
+            </p>
+
+            <p>
+              The workload definition stayed the same while the provisioner changed underneath it.
+            </p>
+
+            <h2>Agents Need Interfaces They Can Discover and Verify</h2>
+
+            <p>
+              <a href="https://www.linkedin.com/in/margaretgyou" target="_blank" rel="noopener">Margaret Gu</a>, Software Engineer at Elastic, closed with <strong>“Your CLI Has a New User: The LLM.”</strong> Her central observation was practical. Agents already have shells, and a command-line program gives them a process that starts, returns a result, and exits.
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n3d4tc3ybt2l" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreibgoll4yymyhbfbsdaocr246vmgogsrp2fvedio3id6c7hytrpoqy" alt="Margaret presenting on agent-ready command-line interfaces at /dev/mtl 2026." loading="lazy" />
+              </a>
+              <figcaption>Margaret presenting “Your CLI Has a New User: The LLM.” Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              An agent-ready CLI needs discoverable commands, validated input, structured output, typed errors, and explicit permission boundaries. Machine-readable help should come from the same schema that validates execution. An unknown flag should fail before any request leaves the machine.
+            </p>
+
+            <p>
+              JSON on standard output gives callers data they can parse. Distinct exit codes separate success from transient and permanent failure. Authorization belongs in a context rather than a flag, so the caller can know whether an operation is allowed before trying it.
+            </p>
+
+            <p>
+              Elastic generates its clients and CLI from one API specification. Zod validators and JSON Schema support the command tree and agent manifest. Hundreds of commands can keep one shape because their behavior comes from a shared source.
+            </p>
+
+            <p>
+              Skills name the commands an agent should use. They can drift as the CLI changes. Margaret described tests that verify each named command still exists, each flag still appears in machine-readable help, and forbidden operations remain blocked.
+            </p>
+
+            <p>
+              The Elastic CLI did not need a separate agent mode. It used the same discoverable interface, validated input, structured output, typed errors, and permission boundaries for every caller.
+            </p>
+
+            <h2>Developer Laptops Carry Production Trust</h2>
+
+            <p>
+              Your author had the privilege of presenting <strong>“The Laptop Is the Perimeter: How Attackers Target Developers to Breach the Software Supply Chain.”</strong>
+            </p>
+
+            <h2>Boundaries and Connections</h2>
+
+            <p>
+              Montréal's archipelago offers a practical model. Its 234 islands remain distinct, while bridges and channels define how people move between them.
+            </p>
+
+            <p>
+              /dev/mtl examined software with the same attention to boundaries. Specifications and APIs move intent toward implementation. Workload files and CLI schemas give platforms and agents defined inputs. Hypergraphs expose connections that ordinary code views can hide. Across all of it, people still make the decisions.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <a href="#top" class="scroll-to-top" aria-label="Scroll to top of page">&uarr;</a>
+    </section>
+  </main>
+
+  <script>
+    const scrollContainer = document.querySelector('.profile__content');
+    const scrollButton = document.querySelector('.scroll-to-top');
+
+    scrollContainer.addEventListener('scroll', function () {
+      scrollButton.classList.toggle('visible', scrollContainer.scrollTop > 300);
+    });
+
+    scrollButton.addEventListener('click', function (event) {
+      event.preventDefault();
+      scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
