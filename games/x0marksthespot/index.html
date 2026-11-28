@@ -175,6 +175,14 @@ details.ex summary{cursor:pointer;font-weight:700;color:#006600}
 .pick fieldset,.check{border-color:var(--msg-edge)}.pick legend,.check legend{color:var(--accent)}
 .msg :focus-visible,.dlg :focus-visible{outline:3px solid #1C140A;box-shadow:0 0 0 6px #FFE27A}
 .msg code,.dlg code{background:#EFE2C0}
+.msg,.dlg{position:relative}
+.xbtn{position:absolute;top:6px;right:6px;min-width:40px;min-height:40px;padding:0 10px!important;font:700 18px/1 var(--f-body)!important}
+.msg>h2:first-child,.msg>.title,.msg>.who,.dlg>div:nth-child(2){padding-right:46px}
+.docs{font:16px/1.5 var(--f-body);margin:8px 0 0;padding:6px 10px;border-left:6px solid #7A5E2C;background:#FBF6E8}
+.docs b{display:block;color:#5A4A2E;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.storyopt{display:flex;gap:8px;align-items:center;font:15px/1.3 var(--f-body);color:#5A4A2E;margin:0 0 6px}
+.storyopt input{width:18px;height:18px;accent-color:#7A1F1F}
+.nostory .story{display:none}
 footer{max-width:1000px;margin:0 auto;padding:0 16px 24px;color:#C8C8C8;font:15px/1.5 var(--f-body)}
 footer a{color:#55FFFF}
 </style>
@@ -190,7 +198,7 @@ footer a{color:#55FFFF}
   <form class="parser" id="parser" autocomplete="off"><label for="cmd">&gt;</label><input id="cmd" spellcheck="false" placeholder="talk abby · go east · codestone · map · items · help"></form>
   </main>
 </div>
-<footer><p>Every program in this game is a simulation: nothing is assembled or run. Each line you pick carries flags, and the Codestone reacts to them the way RV64I hardware without misaligned-access support would. Want to run real RISC-V? Try the <a href="https://venus.cs61c.org/">Venus simulator</a> in your browser (it runs RV32, so use lw and sw where these spells use ld and sd), and keep the <a href="https://github.com/riscv/riscv-isa-manual">RISC-V ISA manual</a> close. Progress lives in save codes, not in your browser. An original game in the style of late-1980s Sierra quests; not affiliated with Sierra or RISC-V International.</p></footer>
+<footer><p>Every program in this game is a simulation: nothing is assembled or run. Each line you pick carries flags, and the Codestone reacts to them the way RV64I hardware without misaligned-access support would. Want to run real RISC-V? Try the <a href="https://venus.cs61c.org/">Venus simulator</a> in your browser (it runs RV32, so use lw and sw where these spells use ld and sd), and keep the <a href="https://github.com/riscv/riscv-isa-manual">RISC-V ISA manual</a> close. Your progress saves automatically in this browser, and save codes carry it to any other device. An original game in the style of late-1980s Sierra quests; not affiliated with Sierra or RISC-V International.</p></footer>
 <div id="msglayer"></div>
 <p class="sr" id="live" aria-live="polite"></p>
 
@@ -527,6 +535,43 @@ const EX=[
 /* ============================== the lessons ==============================
    Each guardian teaches before they test. A page is a bit of story, the theory in plain words,
    an example or diagram, and sometimes a quick check you answer before turning the page. */
+/* ============================== reference documents ==============================
+   The first time a lesson page introduces an idea, it links the document that defines it. */
+const ISA="https://github.com/riscv/riscv-isa-manual/blob/main/src/";
+const DOCS={
+ intro:["ISA manual: Introduction (ISA vs. implementation, harts, instruction length)",ISA+"unpriv/intro.adoc"],
+ rv32:["ISA manual: RV32I base integer instruction set",ISA+"unpriv/rv32.adoc"],
+ rv64:["ISA manual: RV64I base integer instruction set",ISA+"unpriv/rv64.adoc"],
+ naming:["ISA manual: ISA extension naming conventions",ISA+"unpriv/naming.adoc"],
+ cext:["ISA manual: C extension for compressed instructions",ISA+"unpriv/c-st-ext.adoc"],
+ zicsr:["ISA manual: Zicsr, control and status register instructions",ISA+"unpriv/zicsr.adoc"],
+ privintro:["Privileged spec: Introduction (privilege levels)",ISA+"priv/intro.adoc"],
+ machine:["Privileged spec: Machine-level ISA (mcause, mepc, mtvec, PMP)",ISA+"priv/machine.adoc"],
+ sv:["Privileged spec: Supervisor-level ISA (Sv39, Sv48, Sv57)",ISA+"priv/supervisor.adoc"],
+ rva23:["RVA23 profiles",ISA+"profiles/rva23.adoc"],
+ asm:["RISC-V assembly programmer's manual (pseudo-instructions)","https://github.com/riscv-non-isa/riscv-asm-manual/blob/main/src/asm-manual.adoc"],
+ cc:["RISC-V psABI: calling convention","https://github.com/riscv-non-isa/riscv-elf-psabi-doc/blob/master/riscv-cc.adoc"],
+ ggrem:["GitGuardian docs: secret remediation overview","https://docs.gitguardian.com/internal-monitoring/remediate/remediation-overview"],
+ ggfirst:["GitGuardian docs: investigate and remediate your first incident","https://docs.gitguardian.com/platform/getting-started/first-incident"]};
+/* lesson-page → documents. Keys are "lesson-page"; each guardian's last page is Archie's. */
+const DOCMAP={"0-0":["intro","asm"],"0-1":["intro","rv32"],"0-2":["naming","rv64","asm"],
+ "1-0":["rv32"],"1-1":["asm"],"1-2":["rv32"],"1-3":["cc"],"1-4":["rv32","cext"],
+ "2-0":["rv32"],"2-1":["rv32"],"2-3":["rv32","rv64","asm"],"2-4":["rv64"],"2-5":["rv32"],
+ "3-0":["intro","rva23"],"3-1":["rv32","rv64"],"3-2":["rv32"],"3-3":["rv32","sv"],
+ "4-0":["rv32"],"4-1":["asm"],"4-2":["asm"],"4-3":["rv32"],
+ "5-0":["rv32","asm"],"5-1":["cc"],"5-2":["cc"],"5-3":["rv32"],
+ "6-0":["rv32"],"6-1":["rv32","asm"],"6-2":["ggrem","ggfirst"],"6-3":["rv32","machine"],
+ "7-0":["intro"],"7-1":["intro"],"7-2":["intro","naming","rva23"],"7-3":["rv64","sv"],"7-4":["intro"],
+ "8-0":["machine","zicsr"],"8-1":["privintro","machine"]};
+const docLinks=(keys,title)=>keys&&keys.length?`<p class="docs"><b>${esc(title||"Read it in the reference")}</b>${keys.map(k=>`<a href="${DOCS[k][1]}" target="_blank" rel="noopener">${esc(DOCS[k][0])}<span class="sr"> (opens in a new tab)</span></a>`).join("<br>")}</p>`:"";
+
+/* ============================== browser memory ==============================
+   This game, unlike the others, also remembers progress in this browser, so a refresh or a
+   return visit picks up where you left off. Save codes still work for other devices. */
+const STORE="x0marksthespot:v1";let PREF={story:true};
+function storeGet(){try{const v=localStorage.getItem(STORE);return v?JSON.parse(v):null;}catch(e){return null;}}
+function persist(){try{const v={pref:PREF};if(S)v.code=encode(S);localStorage.setItem(STORE,JSON.stringify(v));}catch(e){}}
+function forget(){try{localStorage.removeItem(STORE);}catch(e){}}
 const BITS=(cells)=>`<table class="bits"><tbody><tr>${cells.map(([n,w,c])=>`<td style="width:${w/32*100}%" class="${c||""}">${esc(n)}<br><small>${w} bits</small></td>`).join("")}</tr></tbody></table>`;
 const LESSONS=[
 {t:"What a spell is",who:"Mnemo",lk:"mnemo",role:"Spirit of the Codestone",
@@ -722,15 +767,17 @@ function prologue(after){lesson(learned(0)?7:0,learned(0)?after:()=>lesson(7,aft
 let lessonDone=null;
 function lesson(n,after,pg){const L=LESSONS[n],p=pg||0,P=L.pages[p],last=p===L.pages.length-1,W=P.who?P:L;lessonDone=after;
   const ck=P.check;
-  const body=`<div class="lesson"><p class="lprog">${esc(L.t)} · page ${p+1} of ${L.pages.length}</p><p class="story">${P.story}</p><div class="theory${P.label?" arch":""}"><b>${esc(P.label||"The lore")}</b>${P.theory}${P.diagram||""}${P.after||""}</div>${P.code?`<pre class="term">${P.code.split("\n").map(l=>lineHTML(l,{s:[]})).join("\n")}</pre>`:""}
+  const body=`<div class="lesson${PREF.story?"":" nostory"}"><p class="lprog">${esc(L.t)} · page ${p+1} of ${L.pages.length}</p><label class="storyopt"><input type="checkbox" id="stOpt"${PREF.story?" checked":""}> Show story text</label><p class="story">${P.story}</p><div class="theory${P.label?" arch":""}"><b>${esc(P.label||"The lore")}</b>${P.theory}${P.diagram||""}${P.after||""}</div>${docLinks(DOCMAP[n+"-"+p])}${P.code?`<pre class="term">${P.code.split("\n").map(l=>lineHTML(l,{s:[]})).join("\n")}</pre>`:""}
     ${ck?`<fieldset class="check"><legend>Quick check: ${esc(ck.q)}</legend><div class="copts">${ck.o.map((o,i)=>`<button type="button" data-c="${i}">${esc(o)}</button>`).join("")}</div><p class="cres" role="status"></p></fieldset>`:""}</div>`;
-  const box=dlg(W.who,W.role,W.lk,body,[...(p>0?[["◀ Back",()=>lesson(n,after,p-1)]]:[]),[last?"I understand. (Finish the lesson)":"Next ▶",()=>{if(last){S.learned|=1<<n;refresh();const f=lessonDone;lessonDone=null;say("Lesson learned: "+L.t+". It's in your Lore book, with the instructions added to your reference.",W.who,f);}else lesson(n,after,p+1);},!!ck]],{keep:true});
+  const box=dlg(W.who,W.role,W.lk,body,[...(p>0?[["◀ Back",()=>lesson(n,after,p-1)]]:[]),[learned(n)?"Close the lesson":"Skip this lesson",()=>{const was=learned(n);S.learned|=1<<n;refresh();const f=lessonDone;lessonDone=null;if(was){f&&f();return;}say("Skipped: "+L.t+". The whole lesson is in your Lore book whenever you want it.",W.who,f);}],[last?"I understand. (Finish the lesson)":"Next ▶",()=>{if(last){S.learned|=1<<n;refresh();const f=lessonDone;lessonDone=null;say("Lesson learned: "+L.t+". It's in your Lore book, with the instructions added to your reference.",W.who,f);}else lesson(n,after,p+1);},!!ck]],{keep:true});
+  const so=box.querySelector("#stOpt");so.onchange=()=>{PREF.story=so.checked;persist();box.querySelector(".lesson").classList.toggle("nostory",!PREF.story);};
   if(ck){const nb=box.querySelector('.opts button:last-child');box.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const ok=+b.dataset.c===ck.a;const r=box.querySelector(".cres");
     r.innerHTML=(ok?"<b>Right.</b> ":"<b>Not quite.</b> ")+esc(ck.why);r.className="cres "+(ok?"ok":"no");if(ok){nb.disabled=false;nb.focus();}});}}
 function lorebook(){const ls=LESSONS.map((L,i)=>i).filter(i=>learned(i));const done=PZ.map((p,i)=>i).filter(i=>solved(i));
   const refs=ls.flatMap(i=>LESSONS[i].ref);
   const box=openLayer(`<h2>Lore book</h2>${ls.length?`<h3>Lessons</h3><div class="plist">${ls.map(i=>`<button type="button" data-l="${i}"><span>${esc(LESSONS[i].t)}</span><span class="st">${esc(LESSONS[i].who)}</span></button>`).join("")}</div>`:"<p>No lessons yet. The people of Riscovia will teach you.</p>"}
     ${refs.length?`<h3>Instruction reference</h3><table class="tr"><thead><tr><th scope="col">Write</th><th scope="col">Means</th></tr></thead><tbody>${refs.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table>`:""}
+    ${(()=>{const ks=[...new Set(ls.flatMap(i=>LESSONS[i].pages.flatMap((_,p)=>DOCMAP[i+"-"+p]||[])))];return ks.length?`<h3>Reference documents</h3>${docLinks(ks,"Everything your lessons cited")}`:"";})()}
     ${done.length?`<h3>Spell notes</h3>${done.map(i=>`<div class="learn"><b>${esc(PZ[i].t)}</b>${esc(PZ[i].learn)}</div>`).join("")}`:""}
     <p style="margin-top:10px"><b>Next:</b> ${esc(hint().replace(/^Next: /,""))}</p><div class="btns"><button type="button" id="okB">Back</button></div>`,"msg wide");
   box.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>lesson(+b.dataset.l,lorebook));$("#okB").onclick=closeLayer;}
@@ -859,7 +906,7 @@ function spots(){if(!S)return [];const L2=[];
   if(room===3)L2.push(
     {id:"percy wayfinder",name:"Percy Counter",kind:"who",x:62,y:38,w:36,h:68,wx:90,def:"talk",look:"Percy Counter, the wayfinder. He counts every step, four at a time.",talk:percy},
     {id:"signpost",name:"Signpost",kind:"thing",x:54,y:38,w:104,h:52,wx:110,def:"look",look:"North to the village, east to the caves, west to Loop Falls, south to the starship ruin."},
-    {id:"hedge path 0x06",name:"Overgrown path marked 0x06",kind:"exit",x:228,y:62,w:36,h:42,wx:230,def:"use",look:"A narrow path into the hedge, marked 0x06. Nobody seems to use it.",use:()=>death("Instruction address misaligned","You squeeze down the path marked 0x06. Halfway between two stepping stones, the ground simply isn't there. A red light flickers in the hedge: mcause = 0. Far above, Percy sighs. “Every step's a multiple of four, apprentice.”","Base RISC-V instructions are 4 bytes long, on RV64 as on RV32, so the program counter moves in steps of 4. (Chips with the compressed C extension also allow 2-byte steps. The Codestone doesn't have it.)")});
+    {id:"hedge path 0x06",name:"Overgrown path marked 0x06",kind:"exit",x:228,y:62,w:36,h:42,wx:230,def:"use",look:"A narrow path into the hedge, marked 0x06. Nobody seems to use it.",use:()=>death("Instruction address misaligned","You squeeze down the path marked 0x06. Halfway between two stepping stones, the ground simply isn't there. A red light flickers in the hedge: mcause = 0. Far above, Percy sighs. “Every step's a multiple of four, apprentice.”","Base RISC-V instructions are 4 bytes long, on RV64 as on RV32, so the program counter moves in steps of 4. (Chips with the compressed C extension also allow 2-byte steps. The Codestone doesn't have it.)",["rv32","cext"])});
   if(room===4)L2.push(
     {id:"ray herald",name:"Ray the herald",kind:"who",x:84,y:38,w:36,h:68,wx:110,def:"talk",look:"Ray, the royal herald. He writes down where every visitor came from.",talk:ray},
     {id:"king jay boss",name:"King Jay Al",kind:"who",x:206,y:36,w:42,h:70,wx:186,def:"talk",look:"King Jay Al, crown slightly askew, phone-shaped rune stone in hand.",talk:()=>boss(4)},
@@ -914,6 +961,8 @@ function sceneLabel(){const who={0:"Abby the scribe at her stall, a fountain, an
   const ex=Object.entries(ROOMS[room][3]).map(([d,r])=>DIRN[d]+" to "+ROOMS[r][1]).join(", ");
   return ROOMS[room][0]+". "+who+(room===9&&mis("won")?" The HART glows and the stone says HELLO.":"")+" Paths lead "+ex+".";}
 function walkTo(x,cb){x=Math.max(0,Math.min(292,x));P.tx=x;P.cb=cb;if(reduce){P.x=x;draw();const f=P.cb;P.cb=null;f&&f();return;}if(!anim)loop();}
+function finishWalk(){if(!anim&&!P.cb)return false;if(anim){cancelAnimationFrame(anim);anim=null;}P.x=P.tx;draw();const f=P.cb;P.cb=null;f&&f();return true;}
+document.addEventListener("keydown",e=>{if(anim&&!$("#msglayer").children.length&&(e.key===" "||e.key==="Enter"||e.key==="Escape")&&e.target.id!=="cmd"){e.preventDefault();finishWalk();}});
 function loop(){anim=requestAnimationFrame(()=>{anim=null;const d=P.tx-P.x;if(Math.abs(d)<=1){P.x=P.tx;draw();const f=P.cb;P.cb=null;f&&f();return;}P.x+=Math.sign(d)*Math.min(Math.abs(d),9);draw();loop();});}
 const VERBS=[["walk","Walk"],["look","Look"],["talk","Talk"],["use","Use"]];
 const VERBN={walk:"Walk to",look:"Look at",talk:"Talk to",use:"Use"};
@@ -953,12 +1002,12 @@ function hint(){if(mis("won"))return "The HART beats again. Check the Notebook a
   return room===9?"Next: use the HART on its altar":"Next: go to the starship ruin and wake the HART";}
 function status(){if(!S)return;const sc=score();$("#stScore").textContent="Score: "+sc+" of "+MAX;
   if(sc>shown)$("#live").textContent="Score up "+(sc-shown)+" points. "+$("#live").textContent;shown=sc;
-  $("#stWhere").textContent=ROOMS[room][0];$("#goalTxt").textContent=hint();}
+  $("#stWhere").textContent=ROOMS[room][0];$("#goalTxt").textContent=hint();persist();}
 function refresh(){status();chips();draw();cv.setAttribute("aria-label",S?sceneLabel():"Title screen");}
 function toScene(ev){const r=cv.getBoundingClientRect();return {x:(ev.clientX-r.left)*320/r.width,y:(ev.clientY-r.top)*170/r.height};}
 cv.addEventListener("mousemove",ev=>{lastHover=toScene(ev);hoverAt(lastHover);});
 cv.addEventListener("mouseleave",()=>{lastHover=null;hoverAt(null);});
-cv.addEventListener("click",ev=>{if(!S||$("#msglayer").children.length)return;const pt=toScene(ev);
+cv.addEventListener("click",ev=>{if(!S||$("#msglayer").children.length)return;if(anim){finishWalk();return;}const pt=toScene(ev);
   const s=spots().find(o=>hit(o,pt));if(s)act(s,false);else if(verb==="walk"&&pt.y>100)walkTo(pt.x-14);else if(verb==="look")say(sceneLabel());});
 function act(s,fromChip){let v=verb;if(v==="walk"||fromChip&&v!=="look"&&!s[v])v=s.def;
   const run=()=>{if(v==="look"){const t=typeof s.look==="function"?s.look():s.look;if(t)say(t);return;}
@@ -968,19 +1017,21 @@ function act(s,fromChip){let v=verb;if(v==="walk"||fromChip&&v!=="look"&&!s[v])v
 
 /* ============================== windows ============================== */
 let lastFocus=null;
-function openLayer(html,cls,canEsc){if(S)status();if(!$("#msglayer").children.length)lastFocus=document.activeElement;const Lr=$("#msglayer");Lr.innerHTML=`<div class="msgwrap"><div class="${cls}" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`;
+function openLayer(html,cls,canEsc){if(S)status();if(!$("#msglayer").children.length)lastFocus=document.activeElement;const Lr=$("#msglayer");Lr.innerHTML=`<div class="msgwrap"><div class="${cls}" role="dialog" aria-modal="true" tabindex="-1">${html}${canEsc===false?"":'<button type="button" class="xbtn" aria-label="Close this window (Escape)">✕</button>'}</div></div>`;
+  const onX=typeof canEsc==="function"?canEsc:closeLayer;
   const box=Lr.querySelector("[role=dialog]");const hd=box.querySelector("h2,.title,.who");if(hd){hd.id="dlgTitle";box.setAttribute("aria-labelledby","dlgTitle");}else box.setAttribute("aria-label","Message");
-  const first=box.querySelector("button:not([disabled]),input,[tabindex='0']");(first||box).focus();
-  box.addEventListener("keydown",e=>{if(e.key==="Escape"&&canEsc!==false){e.preventDefault();closeLayer();}if(e.key==="Tab"){const f=[...box.querySelectorAll("button:not([disabled]),input,a[href],summary,[tabindex='0']")];if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+  const xb=box.querySelector(".xbtn");if(xb)xb.onclick=()=>onX();
+  const first=box.querySelector("button:not([disabled]):not(.xbtn),input,[tabindex='0']")||xb;(first||box).focus();
+  box.addEventListener("keydown",e=>{if(e.key==="Escape"&&canEsc!==false){e.preventDefault();e.stopPropagation();onX();}if(e.key==="Tab"){const f=[...box.querySelectorAll("button:not([disabled]),input,a[href],summary,[tabindex='0']")];if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
   return box;}
-function closeLayer(){$("#msglayer").innerHTML="";refresh();if(lastFocus&&document.body.contains(lastFocus))lastFocus.focus();else cv.focus();}
+function closeLayer(){$("#msglayer").innerHTML="";if(!S){title();return;}refresh();if(lastFocus&&document.body.contains(lastFocus))lastFocus.focus();else cv.focus();}
 function say(text,who,after){openLayer(`${who?`<span class="who">${esc(who)}</span>`:""}<p>${esc(text)}</p><div class="btns"><button type="button" id="okB">OK</button></div>`,"msg");
   $("#live").textContent=(who?who+": ":"")+text;$("#okB").onclick=()=>{closeLayer();after&&after();};}
 function face(look,bg){const c=document.createElement("canvas");c.width=40;c.height=40;withCtx(c.getContext("2d"),()=>{grad(0,0,40,40,["#6AAEF0","#B8E2FA","#78C850"]);figure(6,6,look);quantize(g,40,40);});return c;}
 function dlg(who,role,lk,bodyHTML,opts){const box=openLayer(`<div class="pf"></div><div><span class="who">${esc(who)}</span><span class="role">${esc(role)}</span>${bodyHTML}</div><div class="opts">${opts.map((o,i)=>`<button type="button" data-o="${i}"${o[2]?" disabled":""}>${esc(o[0])}</button>`).join("")}</div>`,"dlg");
   const pf=face(LK[lk]);pf.setAttribute("aria-hidden","true");box.querySelector(".pf").appendChild(pf);
   box.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const f=opts[+b.dataset.o][1];closeLayer();f&&f();});return box;}
-function death(title,text,lesson){openLayer(`<h2>${esc(title)}</h2><p>${esc(text)}</p><p class="lesson">${esc(lesson)}</p><p class="lesson"><i>Thank you for playing x0 Marks the Spot. Luckily, the HART remembers you exactly as you were a moment ago.</i></p><div class="btns"><button type="button" id="tB">Try again</button></div>`,"msg death",false);
+function death(title,text,lesson,docs){openLayer(`<h2>${esc(title)}</h2><p>${esc(text)}</p><p class="lesson">${esc(lesson)}</p>${docLinks(docs)}<p class="lesson"><i>Thank you for playing x0 Marks the Spot. Luckily, the HART remembers you exactly as you were a moment ago.</i></p><div class="btns"><button type="button" id="tB">Try again</button></div>`,"msg death");
   $("#live").textContent=title+". "+text;$("#tB").onclick=closeLayer;}
 
 /* ============================== people ============================== */
@@ -1022,7 +1073,7 @@ function stacy(){if(has(BOX)){dlg("Stacy Pointer","Keeper of the Stack Tower","s
      ["Down: subtract from sp",()=>{got(BOX);say("“Down. Here's a crate: one 16-byte frame. We always move sp in multiples of 16, so it stays aligned.” You got: Stack crate.","Stacy Pointer");}],["Let me think.",null]]);}
 function incidentCard(after){openLayer(`<h2>GitGuardian incident</h2><div class="gg"><div class="bar">Generic High Entropy Secret <span>riscovia/hart-firmware · public</span></div><dl>
   <dt>Status</dt><dd>Triggered</dd><dt>Severity</dt><dd><span class="chip red">Critical</span></dd><dt>Validity</dt><dd><span class="chip amb">No checker</span> GitGuardian can't test a homemade key, so Gigi did: it's live.</dd>
-  <dt>Occurrence</dt><dd><code>firmware/boot.S</code>, line 88: <code>api_key: .string "hk_live_7Qm2..."</code></dd><dt>Presence</dt><dd>In the latest commit and in git history</dd><dt>Remediation</dt><dd>Remove it from the code, revoke it, rotate to a new key, then resolve the incident</dd></dl></div>
+  <dt>Occurrence</dt><dd><code>firmware/boot.S</code>, line 88: <code>api_key: .string "hk_live_7Qm2..."</code></dd><dt>Presence</dt><dd>In the latest commit and in git history</dd><dt>Remediation</dt><dd>Remove it from the code, revoke it, rotate to a new key, then resolve the incident</dd></dl></div>${docLinks(["ggfirst","ggrem"],"How GitGuardian incidents work")}
   <div class="btns"><button type="button" id="okB">OK</button></div>`,"msg wide");$("#okB").onclick=()=>{closeLayer();after&&after();};}
 function gigi(){if(!mis("incident")){setm("incident");refresh();
   dlg("Gigi","The GitGuardian spirit of the starship","gigi","<p>“Halt, apprentice. Before you wake the HART: someone carved the sky-relay's true name, its secret key, into the firmware, and the rune stone it lives on is public. GitGuardian caught it this morning.”</p>",[["Show me.",()=>incidentCard(()=>boss(5))]]);return;}
@@ -1102,11 +1153,17 @@ function help(){openLayer(`<h2>How to play</h2><ul>
   <li><b>You can die,</b> in the old tradition. You'll always get to try again from the moment before.</li>
   <li><b>Points:</b> 10 for a spell that holds on the first cast, 6 if it took a few. Items, guardians and a little curiosity are worth points too.</li>
   <li><b>Walk</b> to people and things, or pick a verb: Look, Talk, Use. You can also type: <b>talk abby</b>, <b>go east</b>, <b>n</b>, <b>codestone</b>, <b>items</b>, <b>map</b>, <b>notes</b>, <b>save</b>.</li>
-  <li><b>Save codes</b> keep your progress. Nothing is stored in the browser.</li></ul>
+  <li><b>Your progress saves itself</b> in this browser: refresh or come back later and you're where you left off. <b>Save codes</b> carry it to another device. To wipe this browser's copy, use Menu, then Start over.</li>
+  <li><b>In a hurry?</b> Every lesson has a <b>Skip this lesson</b> button (you can reread it from the Lore book), and you can hide the story text with the checkbox at the top of any lesson or from the Menu. Press Space, Enter or Escape, or click the scene, to finish walking at once.</li>
+  <li><b>Any window</b> closes with its ✕ button or the Escape key.</li>
+  <li><b>New idea?</b> Lessons link the document that defines it: the RISC-V ISA manual, the psABI, the assembly manual, or the GitGuardian docs. Links open in a new tab, and the Lore book collects them all.</li></ul>
   <div class="btns"><button type="button" id="okB">Got it</button></div>`,"msg");$("#okB").onclick=()=>{closeLayer();if(!S)title();};}
-function menu(){openLayer(`<h2>Menu</h2><div class="btns" style="flex-direction:column;align-items:stretch"><button type="button" id="m0">Codestone</button><button type="button" id="m7">Map</button><button type="button" id="m1">Lore book</button><button type="button" id="m2">Items</button><button type="button" id="m3">Save code</button><button type="button" id="m4">How to play</button><button type="button" id="m5">Title screen</button><button type="button" id="m6">Back</button></div>`,"msg");
+function menu(){openLayer(`<h2>Menu</h2><div class="btns" style="flex-direction:column;align-items:stretch"><button type="button" id="m0">Codestone</button><button type="button" id="m7">Map</button><button type="button" id="m1">Lore book</button><button type="button" id="m2">Items</button><button type="button" id="m3">Save code</button><button type="button" id="m4">How to play</button><button type="button" id="m8">Story text in lessons: ${PREF.story?"shown":"hidden"}</button><button type="button" id="m5">Title screen</button><button type="button" id="m9">Start over</button><button type="button" id="m6">Back</button></div>`,"msg");
   const need=fn=>()=>{if(S)fn();else title();};
-  $("#m0").onclick=need(board);$("#m7").onclick=need(mapView);$("#m1").onclick=need(notes);$("#m2").onclick=need(()=>items());$("#m3").onclick=need(saveCode);$("#m4").onclick=help;$("#m5").onclick=title;$("#m6").onclick=closeLayer;}
+  $("#m0").onclick=need(board);$("#m7").onclick=need(mapView);$("#m1").onclick=need(notes);$("#m2").onclick=need(()=>items());$("#m3").onclick=need(saveCode);$("#m4").onclick=help;$("#m5").onclick=title;$("#m6").onclick=closeLayer;
+  $("#m8").onclick=()=>{PREF.story=!PREF.story;persist();menu();};$("#m9").onclick=startOver;}
+function startOver(){openLayer(`<h2>Start over?</h2><p>This forgets the quest saved in this browser and returns to the title screen. If you might want it back, copy your save code first.</p><div class="btns"><button type="button" id="soK">Keep playing</button><button type="button" id="soC">Copy my save code first</button><button type="button" id="soY">Yes, start over</button></div>`,"msg");
+  $("#soK").onclick=closeLayer;$("#soC").onclick=()=>S?saveCode():title();$("#soY").onclick=()=>{S=null;room=0;shown=0;P.x=P.tx=146;forget();persist();title();};}
 function ending(){const sc=score();openLayer(`<h2>The HART beats again</h2><p>You lay the Codestone on the altar. The HART flares gold. Above it, the speaking stone says <code>HELLO</code>, one byte at a time. Far overhead, the hull's old lamps come on one by one, and all of Riscovia has a sunrise for the first time in a hundred years.</p>
   <p>An elder asks how many instructions that took. “About thirty,” you say. “Every one of them earned.”</p>
   <p>Gigi's case is closed: the spoken true name is revoked, and its replacement lives in the secure element, where no rune stone can show it. Percy counts you home in fours. Zero waves. His well is still empty.</p>
@@ -1128,9 +1185,9 @@ function decode(code){const raw=code.toUpperCase().replace(/^\s*X0/,"").replace(
   if((v>>BigInt(PAY+8))!==1n)return null;const sum=Number(v&255n);v=(v>>8n)&((1n<<BigInt(PAY))-1n);const st={};
   for(let f=FIELDS.length-1;f>=0;f--){const [k,b]=FIELDS[f];st[k]=Number(v&BigInt((1<<b)-1));v>>=BigInt(b);}
   if(sum8(st)!==sum||st.room>=ROOMS.length)return null;return st;}
-function saveCode(){const c=encode(S);openLayer(`<h2>Save code</h2><p class="code">${c}</p><p>This code keeps where you stand, your items, your spells and your score. Enter it from the title screen on any device.</p><p id="cpM" role="status"></p><div class="btns"><button type="button" id="okB">Back</button><button type="button" id="cpB">Copy code</button></div>`,"msg");
+function saveCode(){const c=encode(S);openLayer(`<h2>Save code</h2><p class="code">${c}</p><p>This code keeps where you stand, your items, your spells and your score. This browser already remembers your progress on its own; use the code to carry it to another device or browser, or to keep a backup.</p><p id="cpM" role="status"></p><div class="btns"><button type="button" id="okB">Back</button><button type="button" id="cpB">Copy code</button></div>`,"msg");
   $("#okB").onclick=closeLayer;$("#cpB").onclick=()=>{try{navigator.clipboard.writeText(c).then(()=>{$("#cpM").textContent="Copied.";},()=>{$("#cpM").textContent="Copy didn't work here. Select the code and copy it by hand.";});}catch(e){$("#cpM").textContent="Copy didn't work here. Select the code and copy it by hand.";}};}
-function loadDlg(){openLayer(`<h2>Enter a save code</h2><form id="lf"><label for="ci">Save code</label><br><input class="codein" id="ci" autocomplete="off" spellcheck="false" placeholder="X0-XXXX-XXXX-XXXX-XXXX" aria-describedby="le"><p id="le" class="err" role="alert"></p><div class="btns"><button type="submit">Resume</button><button type="button" id="bB">Back</button></div></form>`,"msg",false);
+function loadDlg(){openLayer(`<h2>Enter a save code</h2><form id="lf"><label for="ci">Save code</label><br><input class="codein" id="ci" autocomplete="off" spellcheck="false" placeholder="X0-XXXX-XXXX-XXXX-XXXX" aria-describedby="le"><p id="le" class="err" role="alert"></p><div class="btns"><button type="submit">Resume</button><button type="button" id="bB">Back</button></div></form>`,"msg",title);
   $("#ci").focus();$("#bB").onclick=title;
   $("#lf").onsubmit=ev=>{ev.preventDefault();const st=decode($("#ci").value);if(!st){$("#le").textContent="That code doesn't check out. Check for typos and try again.";return;}
     S=st;room=S.room;shown=score();P.x=P.tx=146;closeLayer();say("Welcome back, apprentice. You're at "+ROOMS[room][1]+".","The Codestone");};}
@@ -1139,7 +1196,7 @@ function loadDlg(){openLayer(`<h2>Enter a save code</h2><form id="lf"><label for
 function title(){openLayer(`<p class="title">x0 Marks the Spot</p><p class="sub">A RISC-V QUEST IN THE KINGDOM OF RISCOVIA</p>
   <p>A hundred years ago the starship Hartwell fell from the sky. A kingdom grew up inside its hull, warmed and lit by the ship's heart-crystal, the HART. Tonight the HART is failing, and the last spell-writer has left the kingdom.</p>
   <p>The spells are written in RISC-V assembly. You know what RISC-V is. You have never written a line of it. Somebody hands you a Codestone and points you at the village square.</p>
-  <div class="btns"><button type="button" id="nB">▶ ${S&&mis("intro")?"Continue":"Begin the quest"}</button><button type="button" id="lB">Enter a save code</button><button type="button" id="hB">How to play</button></div>`,"msg wide",false);
+  <div class="btns"><button type="button" id="nB">▶ ${S&&mis("intro")?"Continue":"Begin the quest"}</button><button type="button" id="lB">Enter a save code</button><button type="button" id="hB">How to play</button></div>`,"msg wide",S?closeLayer:false);
   $("#nB").onclick=()=>{if(!S){S=fresh();room=0;shown=0;P.x=P.tx=146;}closeLayer();if(!mis("intro"))intro();};$("#lB").onclick=loadDlg;$("#hB").onclick=help;}
 function intro(){setm("intro");refresh();say("You stand in the village square of Riscovia with a Codestone, a sliver of the HART, and a flask of cold cider. Above you, the starship's hull arches like a sky. Regina File, the Royal Archivist, is waving you over from her tower of drawers. Then the Codestone in your hand begins to speak.","The village square",()=>prologue(null));}
 
@@ -1168,7 +1225,10 @@ $("#parser").onsubmit=ev=>{ev.preventDefault();const inp=$("#cmd"),t=inp.value.t
 $("#notesBtn").onclick=()=>{if(!S){title();return;}notes();};
 
 /* ============================== go ============================== */
-iconbar();S=null;draw();$("#stScore").textContent="Score: 0 of "+MAX;$("#goalTxt").textContent="Press Begin the quest";title();
+iconbar();S=null;draw();$("#stScore").textContent="Score: 0 of "+MAX;$("#goalTxt").textContent="Press Begin the quest";
+(()=>{const v=storeGet();if(v&&v.pref)PREF=Object.assign(PREF,v.pref);const st=v&&v.code?decode(v.code):null;
+  if(!st){title();return;}S=st;room=S.room;shown=score();P.x=P.tx=146;refresh();
+  say("Welcome back, apprentice. You're at "+ROOMS[room][1]+", right where you left off.","The Codestone");})();
 </script>
 </body>
 </html>
