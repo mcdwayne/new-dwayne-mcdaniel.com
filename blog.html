@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>About Dwayne McDaniel</title>
+  <title>Blog · Dwayne McDaniel</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="About Dwayne McDaniel - Developer Advocate at GitGuardian.com" />
+  <meta name="description" content="Conference reports and technical guides by Dwayne McDaniel, covering cybersecurity, developer tools, AI agents, open source, and software delivery." />
+  <link rel="canonical" href="https://dwayne-mcdaniel.com/blog.html" />
+  <link rel="icon" type="image/x-icon" href="./img/favicon_io/favicon.ico" />
   <style>
 /* Basic reset */
 *,
@@ -62,7 +64,8 @@ body {
   display: flex;
   justify-content: center;
   gap: clamp(0.6rem, 3vw, 1.2rem);
-  max-width: 432px;
+  max-width: 760px;
+  flex-wrap: wrap;
   margin: 0 auto;
   padding: clamp(0.75rem, 2vw, 1rem) clamp(1rem, 3vw, 2rem);
 }
@@ -318,68 +321,182 @@ html {
     font-size: 1.2rem;
   }
 }
+
+.blog-main {
+  max-width: 900px;
+  max-height: none;
+  overflow: visible;
+}
+
+.blog-page {
+  width: 100%;
+  max-height: none;
+  overflow: visible;
+  text-align: left;
+}
+
+.blog-page .profile__name,
+.blog-page .blog__intro {
+  text-align: center;
+}
+
+.blog__intro {
+  max-width: 62ch;
+  margin: 0.5rem auto 2rem;
+  color: var(--text-soft);
+}
+
+.posts {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post {
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.9rem;
+  background: rgba(15, 23, 42, 0.78);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.post__date {
+  margin: 0 0 0.35rem;
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.post__title {
+  margin: 0;
+  text-align: left;
+  font-size: clamp(1.05rem, 3vw, 1.3rem);
+  line-height: 1.35;
+}
+
+.post__title a {
+  color: var(--text-main);
+  text-decoration: none;
+}
+
+.post__title a:hover,
+.post__title a:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.post__topic {
+  margin: 0.45rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  height: auto;
+  min-height: 100%;
+  background-attachment: fixed;
+}
   </style>
 </head>
 <body>
   <nav class="nav" aria-label="Main navigation">
     <ul class="nav__menu">
       <li><a class="nav__link" href="./index.html">Home</a></li>
+      <li><a class="nav__link" href="./blog.html" aria-current="page">Blog</a></li>
       <li><a class="nav__link" href="./conferences.html">Conferences</a></li>
+      <li><a class="nav__link" href="./games.html">Games</a></li>
       <li><a class="nav__link" href="./about.html">About</a></li>
     </ul>
   </nav>
-  <main class="page">
-    <section class="profile profile--scrollable" aria-label="About Dwayne McDaniel">
-      <div class="profile__content">
-        <div class="profile__about">
-          <h1 class="profile__name">The Blog</h1>
-          <h2>Rather than making you search through many pages, <br>I just keep my blog here, in a single HTML file.
-          <br>It is sorted by most recent first.  Use Ctl/Cmd+F to find any relevant content.</h2>
+  <main class="page blog-main">
+    <section class="profile blog-page" aria-labelledby="blog-title">
+      <h1 class="profile__name" id="blog-title">Blog</h1>
+      <p class="blog__intro">Conference reports and practical technical guides, sorted by most recent first.</p>
 
-          <hr>
+      <ol class="posts">
+        <li class="post">
+          <p class="post__date"><time datetime="2026-12-03">December 3, 2026</time></p>
+          <h2 class="post__title"><a href="./post-quantum-ssh-for-github.html">A Quick Guide to Upgrading Your GitHub SSH Keys for Post-Quantum Cryptography</a></h2>
+          <p class="post__topic">Technical guide · Post-quantum SSH on macOS, Linux, Windows, and GitHub</p>
+        </li>
+        <li class="post">
+          <p class="post__date"><time datetime="2026-11-27">November 27, 2026</time></p>
+          <h2 class="post__title"><a href="./blog/DevMTL2026.html">/dev/mtl 2026: From Code to Decisions</a></h2>
+          <p class="post__topic">Event · /dev/mtl 2026 · Montréal, Quebec</p>
+        </li>
+        <li class="post">
+          <p class="post__date"><time datetime="2026-11-19">November 19, 2026</time></p>
+          <h2 class="post__title"><a href="./blog/BSidesOttawa2026.html">BSides Ottawa 2026: Build for the World That Exists</a></h2>
+          <p class="post__topic">Event · BSides Ottawa 2026 · Ottawa, Ontario</p>
+        </li>
+        <li class="post">
+          <p class="post__date"><time datetime="2026-11-13">November 13, 2026</time></p>
+          <h2 class="post__title"><a href="./blog/QueenCityCon2026.html">Queen City Con 0x4: Verify Before You Trust</a></h2>
+          <p class="post__topic">Event · Queen City Con 0x4 · Cincinnati, Ohio</p>
+        </li>
+        <li class="post">
+          <p class="post__date"><time datetime="2026-11-06">November 6, 2026</time></p>
+          <h2 class="post__title"><a href="./blog/TexasLinuxFest2026.html">Texas Linux Fest 2026: Evidence Sets the Ceiling</a></h2>
+          <p class="post__topic">Event · Texas Linux Fest 2026 · Austin, Texas</p>
+        </li>
+        <li class="post">
+          <p class="post__date"><time datetime="2026-10-29">October 29, 2026</time></p>
+          <h2 class="post__title"><a href="./blog/MITechCon2026.html">MITechCon 2026: Build the Guardrails Into the System</a></h2>
+          <p class="post__topic">Event · Michigan Technology Conference 2026 · Rochester, Michigan</p>
+        </li>
+        <li class="post">
+          <p class="post__date"><time datetime="2026-10-22">October 22, 2026</time></p>
+          <h2 class="post__title"><a href="./blog/AGNTConMCPConNorthAmerica2026.html">AGNTCon + MCPCon 2026: Building The Open And Secure Internet Of Agents</a></h2>
+          <p class="post__topic">Event · AGNTCon + MCPCon North America 2026 · San Jose, California</p>
+        </li>
+        <li class="post">
+          <p class="post__date"><time datetime="2026-10-17">October 17, 2026</time></p>
+          <h2 class="post__title"><a href="./blog/BSidesNYC2026.html">BSidesNYC 2026: Trust Has an Attack Surface</a></h2>
+          <p class="post__topic">Event · BSidesNYC 0x06 · New York, New York</p>
+        </li>
+        <li class="post">
+          <p class="post__date"><time datetime="2026-10-12">October 12, 2026</time></p>
+          <h2 class="post__title"><a href="./blog/Dev2Next2026.html">dev2next 2026: The Context Is the Engineering</a></h2>
+          <p class="post__topic">Event · dev2next 2026 · Lone Tree, Colorado</p>
+        </li>
+        <li class="post">
+          <p class="post__date"><time datetime="2026-10-01">October 1, 2026</time></p>
+          <h2 class="post__title"><a href="./blog/CornCon2026.html">CornCon 2026: Security Has to Work in the Real World</a></h2>
+          <p class="post__topic">Event · CornCon 2026 · Davenport, Iowa</p>
+        </li>
+        <li class="post">
+          <p class="post__date"><time datetime="2026-09-26">September 26, 2026</time></p>
+          <h2 class="post__title"><a href="./blog/BSidesCleveland2026.html">BSides Cleveland 2026: Reducing the Paths Attackers Can Use</a></h2>
+          <p class="post__topic">Event · BSides Cleveland 2026 · Cleveland, Ohio</p>
+        </li>
+        <li class="post">
+          <p class="post__date"><time datetime="2026-09-23">September 23, 2026</time></p>
+          <h2 class="post__title"><a href="./blog/WeAreDevelopersWordCongressNorthAmerica2026.html">WeAreDevelopers World Congress North America 2026: Trust Moves Into the System</a></h2>
+          <p class="post__topic">Event · WeAreDevelopers World Congress North America 2026 · San Jose, California</p>
+        </li>
+        <li class="post">
+          <p class="post__date"><time datetime="2026-09-11">September 11, 2026</time></p>
+          <h2 class="post__title"><a href="./blog/BlueTeamCon2026.html">BlueTeamCon 2026: Better Security Comes From Better Paths</a></h2>
+          <p class="post__topic">Event · Blue Team Con 2026 · Chicago, Illinois</p>
+        </li>
+        <li class="post">
+          <p class="post__date"><time datetime="2026-08-24">August 24, 2026</time></p>
+          <h2 class="post__title"><a href="./blog/DjangoCon2026.html">DjangoCon 2026: The Web Is Getting Simpler, Smarter, and More Interesting</a></h2>
+          <p class="post__topic">Event · DjangoCon US 2026 · Chicago, Illinois</p>
+        </li>
+      </ol>
 
-          <p>2025-12-18</p>
-
-          <h3>Hello world.</h3>
-
-          <p>I have been thinking about this idea for a minute, what if we all just went back to HTML + CSS for most things. So, that is what this little site is all about really, can I make it just 4-5 simple HTML pages with inline CSS (so nothing external to the page to load).</p>
-
-          <p>This is a GitHub page as well, <a href="https://github.com/mcdwayne/new-dwayne-mcdaniel.com">so it is open source if you really want to see the code, for some reason</a>.</p>
-
-          <p>And since it is hosted, for free, on GitHub, that means, I also get a way for you to leave comments and suggest direct edits, in case you disagree or can point where I am factually wrong. Again, for free.</p>
-
-          <p>I am writing this in markdown and transalting into HTML via local tool. I did use AI to help with the grunt work of adjusting the CSS to be all inline and sometimes I am just lazy.</p>
-
-          <p>But the words are all mine.</p>
-
-          <p>Thanks for stopping by,</p>
-
-          <p>Dwayne</p>
-
-          
-        </div>
-      </div>
-
-
-      <a href="#top" class="scroll-to-top" aria-label="Scroll to top of page">&uarr;</a>
+      <footer class="profile__footer">
+        © 2026 Dwayne McDaniel
+      </footer>
     </section>
   </main>
-
-  <script>
-    const scrollButton = document.querySelector('.scroll-to-top');
-    
-    window.addEventListener('scroll', function () {
-      if (window.scrollY > 300) {
-        scrollButton.classList.add('visible');
-      } else {
-        scrollButton.classList.remove('visible');
-      }
-    });
-
-    scrollButton.addEventListener('click', function (e) {
-      e.preventDefault();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  </script>
 </body>
 </html>

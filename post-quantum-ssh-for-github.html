@@ -95,7 +95,8 @@ body {
   display: flex;
   justify-content: center;
   gap: clamp(0.6rem, 3vw, 1.2rem);
-  max-width: 432px;
+  max-width: 760px;
+  flex-wrap: wrap;
   padding: clamp(0.75rem, 2vw, 1rem) clamp(1rem, 3vw, 2rem);
 }
 
@@ -424,7 +425,9 @@ pre code {
   <nav class="nav" aria-label="Main navigation">
     <ul class="nav__menu">
       <li><a class="nav__link" href="./index.html">Home</a></li>
+      <li><a class="nav__link" href="./blog.html">Blog</a></li>
       <li><a class="nav__link" href="./conferences.html">Conferences</a></li>
+      <li><a class="nav__link" href="./games.html">Games</a></li>
       <li><a class="nav__link" href="./about.html">About</a></li>
     </ul>
   </nav>
@@ -435,7 +438,7 @@ pre code {
         <p class="hero__eyebrow">OpenSSH · macOS · Linux · Windows · GitHub</p>
         <h1 id="guide-title">A Quick Guide to Upgrading Your GitHub SSH Keys for Post-Quantum Cryptography</h1>
         <p class="hero__intro">
-          <a href="https://www.openssh.org/pq.html">OpenSSH is ready for post-quantum key exchange</a>, and <a href="https://github.blog/changelog/2026-09-22-security-improvements-for-ssh/">GitHub now supports it</a>. For many developers, GitHub is where SSH keys become an explicit part of daily work. Post-quantum key exchange protects the connection without replacing the existing authentication key. OpenSSH 10.6 also introduces hybrid authentication using ML-DSA-44 combined with Ed25519. Moving to that key type means generating and uploading a replacement, which is straightforward once the steps are clear but hardly intuitive for anyone who does not live in the security world. GitHub has yet to document that new authentication key type as supported.
+          <a href="https://www.openssh.org/pq.html">OpenSSH is ready for post-quantum key exchange</a>, and <a href="https://github.blog/changelog/2026-09-22-security-improvements-for-ssh/">GitHub now supports it</a>. <a href="https://www.openssh.org/pq.html">OpenSSH has supported post-quantum key agreement to prevent “store now, decrypt later” attacks for several years, and it has been the default since OpenSSH 9.0, released in 2022</a>. For many developers, GitHub is where SSH keys become an explicit part of daily work. Post-quantum key exchange protects the connection without replacing the existing authentication key. OpenSSH 10.6 also introduces hybrid authentication using ML-DSA-44 combined with Ed25519. Moving to that key type means generating and uploading a replacement, which is straightforward once the steps are clear but hardly intuitive for anyone who does not live in the security world. GitHub has yet to document that new authentication key type as supported.
         </p>
       </header>
 
