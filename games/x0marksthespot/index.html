@@ -963,7 +963,10 @@ function sceneLabel(){const who={0:"Abby the scribe at her stall, a fountain, an
 function walkTo(x,cb){x=Math.max(0,Math.min(292,x));P.tx=x;P.cb=cb;if(reduce){P.x=x;draw();const f=P.cb;P.cb=null;f&&f();return;}if(!anim)loop();}
 function finishWalk(){if(!anim&&!P.cb)return false;if(anim){cancelAnimationFrame(anim);anim=null;}P.x=P.tx;draw();const f=P.cb;P.cb=null;f&&f();return true;}
 document.addEventListener("keydown",e=>{if(anim&&!$("#msglayer").children.length&&(e.key===" "||e.key==="Enter"||e.key==="Escape")&&e.target.id!=="cmd"){e.preventDefault();finishWalk();}});
-function loop(){anim=requestAnimationFrame(()=>{anim=null;const d=P.tx-P.x;if(Math.abs(d)<=1){P.x=P.tx;draw();const f=P.cb;P.cb=null;f&&f();return;}P.x+=Math.sign(d)*Math.min(Math.abs(d),9);draw();loop();});}
+/* walking is time-based: about 1400 scene pixels a second, so even a full-screen walk takes ~0.2 s, however slowly a frame draws */
+const WALK=1400;let walkT=0;
+function loop(){if(!anim)walkT=0;anim=requestAnimationFrame(ts=>{anim=null;const dt=walkT?Math.min(ts-walkT,60):16;walkT=ts;const d=P.tx-P.x,stepPx=Math.max(4,WALK*dt/1000);
+  if(Math.abs(d)<=stepPx){P.x=P.tx;walkT=0;draw();const f=P.cb;P.cb=null;f&&f();return;}P.x+=Math.sign(d)*stepPx;draw();loop();});}
 const VERBS=[["walk","Walk"],["look","Look"],["talk","Talk"],["use","Use"]];
 const VERBN={walk:"Walk to",look:"Look at",talk:"Talk to",use:"Use"};
 const ICO={walk:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="1" width="3" height="3"/><rect x="6" y="5" width="4" height="5"/><rect x="4" y="6" width="2" height="1"/><rect x="10" y="6" width="2" height="3"/><rect x="5" y="10" width="2" height="5"/><rect x="9" y="10" width="2" height="3"/><rect x="11" y="13" width="2" height="2"/></svg>',
