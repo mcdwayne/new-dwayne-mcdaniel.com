@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Post-Quantum SSH for GitHub · Dwayne McDaniel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Enable post-quantum SSH key exchange with GitHub on macOS, Linux, and Windows, then test OpenSSH 10.6 hybrid ML-DSA-44 and Ed25519 authentication." />
+  <meta name="author" content="Dwayne McDaniel" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://dwayne-mcdaniel.com/post-quantum-ssh-for-github.html" />
+  <link rel="icon" type="image/x-icon" href="./img/favicon_io/favicon.ico" />
+
+  <meta property="og:site_name" content="Dwayne McDaniel" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="A Quick Guide to Upgrading Your GitHub SSH Keys for Post-Quantum Cryptography" />
+  <meta property="og:description" content="A cross-platform guide to GitHub post-quantum SSH key exchange and experimental OpenSSH 10.6 hybrid authentication." />
+  <meta property="og:url" content="https://dwayne-mcdaniel.com/post-quantum-ssh-for-github.html" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Post-Quantum SSH for GitHub" />
+  <meta name="twitter:description" content="Enable GitHub post-quantum SSH key exchange on macOS, Linux, and Windows, then test OpenSSH 10.6 hybrid authentication." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "A Quick Guide to Upgrading Your GitHub SSH Keys for Post-Quantum Cryptography",
+    "description": "Enable post-quantum SSH key exchange with GitHub on macOS, Linux, and Windows, then test OpenSSH 10.6 hybrid ML-DSA-44 and Ed25519 authentication.",
+    "author": {
+      "@type": "Person",
+      "name": "Dwayne McDaniel",
+      "url": "https://dwayne-mcdaniel.com/"
+    },
+    "url": "https://dwayne-mcdaniel.com/post-quantum-ssh-for-github.html",
+    "mainEntityOfPage": "https://dwayne-mcdaniel.com/post-quantum-ssh-for-github.html",
+    "inLanguage": "en-US"
+  }
+  </script>
+
+  <style>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #020617;
+  --surface: rgba(15, 23, 42, 0.88);
+  --surface-strong: #0f172a;
+  --accent: #fbbf24;
+  --accent-strong: #f59e0b;
+  --text-main: #e5e7eb;
+  --text-muted: #b0b8c4;
+  --text-soft: #cbd5e1;
+  --border-subtle: #1f2933;
+  --code-bg: #050b18;
+  --success: #86efac;
+  --warning: #fde68a;
+  --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.55);
+  --radius-xl: 1.75rem;
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text-main);
+  background: radial-gradient(circle at top, #111827 0%, var(--bg) 60%);
+  background-attachment: fixed;
+  font-size: clamp(14px, 2vw, 16px);
+  line-height: 1.65;
+}
+
+.nav {
+  width: 100%;
+  background: linear-gradient(135deg, rgba(15,23,42,0.9), rgba(17,24,39,0.95));
+  border-bottom: 1px solid rgba(249,191,36,0.1);
+  backdrop-filter: blur(4px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav__menu {
+  list-style: none;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.6rem, 3vw, 1.2rem);
+  max-width: 432px;
+  padding: clamp(0.75rem, 2vw, 1rem) clamp(1rem, 3vw, 2rem);
+}
+
+.nav__link {
+  color: #071021;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease;
+  background: linear-gradient(135deg, rgba(251,191,36,0.95), var(--accent-strong));
+  border: 1px solid rgba(170, 120, 0, 0.25);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+}
+
+.nav__link:hover,
+.nav__link:focus,
+.nav__link:focus-visible {
+  color: #071021;
+  background: linear-gradient(135deg, #ffd166, var(--accent-strong));
+  border-color: rgba(0,0,0,0.12);
+  font-weight: 700;
+  transform: translateY(-1px);
+}
+
+.page {
+  width: min(100%, 840px);
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.guide {
+  background: linear-gradient(
+    145deg,
+    rgba(17, 24, 39, 0.95),
+    rgba(15, 23, 42, 0.97)
+  );
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+.hero {
+  padding: clamp(1.5rem, 5vw, 3.25rem);
+  background:
+    radial-gradient(circle at top right, rgba(251, 191, 36, 0.12), transparent 38%),
+    linear-gradient(145deg, rgba(17, 24, 39, 0.98), rgba(15, 23, 42, 0.98));
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.hero__eyebrow {
+  display: inline-block;
+  margin: 0 0 0.75rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 999px;
+  color: var(--accent);
+  background: rgba(251, 191, 36, 0.08);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  max-width: 18ch;
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.hero__intro {
+  max-width: 64ch;
+  margin: 1.25rem 0 0;
+  color: var(--text-soft);
+  font-size: clamp(1rem, 2.5vw, 1.18rem);
+}
+
+.guide__body {
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+
+.contents {
+  margin: 0 0 2rem;
+  padding: 1.1rem 1.25rem;
+  background: rgba(2, 6, 23, 0.6);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+}
+
+.contents h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.contents ol {
+  margin: 0;
+  padding-left: 1.4rem;
+  columns: 2;
+  column-gap: 2rem;
+}
+
+.contents li {
+  break-inside: avoid;
+  margin: 0.25rem 0;
+}
+
+.contents a {
+  color: var(--text-soft);
+}
+
+.step {
+  margin: 0 0 1.5rem;
+  padding: clamp(1.1rem, 3vw, 1.6rem);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  scroll-margin-top: 6rem;
+}
+
+.step__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin-bottom: 0.9rem;
+}
+
+.step__number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.15rem;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 0.65rem;
+  color: #071021;
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  font-weight: 900;
+  box-shadow: 0 6px 14px rgba(251,191,36,0.16);
+}
+
+.step h2 {
+  margin: 0.1rem 0 0;
+  font-size: clamp(1.2rem, 4vw, 1.55rem);
+  line-height: 1.3;
+}
+
+.step p {
+  margin: 0.8rem 0;
+  color: var(--text-soft);
+}
+
+.step ul,
+.step ol {
+  color: var(--text-soft);
+  padding-left: 1.4rem;
+}
+
+.step li {
+  margin: 0.45rem 0;
+}
+
+a {
+  color: #fef08a;
+}
+
+a:hover,
+a:focus {
+  color: #fde047;
+}
+
+code {
+  padding: 0.12rem 0.32rem;
+  border-radius: 0.3rem;
+  color: #fef3c7;
+  background: rgba(2, 6, 23, 0.8);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.92em;
+}
+
+pre {
+  position: relative;
+  max-width: 100%;
+  margin: 1rem 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  border: 1px solid #263244;
+  border-radius: 0.75rem;
+  background: var(--code-bg);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+  -webkit-overflow-scrolling: touch;
+}
+
+pre code {
+  display: block;
+  min-width: max-content;
+  padding: 0;
+  color: #dbeafe;
+  background: transparent;
+  line-height: 1.65;
+  font-size: clamp(0.78rem, 2vw, 0.92rem);
+}
+
+.callout {
+  margin: 1rem 0;
+  padding: 1rem 1.1rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 0.5rem;
+  background: rgba(251, 191, 36, 0.08);
+  color: var(--warning);
+}
+
+.callout--security {
+  border-left-color: var(--success);
+  background: rgba(134, 239, 172, 0.07);
+  color: #dcfce7;
+}
+
+.callout--status {
+  margin: 0 0 2rem;
+  border-left-color: #93c5fd;
+  background: rgba(59, 130, 246, 0.09);
+  color: #dbeafe;
+}
+
+.callout p {
+  margin: 0;
+  color: inherit;
+}
+
+.platforms {
+  display: block;
+  margin: 1rem 0;
+}
+
+.platform {
+  margin: 0 0 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid #2b394d;
+  border-radius: 0.8rem;
+  background: rgba(2, 6, 23, 0.55);
+}
+
+.platform:last-child {
+  margin-bottom: 0;
+}
+
+.platform h3 {
+  margin: 0 0 0.8rem;
+  color: var(--accent);
+  font-size: clamp(1.15rem, 3vw, 1.35rem);
+}
+
+.platform p {
+  margin: 0.55rem 0;
+  font-size: 0.94rem;
+}
+
+.source-note {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.sources {
+  margin-top: 2rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  background: rgba(2, 6, 23, 0.55);
+}
+
+.sources h2 {
+  margin: 0 0 0.7rem;
+  font-size: 1.15rem;
+}
+
+.sources ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.sources li {
+  margin: 0.45rem 0;
+}
+
+.guide__footer {
+  padding: 0 1.5rem 1.5rem;
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 0.92rem;
+}
+
+*:focus-visible {
+  outline: 3px solid #00ffff;
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
+
+@media (max-width: 560px) {
+  .contents ol {
+    columns: 1;
+  }
+
+  .page {
+    padding: 0.75rem;
+  }
+
+  .hero,
+  .guide__body {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .step {
+    padding: 1rem;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Main navigation">
+    <ul class="nav__menu">
+      <li><a class="nav__link" href="./index.html">Home</a></li>
+      <li><a class="nav__link" href="./conferences.html">Conferences</a></li>
+      <li><a class="nav__link" href="./about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <article class="guide" aria-labelledby="guide-title">
+      <header class="hero">
+        <p class="hero__eyebrow">OpenSSH · macOS · Linux · Windows · GitHub</p>
+        <h1 id="guide-title">A Quick Guide to Upgrading Your GitHub SSH Keys for Post-Quantum Cryptography</h1>
+        <p class="hero__intro">
+          <a href="https://www.openssh.org/pq.html">OpenSSH is ready for post-quantum key exchange</a>, and <a href="https://github.blog/changelog/2026-09-22-security-improvements-for-ssh/">GitHub now supports it</a>. For many developers, GitHub is where SSH keys become an explicit part of daily work. Post-quantum key exchange protects the connection without replacing the existing authentication key. OpenSSH 10.6 also introduces hybrid authentication using ML-DSA-44 combined with Ed25519. Moving to that key type means generating and uploading a replacement, which is straightforward once the steps are clear but hardly intuitive for anyone who does not live in the security world. GitHub has yet to document that new authentication key type as supported.
+        </p>
+      </header>
+
+      <div class="guide__body">
+        <aside class="callout callout--status" aria-label="Current GitHub post-quantum SSH support">
+          <p><strong>Current status:</strong> GitHub enabled <code>mlkem768x25519-sha256</code> key exchange on October 14, 2026. GitHub's authentication documentation still lists RSA, ECDSA, and Ed25519 public keys. Use post-quantum key exchange now and treat ML-DSA authentication as an experiment until GitHub adds support.</p>
+        </aside>
+
+        <nav class="contents" aria-labelledby="contents-title">
+          <h2 id="contents-title">In this guide</h2>
+          <ol>
+            <li><a href="#update-openssh">Check your SSH client</a></li>
+            <li><a href="#configure-kex">Enable key exchange</a></li>
+            <li><a href="#verify-kex">Verify key exchange</a></li>
+            <li><a href="#generate-key">Generate a hybrid key</a></li>
+            <li><a href="#copy-key">Copy the public key</a></li>
+            <li><a href="#add-to-github">Try adding it to GitHub</a></li>
+            <li><a href="#test-key">Test and configure it</a></li>
+            <li><a href="#retire-key">Retire the old key</a></li>
+          </ol>
+        </nav>
+
+        <section class="step" id="update-openssh">
+          <div class="step__heading">
+            <span class="step__number" aria-hidden="true">1</span>
+            <h2>Check your SSH client</h2>
+          </div>
+          <pre><code>ssh -V</code></pre>
+          <p>OpenSSH 9.9 or newer can use GitHub's ML-KEM key exchange. OpenSSH 10.6 or newer is required to generate the final <code>mldsa44-ed25519</code> authentication key format.</p>
+
+          <div class="platforms">
+            <section class="platform" aria-labelledby="macos-heading">
+              <h3 id="macos-heading">macOS</h3>
+              <p>Install or upgrade the Homebrew build:</p>
+              <pre><code>brew install openssh
+brew upgrade openssh</code></pre>
+              <p>Put the Homebrew binaries first for the current shell, then verify the version:</p>
+              <pre><code>export PATH="$(brew --prefix openssh)/bin:$PATH"
+ssh -V</code></pre>
+            </section>
+
+            <section class="platform" aria-labelledby="linux-heading">
+              <h3 id="linux-heading">Linux</h3>
+              <p>Use your distribution package when it provides OpenSSH 10.6 or newer.</p>
+              <pre><code># Fedora 45
+sudo dnf install openssh openssh-clients
+
+# Arch Linux
+sudo pacman -Syu openssh
+
+# Debian Sid
+sudo apt update
+sudo apt install openssh-client</code></pre>
+              <p>Ubuntu 26.10 provides OpenSSH 10.5. Verify the installed version before attempting hybrid key generation. Avoid replacing a distribution-managed SSH server solely for this experiment.</p>
+            </section>
+
+            <section class="platform" aria-labelledby="windows-heading">
+              <h3 id="windows-heading">Windows</h3>
+              <p>Check the native client from PowerShell:</p>
+              <pre><code>ssh -V</code></pre>
+              <p>Microsoft's current Win32 OpenSSH preview is based on 10.4. It does not generate the final 10.6 key format. Use a WSL environment with OpenSSH 10.6 or newer for the authentication experiment.</p>
+              <pre><code>wsl
+ssh -V</code></pre>
+            </section>
+          </div>
+
+          <p class="source-note">OpenSSH 10.6 removed the experimental vendor suffix. Keys generated by the earlier experimental implementation must be regenerated.</p>
+        </section>
+
+        <section class="step" id="configure-kex">
+          <div class="step__heading">
+            <span class="step__number" aria-hidden="true">2</span>
+            <h2>Enable post-quantum key exchange</h2>
+          </div>
+          <p>OpenSSH 9.9 made <code>mlkem768x25519-sha256</code> available by default. OpenSSH 10.0 made it the preferred key exchange. GitHub negotiates it automatically with a compatible client.</p>
+          <p>To place it first explicitly, edit <code>~/.ssh/config</code> on macOS, Linux, or WSL. Native Windows OpenSSH reads <code>%USERPROFILE%\.ssh\config</code>.</p>
+          <pre><code>Host github.com
+    HostName github.com
+    User git
+    KexAlgorithms ^mlkem768x25519-sha256</code></pre>
+          <p>This changes key exchange only. Your existing Ed25519, ECDSA, or RSA authentication key continues to identify you to GitHub.</p>
+        </section>
+
+        <section class="step" id="verify-kex">
+          <div class="step__heading">
+            <span class="step__number" aria-hidden="true">3</span>
+            <h2>Verify post-quantum key exchange</h2>
+          </div>
+          <p>On macOS, Linux, or WSL, run:</p>
+          <pre><code>ssh -vT git@github.com 2&gt;&amp;1 | grep 'kex: algorithm'</code></pre>
+          <p>In PowerShell, run:</p>
+          <pre><code>ssh -vT git@github.com 2&gt;&amp;1 |
+  Select-String 'kex: algorithm'</code></pre>
+          <p>Look for:</p>
+          <pre><code>debug1: kex: algorithm: mlkem768x25519-sha256</code></pre>
+          <aside class="callout callout--security" aria-label="Working post-quantum protection">
+            <p>This protects the session's key exchange against “store now, decrypt later” attacks. It works independently from the authentication key type.</p>
+          </aside>
+        </section>
+
+        <section class="step" id="generate-key">
+          <div class="step__heading">
+            <span class="step__number" aria-hidden="true">4</span>
+            <h2>Generate an experimental hybrid authentication key</h2>
+          </div>
+          <p>Continue only with OpenSSH 10.6 or newer. On macOS, Linux, or a compatible WSL distribution, replace the email address with the one associated with your GitHub account:</p>
+          <pre><code>ssh-keygen -t mldsa44-ed25519 -C "you@example.com"</code></pre>
+          <p>Accept the default file location and set a strong passphrase. The command creates:</p>
+          <ul>
+            <li><code>~/.ssh/id_mldsa44_ed25519</code> (private key)</li>
+            <li><code>~/.ssh/id_mldsa44_ed25519.pub</code> (public key)</li>
+          </ul>
+          <aside class="callout callout--security" aria-label="Private key security reminder">
+            <p>Keep your private key secure. Upload only the file ending in <code>.pub</code>.</p>
+          </aside>
+        </section>
+
+        <section class="step" id="copy-key">
+          <div class="step__heading">
+            <span class="step__number" aria-hidden="true">5</span>
+            <h2>Copy your public key</h2>
+          </div>
+          <div class="platforms">
+            <section class="platform" aria-labelledby="copy-macos-heading">
+              <h3 id="copy-macos-heading">macOS</h3>
+              <pre><code>pbcopy &lt; ~/.ssh/id_mldsa44_ed25519.pub</code></pre>
+            </section>
+
+            <section class="platform" aria-labelledby="copy-linux-heading">
+              <h3 id="copy-linux-heading">Linux</h3>
+              <p>Wayland:</p>
+              <pre><code>wl-copy &lt; ~/.ssh/id_mldsa44_ed25519.pub</code></pre>
+              <p>X11:</p>
+              <pre><code>xclip -selection clipboard \
+  &lt; ~/.ssh/id_mldsa44_ed25519.pub</code></pre>
+              <p>You can always print the key and copy it manually:</p>
+              <pre><code>cat ~/.ssh/id_mldsa44_ed25519.pub</code></pre>
+            </section>
+
+            <section class="platform" aria-labelledby="copy-windows-heading">
+              <h3 id="copy-windows-heading">Windows with WSL</h3>
+              <pre><code>cat ~/.ssh/id_mldsa44_ed25519.pub |
+  clip.exe</code></pre>
+              <p>If a future native Windows release generates the key, PowerShell can copy it:</p>
+              <pre><code>Get-Content "$env:USERPROFILE\.ssh\id_mldsa44_ed25519.pub" |
+  Set-Clipboard</code></pre>
+            </section>
+          </div>
+        </section>
+
+        <section class="step" id="add-to-github">
+          <div class="step__heading">
+            <span class="step__number" aria-hidden="true">6</span>
+            <h2>Try adding the public key to GitHub</h2>
+          </div>
+          <ol>
+            <li>Navigate to <a href="https://github.com/settings/keys">GitHub SSH and GPG keys</a>.</li>
+            <li>Click <strong>New SSH key</strong>.</li>
+            <li>Enter a descriptive title, such as <code>Post-Quantum SSH Test</code>.</li>
+            <li>Select <strong>Authentication Key</strong>.</li>
+            <li>Paste your public key.</li>
+            <li>Click <strong>Add SSH key</strong>.</li>
+          </ol>
+          <aside class="callout" aria-label="GitHub authentication compatibility warning">
+            <p>GitHub does not currently document <code>ssh-mldsa44-ed25519</code> as an accepted authentication key type. Expect the upload to be rejected until GitHub announces support.</p>
+          </aside>
+        </section>
+
+        <section class="step" id="test-key">
+          <div class="step__heading">
+            <span class="step__number" aria-hidden="true">7</span>
+            <h2>Test and configure the new key after GitHub accepts it</h2>
+          </div>
+          <p>On macOS, Linux, or WSL, test the private key explicitly:</p>
+          <pre><code>ssh -T -o IdentitiesOnly=yes \
+  -i ~/.ssh/id_mldsa44_ed25519 git@github.com</code></pre>
+          <p>For a future native Windows OpenSSH 10.6 or newer release, use PowerShell:</p>
+          <pre><code>ssh -T -o IdentitiesOnly=yes `
+  -i "$env:USERPROFILE\.ssh\id_mldsa44_ed25519" `
+  git@github.com</code></pre>
+          <p>Successful authentication returns a message confirming your GitHub username. Only then should you add the identity to the GitHub entry in your SSH configuration:</p>
+          <pre><code>Host github.com
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_mldsa44_ed25519
+    IdentitiesOnly yes
+    KexAlgorithms ^mlkem768x25519-sha256</code></pre>
+        </section>
+
+        <section class="step" id="retire-key">
+          <div class="step__heading">
+            <span class="step__number" aria-hidden="true">8</span>
+            <h2>Retire your old SSH key only after migration succeeds</h2>
+          </div>
+          <p>Keep your existing authentication key while GitHub rejects the hybrid key. Once the new key works for a fresh SSH connection, return to your <a href="https://github.com/settings/keys">GitHub SSH key settings</a> and revoke the old key.</p>
+          <aside class="callout callout--security" aria-label="Post-quantum key security reminder">
+            <p>Post-quantum private keys are still secrets. They remain susceptible to accidental exposure, credential theft, infostealers, and unauthorized use by AI agents. Protect them accordingly.</p>
+          </aside>
+        </section>
+
+        <section class="sources" aria-labelledby="sources-heading">
+          <h2 id="sources-heading">Sources and compatibility references</h2>
+          <ul>
+            <li><a href="https://www.openssh.org/txt/release-10.6">OpenSSH 10.6 release notes</a></li>
+            <li><a href="https://www.openssh.org/pq.html">OpenSSH post-quantum cryptography guidance</a></li>
+            <li><a href="https://github.blog/changelog/2026-09-22-security-improvements-for-ssh/">GitHub SSH security improvements</a></li>
+            <li><a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/checking-for-existing-ssh-keys">GitHub's documented authentication key types</a></li>
+            <li><a href="https://github.com/PowerShell/Win32-OpenSSH/releases/tag/10.4.0.0p1-Preview">Microsoft Win32 OpenSSH 10.4 preview</a></li>
+            <li><a href="https://packages.fedoraproject.org/pkgs/openssh/openssh/fedora-45-updates.html">Fedora 45 OpenSSH 10.6 package</a></li>
+          </ul>
+        </section>
+      </div>
+
+      <footer class="guide__footer">
+        © 2026 Dwayne McDaniel
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
