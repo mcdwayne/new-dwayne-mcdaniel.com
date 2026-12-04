@@ -331,6 +331,10 @@ pre code {
   color: inherit;
 }
 
+.callout p + p {
+  margin-top: 0.75rem;
+}
+
 .platforms {
   display: block;
   margin: 1rem 0;
@@ -609,7 +613,10 @@ ssh -V</code></pre>
             <li>Click <strong>Add SSH key</strong>.</li>
           </ol>
           <aside class="callout" aria-label="GitHub authentication compatibility warning">
-            <p>GitHub does not currently document <code>ssh-mldsa44-ed25519</code> as an accepted authentication key type. While GitHub accepted it for me, I have seen reports of failures from others. At the time of writing, it might not be universally accepted across all regions. Expect the upload to be rejected until GitHub announces support, but you might succeed as I did.</p>
+            <p>GitHub does not currently document <code>ssh-mldsa44-ed25519</code> as an accepted authentication key type. This upload is likely to fail.</p>
+            <p>You can establish a quantum-resistant encrypted connection to GitHub today, but you cannot yet register a documented quantum-resistant SSH authentication key.</p>
+            <p>The quantum-resistant part is the key exchange. OpenSSH 9.9 or newer offers <code>mlkem768x25519-sha256</code>, and GitHub enabled that algorithm on October 14, 2026. The client and GitHub use it to establish the encrypted session. Your existing Ed25519, ECDSA, or RSA key then authenticates you inside that session. Steps 2 and 3 show how to prefer that algorithm and confirm it in the connection log.</p>
+            <p>Expect GitHub to reject the hybrid authentication key until it announces support for <code>ssh-mldsa44-ed25519</code>.</p>
           </aside>
         </section>
 
