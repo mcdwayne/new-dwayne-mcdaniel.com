@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A VGA-style story game about a new Kubernetes workload who is issued a badge and learns what an SVID is.">
+<title>The Badge</title>
+<meta name="claude:search" content="A short point-and-click story game in a 1992 VGA style. A small workload named Wren finds a badge clipped to their chest, reads it line by line, and learns what a SPIFFE SVID is, then checks other badges against a trust bundle. Retro adventure, educational game about workload identity.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+@font-face{font-family:"VT323";font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2")}
+/* Same frame as The Little Key: one painted VGA scene, one caption, a button bar. Chapter One: the badge. */
+:root{
+  --frame:#120E1C; --bar:#8E8A9E; --bar-hi:#D6D2E2; --bar-lo:#4A4658; --bar-ink:#0E0B16;
+  --win:#F2E8CF; --win-ink:#1C140A; --win-edge:#6B4A1E; --win-gold:#C9A04A; --accent:#7A1F1F; --narr:#4A3A1E; --teal:#1E5A70;
+  --f-text:"Comic Sans MS","Comic Sans","Comic Neue",cursive; --f-term:"VT323",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--frame);color:#EEE}
+body{margin:0;font:17px/1.4 var(--f-text)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+button{font:inherit}
+:focus-visible{outline:3px solid #FFE27A;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 24px}
+.status{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;background:var(--bar);color:var(--bar-ink);padding:3px 10px;font:22px/1.05 var(--f-term);flex-wrap:wrap;border:2px solid;border-color:var(--bar-hi) var(--bar-lo) var(--bar-lo) var(--bar-hi)}
+.stage{position:relative;background:#000;line-height:0;border-left:6px solid var(--bar);border-right:6px solid var(--bar)}
+#scene{width:100%;max-width:100%;aspect-ratio:320/200;image-rendering:pixelated;image-rendering:crisp-edges;display:block;cursor:pointer}
+#jumps{position:absolute;inset:0;pointer-events:none}
+.hot{position:absolute;pointer-events:auto;background:transparent;border:0;padding:0;cursor:zoom-in}
+.hot:focus-visible{outline:2px dashed #FFE27A;outline-offset:0}
+.hover{position:absolute;left:0;right:0;top:6px;text-align:center;font:22px/1 var(--f-term);color:#fff;text-shadow:2px 2px 0 #000;pointer-events:none}
+.cap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:var(--win);color:var(--win-ink);border:4px solid var(--win-gold);box-shadow:inset 0 0 0 2px var(--win-edge);padding:12px 16px;cursor:pointer;min-height:132px}
+.cap.narr{grid-template-columns:minmax(0,1fr)}
+#portrait{width:96px;height:96px;image-rendering:pixelated;border:3px solid;border-color:#3A2810 #E8CF8E #E8CF8E #3A2810;background:#2B2140}
+.cap .who{display:block;color:var(--accent);font-weight:700}
+.cap.narr .who{color:var(--narr)}
+.cap.narr #say{font-style:italic}
+#say{display:block;font-size:20px;white-space:pre-wrap}
+.cap .meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:14px;color:#5A4A2E}
+.choices{display:flex;flex-wrap:wrap;gap:8px;background:#E8DCBC;border:4px solid var(--win-gold);border-top:0;padding:10px 12px}
+.choices[hidden]{display:none}
+.choices .q{flex-basis:100%;font-weight:700;color:var(--win-ink)}
+.choices button,.ctl button,.dlg button{background:#E1D3AE;border:3px solid;border-color:#FFF6DC #7A5E2C #7A5E2C #FFF6DC;padding:6px 14px;cursor:pointer;font:700 16px var(--f-text);color:#1C140A;min-height:42px}
+.choices button.mono{font:22px/1 var(--f-term)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bar);padding:6px;border:2px solid;border-color:var(--bar-hi) var(--bar-lo) var(--bar-lo) var(--bar-hi)}
+.ctl button:disabled,.dlg button:disabled{opacity:.45;cursor:default}
+.ctl #rs{margin-left:auto}
+.ctl .place{font:20px var(--f-term);color:var(--bar-ink);flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* dialogs: parchment windows */
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(10,8,20,.65);padding:16px;overflow:auto}
+.ov[hidden]{display:none}
+.dlg{width:min(560px,100%);background:var(--win);color:var(--win-ink);border:4px solid var(--win-gold);box-shadow:inset 0 0 0 2px var(--win-edge),0 0 0 3px #2A1A08,8px 8px 0 3px #000;padding:16px 18px;display:grid;gap:12px;max-height:calc(100vh - 32px);overflow:auto}
+.dlg.wide{width:min(940px,100%)}
+.dlg h2{margin:0;font:700 22px var(--f-text);color:var(--accent)}
+.dlg p{margin:0;font-size:16px}
+.dlg a{color:var(--teal);font-weight:700}
+.dlg a:hover{color:var(--accent)}
+.crow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.crow.end{justify-content:flex-end}
+.crow label{font-weight:700}
+.crow input{flex:1;min-width:0;font:24px var(--f-term);padding:4px 10px;border:2px solid var(--win-edge);background:#FFFDF6;color:var(--win-ink);letter-spacing:.06em}
+.cmsg{min-height:1.4em;color:var(--accent);font-weight:700}
+/* the badge reader */
+.reader{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.reader{grid-template-columns:minmax(0,1fr)}.explain{min-height:0}}
+.explain{background:#E8DCBC;border:2px solid var(--win-edge);padding:12px 14px;display:grid;gap:8px;min-height:220px}
+.explain h3{margin:0;font:700 18px var(--f-text);color:var(--accent)}
+.explain .wl{font-style:normal}
+.explain .wl b{color:var(--teal)}
+.explain .tag{font:13px/1.3 ui-monospace,Menlo,monospace;color:#3E4A5E}
+.progress{font:20px var(--f-term);color:#3E3420}
+/* the badge, under the picture and in its window */
+.bp{background:#FBFAF5;border:4px solid #2B3A55;border-top:0;color:#16202E}
+.bp[hidden]{display:none}
+.dlgbp{border-top:4px solid #2B3A55;border-radius:8px;overflow:hidden}
+.bp .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#2B3A55;color:#F2F4FA;padding:4px 10px;font:20px/1.1 var(--f-term)}
+.bp ul{list-style:none;margin:0;padding:6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:6px}
+.bp li{display:grid;gap:1px;padding:6px 9px;border:2px solid #C9CFDB;border-radius:6px;background:#fff}
+.bp li.cur{border:3px solid #B8860B;background:#FFF6D6}
+.bp li.unread{background:#EEF0F4;border-style:dashed}
+.bp li.unread .val{color:#4E5666;font-style:italic;font-family:var(--f-text);font-size:15px}
+.bp .lab{font:700 15px var(--f-text)}
+.bp .now{font:700 13px var(--f-text);color:#7A4A00}
+.bp .val{font:20px/1.1 var(--f-term);overflow-wrap:anywhere}
+.bp .real{font:13px/1.3 ui-monospace,Menlo,monospace;color:#3E4A5E}
+.bp .sum{font:15px/1.4 var(--f-text);color:#1C140A;margin-top:4px}
+.ctl #nx,.choices .go{background:#F2C14E;border-color:#FFF2B0 #8A6A10 #8A6A10 #FFF2B0;min-width:120px;font-size:18px}
+.choices .act{font-size:19px;padding:8px 18px}
+.choices .right{background:#CFE8D2;border-color:#F0FFF2 #3A6A40 #3A6A40 #F0FFF2}
+.choices button:disabled{opacity:.5;cursor:default}
+.choices #qnext{margin-left:auto}
+.cap.tip .who{color:#1E5A70}
+.cap.tip #say{font-style:normal}
+.howto .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.howto .hgrid{grid-template-columns:minmax(0,1fr)}}
+.howto .hgrid>div{background:#E8DCBC;border:2px solid var(--win-edge);padding:10px 12px;display:grid;gap:6px;align-content:start}
+.howto h3{margin:0;font:700 18px var(--f-text);color:var(--accent)}
+.dlg .go{background:#F2C14E;border-color:#FFF2B0 #8A6A10 #8A6A10 #FFF2B0;font-size:18px;min-width:140px}
+/* ---- phone and desktop ----
+   data-input is "touch" or "mouse" (can it hover?), data-size is "phone" or "wide". Set by script, updated live. */
+canvas,button,.cap{touch-action:manipulation}
+.ctl .sh{display:none}
+/* desktops and tablets: the picture shrinks to fit the window height, so the story text and Next stay on screen */
+@media (min-width:701px) and (min-height:521px){
+ .stage{display:flex;justify-content:center}
+ #scene{width:min(100%,max(420px,calc((100dvh - 470px)*1.6)))}
+ .bp li{padding:4px 8px}
+ .bp li.unread{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+ .bp li.unread .val{font-size:13px}
+ .cap{min-height:0}
+}
+.side{display:block}
+.bp .mini{display:none}
+[data-input=touch] .hot{outline:2px dashed rgba(255,226,122,.7);outline-offset:-2px}
+[data-input=touch] .hot.wren{outline-color:rgba(160,240,230,.7)}
+[data-input=touch] .hover{display:none}
+@media (max-width:700px){
+ .toplink{padding:4px 8px!important;font-size:18px!important}
+ .wrap{padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px));padding-block:4px 0}
+ .status{font-size:18px;padding:2px 8px}
+ #where{display:none}
+ .stage{border-width:0 3px}
+ .bp .top{font-size:17px;padding:3px 8px}
+ .bp ul{padding:4px}
+ .bp li:not(.cur){display:none}
+ .bp.nocur ul{display:none}
+ .bp.nocur .mini{display:inline}
+ .cap{gap:10px;padding:8px 10px;min-height:0;border-width:3px}
+ #portrait{width:52px;height:52px}
+ #say{font-size:17px}
+ .cap .meta{font-size:13px}
+ .choices{padding:8px;border-width:3px}
+ .choices .q{font-size:15px}
+ .choices button{flex:1 1 100%;min-height:46px}
+ .choices .go{margin-left:0}
+ .ctl .lg{display:none}.ctl .sh{display:inline}
+ .ctl{position:sticky;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px))}
+ .ctl button{padding:4px 6px;font-size:14px;min-height:44px}
+ .ctl #nx{grid-column:1/-1;font-size:20px;min-height:52px}
+ .gating .ctl #nx{display:none}
+ .gating .ctl{position:static}
+ .ctl #rs{margin-left:0}
+ .ctl .place{display:none}
+ .ov{padding:0;place-items:stretch}
+ .dlg,.dlg.wide{width:100%;max-height:100dvh;min-height:100dvh;border-width:3px;box-shadow:none;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));align-content:start}
+}
+/* a phone turned sideways: picture on the left, the story on the right */
+@media (max-height:520px) and (orientation:landscape){
+ .toplink{display:none}
+ .wrap{max-width:none;display:grid;grid-template-columns:min(58vw,calc((100dvh - 34px)*1.6)) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0 8px;height:100dvh;padding-block:4px;padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}
+ .status{grid-column:1/-1;font-size:17px;padding:1px 8px}
+ #where{display:none}
+ .stage{align-self:start;border-width:0 3px}
+ .side{overflow:auto;display:flex;flex-direction:column;min-height:0}
+ .side .ctl{margin-top:auto;position:sticky;bottom:0}
+ .bp li:not(.cur){display:none}
+ .bp.nocur ul{display:none}
+ .bp.nocur .mini{display:inline}
+ .bp .top{font-size:16px}
+ .cap{grid-template-columns:auto minmax(0,1fr);gap:8px;padding:6px 8px;min-height:0;border-width:3px}
+ #portrait{width:44px;height:44px}
+ #say{font-size:16px}
+ .cap .meta{font-size:12px}
+ .choices button{flex:1 1 100%;min-height:40px}
+ .ctl .lg{display:none}.ctl .sh{display:inline}
+ .ctl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:3px}
+ .ctl button{font-size:12px;min-height:34px;padding:2px}
+ .ctl #nx{grid-column:1/-1;font-size:17px;min-height:40px}
+ .bp .real{display:none}
+ .bp li{padding:3px 7px}
+ .bp .val{font-size:17px}
+ .side .cap{flex:1 0 auto}
+ .ctl #rs{margin-left:0}
+ .ctl .place{display:none}
+ .ov{padding:0;place-items:stretch}
+ .dlg,.dlg.wide{width:100%;max-height:100dvh;border-width:3px;box-shadow:none}
+}
+/* GitGuardian, in the same look as LossyInc and The Little Key (styles copied from The Little Key) */
+#ggprize{position:fixed;inset:0;z-index:60;background:rgba(10,8,20,.7);display:grid;grid-template-rows:auto minmax(0,1fr);padding:calc(10px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));gap:8px}
+#ggprize[hidden]{display:none}
+.pzbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bar);color:var(--bar-ink);border:2px solid;border-color:var(--bar-hi) var(--bar-lo) var(--bar-lo) var(--bar-hi);padding:4px 8px;font:22px/1.1 var(--f-term)}
+.pzbar button{background:#E1D3AE;border:3px solid;border-color:#FFF6DC #7A5E2C #7A5E2C #FFF6DC;padding:4px 12px;cursor:pointer;font:700 15px var(--f-text);color:#1C140A;min-height:38px}
+.gghost{--f-ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;background:#F6F7F9;color:#1B1F29;font:14px/1.45 var(--f-ui);color-scheme:light;border-radius:8px;overflow:auto;min-height:0}
+#ggprize .gg{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100%}
+@media (max-width:760px){#ggprize .gg{grid-template-columns:minmax(0,1fr)}
+#ggprize .gg nav{display:none}
+}
+#ggprize .gg nav{background:#1B2233;border-right:1px solid #0E1320;padding:14px 10px;display:grid;align-content:start;gap:2px}
+#ggprize .gg nav .ws{font:700 15px var(--f-ui);padding:4px 8px 12px;color:#fff}
+#ggprize .gg nav .grp{font:600 11.5px var(--f-ui);color:#A9B1C4;padding:12px 8px 4px}
+#ggprize .gg nav button{background:none;border:0;text-align:left;padding:6px 8px 6px 18px;border-radius:6px;cursor:pointer;color:#E6E9F0;font:500 13.5px var(--f-ui)}
+#ggprize .gg nav button:hover{background:#262F45}
+#ggprize .gg nav button[aria-current="page"]{background:#3A4560;color:#fff}
+#ggprize .gg main{padding:18px 22px;display:grid;gap:14px;align-content:start;min-width:0}
+#ggprize .crumb{font:13px var(--f-ui);color:#545C6E}
+#ggprize .crumb button{background:none;border:0;color:#2D3FD8;cursor:pointer;padding:0;font:inherit}
+#ggprize .gg h1{margin:0;font:600 22px/1.2 var(--f-ui)}
+#ggprize .hdr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#ggprize .pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font:600 12px var(--f-ui);border:1px solid transparent;white-space:nowrap}
+#ggprize .p-trig{background:#FDECEC;color:#B42318}
+#ggprize .p-asg{background:#FFF3E0;color:#9A4A00}
+#ggprize .p-res{background:#E7F6EC;color:#1D7A3D}
+#ggprize .p-ign{background:#EEF0F4;color:#555E70}
+#ggprize .p-valid{background:#FDECEC;color:#B42318}
+#ggprize .p-invalid{background:#E7F6EC;color:#1D7A3D}
+#ggprize .p-crit{background:#B42318;color:#fff}
+#ggprize .p-tag{background:#EEF1FF;color:#33408F}
+#ggprize .p-pub{background:#FFE8D6;color:#9A3412}
+#ggprize .btn{background:#fff;border:1px solid #CDD2DC;border-radius:6px;padding:6px 12px;cursor:pointer;font:500 13px var(--f-ui);color:#1B1F29}
+#ggprize .btn:hover{background:#F3F5F8}
+#ggprize .btn.pri{background:#2D3FD8;border-color:#2D3FD8;color:#fff}
+#ggprize .btn.pri:hover{background:#2533B8}
+#ggprize .btn.danger{color:#B42318;border-color:#F2B8B5}
+#ggprize .btn:disabled{opacity:.45;cursor:not-allowed}
+#ggprize .cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){#ggprize .cols{grid-template-columns:minmax(0,1fr)}
+}
+#ggprize .card{background:#fff;border:1px solid #E3E6EC;border-radius:10px;padding:14px 16px;display:grid;gap:10px;min-width:0}
+#ggprize .card h3{margin:0;font:600 14px var(--f-ui)}
+#ggprize .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:13.5px}
+#ggprize .kv dt{color:#545C6E}
+#ggprize .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+#ggprize table{color:inherit;font-size:inherit}
+#ggprize table.t{border-collapse:collapse;color:#1B1F29;width:100%;font:13.5px var(--f-ui)}
+#ggprize table.t th{text-align:left;color:#545C6E;font:600 12px var(--f-ui);padding:8px;border-bottom:1px solid #E3E6EC;white-space:nowrap}
+#ggprize table.t td{padding:9px 8px;border-bottom:1px solid #EEF0F4;vertical-align:middle}
+#ggprize table.t tr.click{cursor:pointer}
+#ggprize table.t tr.click:hover td{background:#F7F8FB}
+#ggprize .tw{overflow-x:auto}
+#ggprize .steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+#ggprize .steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:13.5px}
+#ggprize .steps li::before{counter-increment:s;content:counter(s);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid #B9C0CE;color:#545C6E;font:600 12px var(--f-ui)}
+#ggprize .steps li.done::before{content:"✓";background:#1D7A3D;border-color:#1D7A3D;color:#fff}
+#ggprize .steps li b{display:block}
+#ggprize .steps li span{color:#545C6E}
+#ggprize .tl{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px}
+#ggprize .tl li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px}
+#ggprize .tl li time{color:#545C6E;font-family:var(--f-mono);font-size:12px}
+#ggprize .modalbg{position:absolute;inset:0;background:rgba(17,20,30,.45);display:grid;place-items:center;z-index:5;padding:16px}
+#ggprize .modal{background:#fff;border-radius:12px;width:min(480px,100%);padding:18px 20px;display:grid;gap:12px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+#ggprize .modal h2{margin:0;font:600 17px var(--f-ui)}
+#ggprize .modal .row{display:flex;justify-content:flex-end;gap:8px}
+#ggprize .modal label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}
+#ggprize .modal input[type=text],#ggprize .modal select{border:1px solid #CDD2DC;border-radius:6px;padding:7px 9px;width:100%}
+#ggprize .warnbox{background:#FFF6E5;border:1px solid #F5D49A;color:#7A4B00;border-radius:8px;padding:10px 12px;font-size:13px}
+#ggprize .errbox{background:#FDECEC;border:1px solid #F5B5B0;color:#8A1C14;border-radius:8px;padding:10px 12px;font-size:13px}
+#ggprize .okbox{background:#E7F6EC;border:1px solid #B7E2C4;color:#155C2E;border-radius:8px;padding:10px 12px;font-size:13px}
+#ggprize .mono{font-family:var(--f-mono);font-size:12.5px}
+#ggprize .map svg{width:100%;height:auto;background:#FAFBFD;border:1px solid #E3E6EC;border-radius:10px}
+#ggprize .ggi{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start}
+#ggprize .ggimain{display:grid;gap:12px;min-width:0}
+#ggprize .ggpanels,#ggprize .ggpanel{display:grid;gap:14px;min-width:0}
+#ggprize .ggpanel[hidden]{display:none}
+#ggprize .ggaside{background:#fff;border:1px solid #E3E6EC;border-radius:10px;padding:14px;display:grid;gap:10px;min-width:0}
+#ggprize .ggaside h3{margin:0;font:600 14px var(--f-ui)}
+#ggprize .ggaside .kv{grid-template-columns:96px minmax(0,1fr)}
+#ggprize .ggact{display:flex;gap:6px;flex-wrap:wrap}
+#ggprize .ggaside .kv dd{min-width:0}
+#ggprize .ggaside .pill{white-space:normal;max-width:100%}
+#ggprize .xcard{padding:0!important;overflow:hidden}
+#ggprize .xtoggle{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;font:500 13.5px var(--f-ui);color:#1B1F29}
+#ggprize .xtoggle>span:first-child{display:grid;gap:2px}
+#ggprize .xtoggle:focus-visible{outline:3px solid #2D3FD8;outline-offset:-3px}
+#ggprize .xs{font-size:12px;color:#545C6E;font-weight:400}
+@media (max-width:980px){#ggprize .ggi{grid-template-columns:minmax(0,1fr)}
+#ggprize .ggaside{order:-1}
+#ggprize .xcols{grid-template-columns:minmax(0,1fr)}
+}
+#ggprize .xcard .xtoggle{background:#EEF1FF;border:2px solid #2D3FD8;border-radius:10px;gap:12px;padding:12px 14px}
+#ggprize .xcard .xtoggle:hover{background:#E0E6FF}
+#ggprize .xcard .xico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:#2D3FD8}
+#ggprize .xcard .xico svg{fill:#fff;stroke:#fff}
+#ggprize .xcard .xtx{flex:1;display:grid;gap:2px;min-width:0}
+#ggprize .xcard .xtx b{font-size:15px;color:#1B2A9E}
+#ggprize .xcard .xcta{flex:none;background:#2D3FD8;color:#fff;font:600 13.5px var(--f-ui);padding:8px 12px;border-radius:6px;white-space:nowrap}
+#ggprize .xcard .xbadge{display:inline-block;margin-left:6px;background:#FFE58A;color:#5C4300;font:600 11px var(--f-ui);padding:2px 6px;border-radius:999px;vertical-align:2px}
+#ggprize .ggbrowser{display:flex;flex-direction:column;min-height:100%}
+#ggprize .ggbrowser>.gg{flex:1}
+#ggprize .ggbar{position:sticky;top:0;z-index:3;display:flex;gap:6px;align-items:center;padding:6px 8px;background:#E4E7EE;border-bottom:1px solid #6B7385}
+#ggprize .ggbar .ggb-btn{min-height:28px;min-width:32px;padding:3px 10px;border:1px solid #6B7385;border-radius:6px;background:#fff;color:#1B1F29;font:600 13px var(--f-ui);cursor:pointer}
+#ggprize .ggbar .ggb-btn:hover:not([disabled]){background:#EEF1FF}
+#ggprize .ggbar .ggb-btn[disabled]{color:#5B6374;background:#F1F2F5;cursor:default}
+#ggprize .ggbar .ggb-btn:focus-visible,#ggprize .ggbar .ggurl:focus-visible{outline:3px solid #2D3FD8;outline-offset:1px}
+#ggprize .ggbar .ggurl{flex:1;min-width:0;min-height:28px;padding:3px 10px;border:1px solid #6B7385!important;border-radius:14px;background:#fff;color:#1B1F29;font:13px var(--f-mono,monospace);text-overflow:ellipsis}
+#ggprize .ggtabs{display:flex;flex-wrap:wrap;gap:3px;border-bottom:2px solid #8A93A6;padding:0 4px;margin:0;align-items:flex-end}
+#ggprize .ggtabs > button[role=tab]{position:relative;top:2px;background:#E4E7ED;border:2px solid #8A93A6;border-bottom:2px solid #8A93A6;border-radius:7px 7px 0 0;padding:7px 14px;font:600 13.5px/1.2 var(--f-ui);color:#3A4152;cursor:pointer;margin:0;white-space:nowrap}
+#ggprize .ggtabs > button[role=tab]:hover{background:#F3F5F8;color:#111}
+#ggprize .ggtabs > button[role=tab][aria-selected=true]{background:#fff;color:#111;border-color:#2D3FD8 #2D3FD8 #fff;box-shadow:inset 0 3px 0 #2D3FD8;z-index:1}
+#ggprize .ggtabs > button[role=tab][aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:4px;background:#fff}
+@media (max-width:760px){#ggprize .gg nav{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:8px;border-right:0;border-bottom:1px solid #E3E6EC;align-items:center}
+#ggprize .gg nav .ws,#ggprize .gg nav .grp{display:none}
+#ggprize .gg nav button{white-space:nowrap;flex:none}
+#ggprize .gg main{padding:12px}
+}
+/* codex */
+.codex{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.codex li{background:#E8DCBC;border:2px solid var(--win-edge);padding:10px 12px;display:grid;gap:4px}
+.codex li.locked{background:#D9D2C0;color:#4F4636}
+.codex b{color:var(--accent);font-size:17px}
+.codex li.locked b{color:#4F4636}
+.codex .links{font-size:15px}
+@media (max-width:560px){.cap{gap:10px;padding:10px 12px}#portrait{width:64px;height:64px}#say{font-size:18px}}
+</style>
+</head>
+<body>
+<p class="toplink" style="margin:0;padding:6px max(16px,env(safe-area-inset-left,0px));font:20px VT323,monospace"><a href="../thebadge.html" style="color:#CFC8E6">‹ About this game</a></p>
+<h1 class="sr">The Badge</h1>
+<div class="wrap">
+  <div class="status"><span id="chap">The Badge · Chapter One</span><span id="where">Node 7 · East Borough</span><span id="count"></span></div>
+  <div class="stage"><canvas id="scene" width="320" height="200" role="img" aria-label="Scene"></canvas><div id="jumps"></div><div class="hover" id="hover" aria-hidden="true"></div></div>
+  <div class="side">
+  <div class="bp" id="bpanel" hidden></div>
+  <div class="cap" id="cap" role="button" tabindex="0" aria-live="polite"><canvas id="portrait" width="52" height="52" aria-hidden="true"></canvas><div><span class="who" id="who"></span><span id="say"></span><span class="meta"><span id="hint"></span><span id="clock"></span></span></div></div>
+  <div class="choices" id="choices" hidden role="group" aria-labelledby="qtext"></div>
+  <div class="ctl"><button type="button" id="nx" class="go">Next ▶</button><button type="button" id="bk">◀ Back</button><span class="place" id="place"></span><button type="button" id="bdg" hidden aria-label="Wren's badge"><span class="lg">Wren's badge</span><span class="sh">Badge</span></button><button type="button" id="ggb" hidden aria-label="GitGuardian"><span class="lg">GitGuardian</span><span class="sh">GG</span></button><button type="button" id="cx">Codex</button><button type="button" id="cd" aria-label="Save code"><span class="lg">Save code</span><span class="sh">Save</span></button><button type="button" id="hw" aria-label="How to play"><span class="lg">How to play</span><span class="sh">Help</span></button><button type="button" id="rs" aria-label="Start over"><span class="lg">Start over</span><span class="sh">Restart</span></button></div>
+  </div>
+</div>
+
+<div id="howto" class="ov" role="dialog" aria-modal="true" aria-labelledby="howtoh"><div class="dlg wide howto"><h2 id="howtoh">How to play</h2>
+ <div class="hgrid" id="hgrid"></div>
+ <div class="crow end"><button type="button" class="close go" id="hstart">Start ▶</button></div></div></div>
+<div id="codes" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="codesh"><div class="dlg"><h2 id="codesh">Save code</h2>
+ <p>Nothing is saved in your browser. Refreshing the page starts over. Write this code down to come back to exactly this spot, with your codex.</p>
+ <div class="crow"><label class="sr" for="mycode">Your save code</label><input id="mycode" type="text" readonly><button type="button" id="copycode">Copy</button></div>
+ <form id="codef" class="crow"><label for="codein">Have a code?</label><input id="codein" type="text" autocomplete="off" spellcheck="false" placeholder="TB-1A2B-3C4D"><button type="submit">Load</button></form>
+ <p id="codemsg" class="cmsg" role="status" aria-live="polite"></p><div class="crow end"><button type="button" class="close">Back to the story</button></div></div></div>
+
+<div id="ggprize" hidden role="dialog" aria-modal="true" aria-label="GitGuardian"><div class="pzbar"><span>GitGuardian · Lossy Inc workspace</span><button type="button" class="pzclose">Close GitGuardian</button></div><div class="gghost"></div></div>
+<div id="codexd" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="codexh"><div class="dlg wide"><h2 id="codexh">Codex</h2>
+ <p>Everything Wren has learned, in plain words, with the real specification behind it.</p>
+ <ul class="codex" id="codexlist"></ul>
+ <div class="crow end"><button type="button" class="close">Back to the story</button></div></div></div>
+
+<div id="reader" class="ov" hidden role="dialog" aria-modal="true" aria-labelledby="readerh"><div class="dlg wide"><h2 id="readerh">Wren's badge</h2>
+ <p>Every line Ledger has read so far: the storybook name, what it says, the real certificate field, and what it means.</p>
+ <div class="bp dlgbp"><div class="top"><span>Wren's badge · X.509-SVID</span><span>leaf</span></div><ul id="cardlist"></ul></div>
+ <div class="crow end"><button type="button" class="close">Back to the story</button></div></div></div>
+
+<script>
+"use strict";
+/* ---------------- tiny 256-colour VGA renderer ---------------- */
+const W=320,H=200;
+const cv=document.getElementById("scene"), cx=cv.getContext("2d");
+/* palette: 6x7x6 colour cube + 4 greys = 256, like a stock VGA game palette */
+const PAL=[];(()=>{const lv6=[0,51,102,153,204,255],lv7=[0,42,85,128,170,212,255];
+ for(const r of lv6)for(const g of lv7)for(const b of lv6)PAL.push([r,g,b]);[[32,32,32],[96,96,96],[160,160,160],[224,224,224]].forEach(c=>PAL.push(c));})();
+const LUT=new Uint8Array(32768);(()=>{for(let i=0;i<32768;i++){const r=(i>>10)<<3|4,g=((i>>5)&31)<<3|4,b=(i&31)<<3|4;let best=0,bd=1e9;
+ for(let p=0;p<256;p++){const c=PAL[p],d=(c[0]-r)**2*3+(c[1]-g)**2*4+(c[2]-b)**2*2;if(d<bd){bd=d;best=p;}}LUT[i]=best;}})();
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v/16-.5)*34);
+function quantize(c,w,h){const im=c.getImageData(0,0,w,h),d=im.data;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,o=BAYER[(y&3)*4+(x&3)];
+  const r=Math.max(0,Math.min(255,d[i]+o)),g=Math.max(0,Math.min(255,d[i+1]+o)),b=Math.max(0,Math.min(255,d[i+2]+o));
+  const p=PAL[LUT[(r>>3)<<10|(g>>3)<<5|(b>>3)]];d[i]=p[0];d[i+1]=p[1];d[i+2]=p[2];d[i+3]=255;}
+ c.putImageData(im,0,0);}
+let G=cx;
+const R=(x,y,w,h,c)=>{G.fillStyle=c;G.fillRect(x|0,y|0,w|0,h|0);};
+function grad(x,y,w,h,stops,horiz){const g=horiz?G.createLinearGradient(x,0,x+w,0):G.createLinearGradient(0,y,0,y+h);stops.forEach((c,i)=>g.addColorStop(i/(stops.length-1),c));G.fillStyle=g;G.fillRect(x,y,w,h);}
+function poly(pts,c){G.beginPath();G.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)G.lineTo(pts[i],pts[i+1]);G.closePath();G.fillStyle=c;G.fill();}
+function ell(x,y,rx,ry,c){G.beginPath();G.ellipse(x,y,rx,ry,0,0,Math.PI*2);G.fillStyle=c;G.fill();}
+function ln(x1,y1,x2,y2,c,w){G.beginPath();G.moveTo(x1,y1);G.lineTo(x2,y2);G.strokeStyle=c;G.lineWidth=w||1;G.stroke();}
+function glow(x,y,r,c){const g=G.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");G.fillStyle=g;G.fillRect(x-r,y-r,r*2,r*2);}
+function shade(a){R(0,0,W,H,a);}
+/* 3x5 sign font */
+const F3={A:"25755",B:"65656",C:"34443",D:"65556",E:"74647",F:"74644",G:"34553",H:"55755",I:"72227",J:"11153",K:"55655",L:"44447",M:"57755",N:"65555",O:"25552",P:"65644",Q:"25573",R:"65655",S:"34216",T:"72222",U:"55557",V:"55552",W:"55775",X:"55255",Y:"55222",Z:"71247",
+ "0":"75557","1":"26227","2":"61247","3":"61216","4":"55711","5":"74616","6":"34757","7":"71222","8":"75757","9":"75711",".":"00002","-":"00700","!":"22202","?":"61202",":":"02020","/":"11244","_":"00007","'":"22000","#":"57575"," ":"00000","(":"12221",")":"42224","=":"07070","+":"02720",",":"00024","@":"25645","{":"32623","}":"62326",'"':"55000"};
+function txt(s,x,y,c,sc){sc=sc||1;G.fillStyle=c;s=String(s).toUpperCase();for(const ch of s){const g=F3[ch]||F3["?"];for(let r=0;r<5;r++){const v=+g[r];for(let b=0;b<3;b++)if(v&(4>>b))G.fillRect(x+b*sc,y+r*sc,sc,sc);}x+=4*sc;}}
+const tw=(s,sc)=>String(s).length*4*(sc||1)-(sc||1);
+function ctxt(s,cxp,y,c,sc){txt(s,Math.round(cxp-tw(s,sc)/2),y,c,sc);}
+
+
+/* ---------------- Wren, and everyone else in the building ----------------
+   Workloads are drawn as small rounded "containers" with arms, legs and a badge clip.
+   Faces stay plain: dot eyes, a small mouth. Nobody is cute, nobody is angry. */
+function drawWorker(x,y,s,o){ /* x = centre, y = feet */
+ o=o||{};const body=o.body||"#3FA6A0",dark=o.dark||"#1F6E6A",light=o.light||"#8FD8D0",ink="#16121E",ex=o.ex||"idle";
+ const S=v=>v*s;G.save();G.translate(x,y);if(o.flip)G.scale(-1,1);
+ const w=o.w||20,h=o.h||30;
+ ell(0,0,S(w*.6),S(2.5),"rgba(0,0,0,.35)");
+ /* legs */ R(S(-6),S(-7),S(4),S(7),dark);R(S(2),S(-7),S(4),S(7),dark);R(S(-7),S(-2),S(6),S(2),"#2A2438");R(S(1),S(-2),S(6),S(2),"#2A2438");
+ /* body: rounded box */
+ const bx=S(-w/2),by=S(-7-h),bw=S(w),bh=S(h),r=S(o.round||6);
+ G.beginPath();G.moveTo(bx+r,by);G.lineTo(bx+bw-r,by);G.quadraticCurveTo(bx+bw,by,bx+bw,by+r);G.lineTo(bx+bw,by+bh-r);G.quadraticCurveTo(bx+bw,by+bh,bx+bw-r,by+bh);G.lineTo(bx+r,by+bh);G.quadraticCurveTo(bx,by+bh,bx,by+bh-r);G.lineTo(bx,by+r);G.quadraticCurveTo(bx,by,bx+r,by);G.closePath();
+ G.fillStyle=dark;G.fill();G.save();G.clip();R(bx+S(1),by+S(1),bw-S(2),bh-S(2),body);R(bx+S(2),by+S(2),S(3),bh-S(6),light);R(bx,by+bh*.62,bw,S(1),dark);G.restore();
+ /* arms */
+ const ay=by+bh*.55,sh=S(w/2);G.lineCap="round";
+ const arm=(side,pose)=>{let ex2,ey2;
+  if(pose==="up"){ex2=side*(sh+S(6));ey2=by+S(2);}
+  else if(pose==="hold"){ex2=side*S(3);ey2=ay-S(4);}
+  else if(pose==="chin"){ex2=side*S(4);ey2=by+S(9);}
+  else if(pose==="droop"){ex2=side*(sh+S(2));ey2=ay+S(9);}
+  else if(pose==="wave"){ex2=side*(sh+S(7));ey2=by-S(1);}
+  else {ex2=side*(sh+S(3));ey2=ay+S(8);}
+  ln(side*sh,ay-S(3),ex2,ey2,dark,S(2.6));ell(ex2,ey2,S(1.8),S(1.8),light);};
+ const poses={idle:["rest","rest"],curious:["rest","chin"],thinking:["rest","chin"],surprised:["up","up"],worried:["hold","hold"],sad:["droop","droop"],relieved:["rest","rest"],wave:["rest","wave"],reading:["hold","hold"]}[ex]||["rest","rest"];
+ arm(-1,poses[0]);arm(1,poses[1]);
+ /* face */
+ const fy=by+S(9);
+ const eye=(ex2)=>{if(ex==="sad"){ln(ex2-S(1.6),fy+S(.4),ex2+S(1.6),fy+S(.4),ink,S(1));return;}
+  const ry=ex==="surprised"?S(2):S(1.5);ell(ex2,fy,S(1.2),ry,ink);};
+ eye(S(-4));eye(S(4));
+ if(ex==="worried"||ex==="sad"){ln(S(-6),fy-S(3),S(-2.5),fy-S(4),ink,S(.8));ln(S(2.5),fy-S(4),S(6),fy-S(3),ink,S(.8));}
+ if(ex==="curious"||ex==="thinking"){ln(S(2.5),fy-S(4.2),S(6),fy-S(3.8),ink,S(.8));}
+ G.beginPath();G.strokeStyle=ink;G.lineWidth=S(.9);const my=fy+S(4.5);
+ if(ex==="surprised"){ell(0,my+S(.5),S(1.4),S(1.4),ink);}
+ else if(ex==="sad"||ex==="worried"){G.moveTo(S(-2.2),my+S(1.2));G.quadraticCurveTo(0,my-S(.3),S(2.2),my+S(1.2));G.stroke();}
+ else if(ex==="relieved"||ex==="wave"){G.moveTo(S(-2.2),my);G.quadraticCurveTo(0,my+S(1.6),S(2.2),my);G.stroke();}
+ else if(ex==="thinking"){G.moveTo(S(-1.5),my+S(.6));G.lineTo(S(1.8),my+S(.2));G.stroke();}
+ else {G.moveTo(S(-2),my+S(.4));G.lineTo(S(2),my+S(.4));G.stroke();}
+ /* hat or tuft, per worker */
+ if(o.hat==="cap"){R(S(-w/2+1),by-S(3),S(w-2),S(4),o.hatc||"#7A3A2A");R(S(-w/2+1),by,S(w/2+4),S(1.5),o.hatc||"#7A3A2A");}
+ if(o.hat==="tuft"){poly([S(-2),by,S(0),by-S(4),S(2),by],dark);}
+ if(o.hat==="specs"){G.lineWidth=S(.7);G.strokeStyle=ink;G.beginPath();G.arc(S(-4),fy,S(2.4),0,Math.PI*2);G.stroke();G.beginPath();G.arc(S(4),fy,S(2.4),0,Math.PI*2);G.stroke();ln(S(-1.6),fy,S(1.6),fy,ink,S(.7));}
+ /* badge on a clip, on the chest */
+ if(o.badge!==false){const bxp=S(o.flip?-8:2),byp=by+bh*.66;
+  const kind=o.badge||"prod";
+  if(kind==="paper"){R(bxp,byp,S(7),S(8),"#F4F0E0");R(bxp+S(1),byp+S(2),S(5),S(1),"#6A6A6A");R(bxp+S(1),byp+S(4),S(4),S(1),"#6A6A6A");}
+  else{const faded=kind==="faded";
+   ln(bxp+S(3.5),byp,bxp+S(3.5),byp-S(4),faded?"#6A6878":"#C9CFDB",S(.8));
+   R(bxp-S(.5),byp-S(.5),S(8),S(9),faded?"#4E4C5C":"#2B3A55");R(bxp,byp,S(7),S(8),faded?"#8E8C98":"#FBFAF5");
+   R(bxp,byp,S(7),S(2.5),faded?"#6A6878":(kind==="staging"?"#7A4AA8":"#2B3A55"));
+   ell(bxp+S(3.5),byp+S(5.3),S(1.6),S(1.6),faded?"#7A786A":"#E8C35A");}}
+ G.restore();}
+/* Point (short for Workload Endpoint): the Workload API, as a little flying messenger from the node's agent. Always in a hurry.
+   Drawn mid-flight with speed lines and a soft glow underneath. Nothing moves on its own. */
+function drawPoint(x,y,s,o){o=o||{};const S=v=>v*s,ink="#16121E";G.save();G.translate(x,y);if(o.flip)G.scale(-1,1);
+ /* speed lines, trailing behind */ for(let i=0;i<3;i++)ln(S(14+i*2),S(-3+i*4),S(24+i*3),S(-3+i*4),"rgba(220,240,255,.55)",S(.8));
+ glow(0,S(9),S(9),"rgba(150,230,255,.45)");
+ /* wings */ G.globalAlpha=.75;ell(S(-8),S(-9),S(6),S(3.5),"#BFF4FF");ell(S(8),S(-9),S(6),S(3.5),"#BFF4FF");ell(S(-7),S(-5),S(4),S(2.5),"#9AE4F4");ell(S(7),S(-5),S(4),S(2.5),"#9AE4F4");G.globalAlpha=1;
+ G.lineWidth=S(.5);G.strokeStyle="#5AA8C0";G.beginPath();G.ellipse(S(-8),S(-9),S(6),S(3.5),0,0,Math.PI*2);G.stroke();G.beginPath();G.ellipse(S(8),S(-9),S(6),S(3.5),0,0,Math.PI*2);G.stroke();
+ /* satchel strap, behind the body */ ln(S(-6),S(-5),S(6),S(6),"#7A5E2C",S(.9));
+ /* body: a little round robot */ ell(0,0,S(7),S(7.5),"#5A6A8A");ell(0,S(-.5),S(6.2),S(6.7),"#C8D4EC");ell(S(-2),S(-3),S(2),S(2.5),"#EEF4FF");
+ /* visor and face */ R(S(-4.5),S(-2.5),S(9),S(4.5),"#2B3A55");ell(S(-2),S(-.3),S(.9),S(1.1),"#9AF0E0");ell(S(2),S(-.3),S(.9),S(1.1),"#9AF0E0");
+ if(o.ex==="hurry"||!o.ex)ln(S(-1.2),S(3.6),S(1.2),S(3.6),ink,S(.7));else{G.beginPath();G.strokeStyle=ink;G.lineWidth=S(.7);G.moveTo(S(-1.4),S(3.3));G.quadraticCurveTo(0,S(4.6),S(1.4),S(3.3));G.stroke();}
+ /* antenna with a little star */ ln(0,S(-7),0,S(-11),"#5A6A8A",S(.8));poly([0,S(-14),S(.9),S(-12),S(2.4),S(-12),S(1.2),S(-11),S(1.7),S(-9.5),0,S(-10.5),S(-1.7),S(-9.5),S(-1.2),S(-11),S(-2.4),S(-12),S(-.9),S(-12)],"#FFE27A");
+ /* satchel full of badges */ R(S(3),S(3),S(7),S(6),"#B07A3A");R(S(3),S(3),S(7),S(1.5),"#8A5A22");R(S(5),S(1),S(3.5),S(3),"#FBFAF5");R(S(5),S(1),S(3.5),S(1),"#2B3A55");
+ /* tiny arm, holding out a card when delivering */ if(o.ex==="deliver"){ln(S(-5),S(1),S(-11),S(2),"#5A6A8A",S(1.2));R(S(-16),S(-1),S(5),S(6),"#FBFAF5");R(S(-16),S(-1),S(5),S(1.6),"#2B3A55");ell(S(-13.5),S(3),S(1),S(1),"#E8C35A");}
+ G.restore();}
+const WREN={body:"#3FA6A0",dark:"#1F6E6A",light:"#8FD8D0",hat:"tuft"};
+const CAST={
+ ledger:{name:"Ledger",o:{body:"#A0524A",dark:"#6A2A26",light:"#D8908A",w:22,h:36,round:4,hat:"specs"}},
+ mailer:{name:"Mailer",o:{body:"#5A9A4A",dark:"#2E6026",light:"#A8D890",w:22,h:26,round:10,hat:"cap",hatc:"#2A4A80"}},
+ visitor:{name:"The visitor from staging",o:{body:"#D08A3A",dark:"#8A5418",light:"#F0C080",badge:"staging",hat:"tuft"}},
+ copy:{name:"Another Wren",o:Object.assign({},WREN)},
+ zip:{name:"Point, the Workload Endpoint",fairy:true},
+ clerk:{name:"The archive clerk",o:{body:"#8A6A4A",dark:"#5A4028",light:"#C0A080",w:24,h:32,round:3,hat:"cap",hatc:"#4A3A2A",badge:false}},
+ archkey:{name:"The Archive Key",key:true}};
+/* the Archive Key: an old brass key, a little tarnished, with a paper tag on a string. Plain face, tired eyes. */
+function drawArchKey(x,y,s,ex){const S=v=>v*s,ink="#2A1A10",brass="#B8923A",dark="#7A5E22",lite="#E0C070";G.save();G.translate(x,y);
+ ell(0,0,S(7),S(1.6),"rgba(0,0,0,.35)");
+ R(S(-1.6),S(-20),S(3.2),S(19),dark);R(S(-1),S(-20),S(2),S(19),brass);
+ R(S(1.6),S(-7),S(4),S(2),brass);R(S(1.6),S(-3.5),S(3),S(2),brass);
+ ell(0,S(-26),S(7.5),S(7),dark);ell(0,S(-26),S(6.5),S(6),brass);ell(S(-2),S(-29),S(2.4),S(1.6),lite);ell(0,S(-22.5),S(1.3),S(1),dark);
+ const tired=ex!=="wry";const ey=S(-27);
+ if(ex==="sad"){ln(S(-3.4),ey,S(-1.2),ey,ink,S(.7));ln(S(1.2),ey,S(3.4),ey,ink,S(.7));}
+ else{ell(S(-2.3),ey,S(.8),S(tired?.8:1),ink);ell(S(2.3),ey,S(.8),S(tired?.8:1),ink);if(tired){ln(S(-3.4),ey-S(1.1),S(-1.2),ey-S(1.1),dark,S(.6));ln(S(1.2),ey-S(1.1),S(3.4),ey-S(1.1),dark,S(.6));}}
+ G.beginPath();G.strokeStyle=ink;G.lineWidth=S(.6);const my=S(-24);
+ if(ex==="sad"){G.moveTo(S(-1.5),my+S(.8));G.quadraticCurveTo(0,my-S(.2),S(1.5),my+S(.8));}else if(ex==="wry"){G.moveTo(S(-1.5),my+S(.3));G.quadraticCurveTo(S(.5),my+S(1),S(1.8),my-S(.2));}else{G.moveTo(S(-1.4),my+S(.3));G.lineTo(S(1.4),my+S(.3));}G.stroke();
+ /* the tag */ ln(S(5),S(-30),S(10),S(-34),"#8A7A5A",S(.5));R(S(9),S(-37),S(7),S(5),"#F0E4C0");R(S(10),S(-35.5),S(5),S(.6),"#8A7A5A");
+ G.restore();}
+
+/* ---------------- scenes ---------------- */
+function floor(y,c1,c2,lines){grad(0,y,W,H-y,[c1,c2]);if(lines){G.globalAlpha=.25;for(let i=-10;i<=10;i++)ln(160+i*12,y,160+i*40,H,lines,1);for(let k=1;k<7;k++){const yy=y+(H-y)*(k*k)/49;ln(0,yy,W,yy,lines,1);}G.globalAlpha=1;}}
+function window1(x,y,w,h){R(x-2,y-2,w+4,h+4,"#4A3A28");grad(x,y,w,h,["#0A0A30","#2A2060","#5A3A70"]);R(x+w/2-1,y,2,h,"#4A3A28");R(x,y+h/2-1,w,2,"#4A3A28");}
+function cityDots(x,y,w,h){for(let i=0;i<40;i++){const px=x+((i*37)%w),py=y+h-6-((i*23)%(h/2));R(px,py,1,1,i%3?"#FFD98A":"#9AC8FF");}}
+const SC={};
+SC.room=(st)=>{grad(0,0,W,140,["#1A1430","#2A2148","#3A2C58"]);
+ R(88,4,144,13,"#3A2A18");R(90,6,140,9,"#C8C0A8");ctxt("POD RECEIPTS-7F9C6-X2KQP",160,8,"#2A2010",1);
+ for(let x=0;x<W;x+=40)R(x,0,1,140,"rgba(255,255,255,.05)");
+ /* door */ R(18,48,48,94,"#3A2A18");R(22,52,40,90,"#7A5E3A");R(26,58,32,36,"#6A5030");R(26,100,32,36,"#6A5030");ell(56,98,2.5,2.5,"#E8C35A");
+ R(16,34,52,11,"#C8C0A8");txt("PID 4182",22,37,"#2A2010");
+ /* mirror */ ell(118,76,17,26,"#5A5A6E");ell(118,76,15,24,"#B8C4D8");ell(113,68,5,9,"#E2EAF4");
+ /* window */ window1(226,28,74,62);cityDots(228,30,70,58);
+ /* little shelf */ R(214,118,92,4,"#5A4630");R(222,108,10,10,"#6A8AB0");R(236,104,8,14,"#B07A3A");R(250,110,14,8,"#8A5A8A");
+ floor(140,"#3A2A40","#1A1220","#6A5A80");
+ if(st.dark)shade("rgba(8,6,20,.25)");};
+SC.hall=()=>{grad(0,0,W,140,["#22203A","#34305A","#40386A"]);
+ /* perspective walls */ poly([0,0,70,40,70,140,0,180],"#2A2648");poly([320,0,250,40,250,140,320,180],"#2A2648");
+ R(70,40,180,100,"#3A3462");
+ /* doors along the hall */ [[14,70,18,92],[40,64,14,84]].forEach(d=>{R(d[0],d[1],d[2],d[3],"#5A4630");});[[288,70,18,92],[266,64,14,84]].forEach(d=>{R(d[0],d[1],d[2],d[3],"#5A4630");});
+ R(140,70,40,70,"#5A4630");R(144,74,32,66,"#7A5E3A");
+ /* ceiling lamps, still */ [110,160,210].forEach(x=>{R(x-8,40,16,3,"#C8C0A8");glow(x,46,26,"rgba(255,236,170,.22)");});
+ R(96,50,128,12,"#C8C0A8");ctxt("NODE 7 · EAST BOROUGH".replace("·","-"),160,54,"#2A2010",1);
+ floor(140,"#4A3E5A","#1E1828","#7A6A90");};
+SC.lobby=(st)=>{grad(0,0,W,138,["#16261E","#22382C","#2C4636"]);
+ /* the trust bundle board */ R(92,14,136,78,"#3A2A18");R(96,18,128,70,"#1E3A2A");
+ ctxt("TRUST BUNDLE",160,23,"#E8DCBC",1);ctxt("PROD.LOSSY.INTERNAL",160,31,"#9AD8B0",1);
+ const seal=(x,y)=>{ell(x,y,12,12,"#8A6A10");ell(x,y,10,10,"#E8C35A");ell(x,y,6,6,"#C9A04A");ln(x-3,y,x-1,y+3,"#5A3E00",1.5);ln(x-1,y+3,x+4,y-3,"#5A3E00",1.5);};
+ seal(136,60);seal(184,60);txt("ROOT 1",124,76,"#E8DCBC");txt("ROOT 2",172,76,"#E8DCBC");
+ /* staff only door */ R(252,52,52,88,"#3A2A18");R(256,56,44,84,"#5A4A3A");R(262,64,32,12,"#C8C0A8");ctxt("STAFF",278,67,"#2A2010",1);R(262,80,32,9,"#C8C0A8");ctxt("ONLY",278,82,"#2A2010",1);ell(294,100,2.5,2.5,"#C9A04A");
+ /* bench */ R(14,128,70,6,"#6A4A2A");R(18,134,4,14,"#4A321A");R(76,134,4,14,"#4A321A");
+ floor(138,"#3A4A3A","#141E16","#6A8A70");
+ if(!st.check||st.check!=="c")drawWorker(48,130,1,Object.assign({ex:"idle"},CAST.visitor.o));
+ if(st.check){drawCard(st.check);}};
+SC.window=(st)=>{grad(0,0,W,120,["#0A0A24","#1E1A44","#3A2A56"]);
+ for(let i=0;i<50;i++)R((i*71)%W,(i*29+i*i)%60,1,1,i%4?"#8A84B8":"#FFF2C0");
+ /* the river */ grad(0,118,W,26,["#1A2A4A","#0E1830"]);for(let i=0;i<12;i++)R(10+i*26,126+(i%3)*5,10,1,"#4A6A9A");
+ /* the bridge */ R(0,112,96,4,"#5A4A3A");for(let i=0;i<6;i++)R(8+i*16,116,3,12,"#4A3A2A");
+ /* the old district: brick, lots of warm windows */
+ const B=[[110,52,34,66,"#6A3A2A"],[148,40,40,78,"#5A3426"],[192,60,30,58,"#7A4630"],[226,46,44,72,"#5E3A2C"],[274,64,40,54,"#6E402E"]];
+ B.forEach((b,j)=>{R(b[0],b[1],b[2],b[3],b[4]);R(b[0],b[1],b[2],2,"#3A2018");
+  const off=st.dark&&j===1;
+  for(let yy=b[1]+6;yy<b[1]+b[3]-6;yy+=9)for(let xx=b[0]+4;xx<b[0]+b[2]-4;xx+=8){const lit=((xx*3+yy*7+j)%5)!==0;R(xx,yy,4,5,off?"#1E1418":lit?"#F2C66A":"#2A1A16");}});
+ R(158,30,4,10,"#4A2A20");R(240,36,3,10,"#4A2A20");
+ /* window frame, from inside */ R(0,0,W,8,"#2A2238");R(0,144,W,56,"#2A2238");R(0,0,8,150,"#2A2238");R(312,0,8,150,"#2A2238");R(158,8,4,136,"#2A2238");R(8,140,304,6,"#4A3E5A");
+ floor(150,"#3A3050","#16121E");};
+
+/* old-time bank teller booths on the hall floor: Ledger and Mailer stand behind them, ready for business.
+   Drawn in two passes: the back (posts, grille, sign) before the worker, the counter in front after. */
+const BOOTHS=[{x:66,w:52,top:166,sign:"LEDGER",goods:"book"},{x:250,w:52,top:164,sign:"MAIL",goods:"mail"}];
+function drawBooth(b,pass){const l=b.x-b.w/2,r=b.x+b.w/2,top=b.top;
+ if(pass==="back"){
+  /* back wall of the booth */ R(l+2,112,b.w-4,top-112,"rgba(30,20,14,.55)");
+  /* posts */ R(l,104,5,H-104,"#5A3A20");R(r-5,104,5,H-104,"#5A3A20");R(l+1,104,1,H-104,"#8A6038");R(r-4,104,1,H-104,"#8A6038");
+  /* top rail and sign */ R(l-2,100,b.w+4,6,"#6A4428");R(l-2,100,b.w+4,1,"#A07A48");R(b.x-20,90,40,11,"#3A2A18");R(b.x-19,91,38,9,"#C9A04A");ctxt(b.sign,b.x,93,"#2A1A08",1);
+  /* brass grille, with an open teller window in the middle */
+  for(let x=l+6;x<r-5;x+=4){if(x>b.x-11&&x<b.x+11)continue;R(x,108,1,top-114,"#C9A04A");}
+  R(l+5,108,b.w-10,2,"#C9A04A");G.beginPath();G.arc(b.x,122,12,Math.PI,0);G.strokeStyle="#C9A04A";G.lineWidth=2;G.stroke();
+  return;}
+ /* the counter in front of the worker */
+ R(l-3,top,b.w+6,4,"#8A5A34");R(l-3,top,b.w+6,1,"#C08A54");
+ R(l-1,top+4,b.w+2,H-top-4,"#6A4428");R(l+4,top+9,b.w-8,H-top-14,"#5A3A20");R(l+5,top+10,b.w-10,1,"#7A5030");
+ if(b.goods==="book"){R(b.x+8,top-4,14,4,"#2A4A6A");R(b.x+9,top-5,12,1,"#F4F0E0");R(b.x-20,top-3,6,3,"#C9A04A");}
+ else{R(b.x+6,top-5,12,5,"#F4F0E0");R(b.x+7,top-7,12,2,"#E8E0C8");ln(b.x+6,top-5,b.x+12,top-2,"#B0A890",.6);ln(b.x+18,top-5,b.x+12,top-2,"#B0A890",.6);R(b.x-20,top-4,5,4,"#B03A2A");}}
+
+/* the slip Ledger slides under the grille: the handshake so far, two fresh random numbers, and Wren's signature */
+function drawSlip(state){const x=156,y=116,w=58,h=40;R(x+2,y+2,w,h,"rgba(0,0,0,.45)");R(x,y,w,h,"#F8F4E4");R(x,y,w,7,"#C9A04A");ctxt("HANDSHAKE",x+w/2,y+1,"#2A1A08",1);
+ for(let k=0;k<2;k++)R(x+4,y+10+k*3,w-8-(k*9),1,"#8A8270");
+ txt("R1 7F3A",x+4,y+17,"#2B3A55");txt("R2 C21B",x+4,y+23,"#2B3A55");
+ if(state==="signed"){G.beginPath();G.moveTo(x+6,y+35);G.bezierCurveTo(x+12,y+28,x+16,y+40,x+22,y+33);G.bezierCurveTo(x+28,y+27,x+32,y+38,x+40,y+32);G.lineTo(x+50,y+34);G.strokeStyle="#1F6E6A";G.lineWidth=1.5;G.stroke();txt("WREN",x+38,y+35,"#1F6E6A");}
+ else{ln(x+6,y+36,x+50,y+36,"#8A8270",1);txt("SIGN HERE",x+8,y+30,"#7A1F1F");}}
+/* Wren's badge and the replica's badge, side by side: same name, everything else different */
+function drawCompare(){const x=96,w=128,h=40;
+ const card=(y,who,key,times,band)=>{R(x+2,y+2,w,h,"rgba(0,0,0,.45)");R(x-1,y-1,w+2,h+2,band);R(x,y,w,h,"#FBFAF5");R(x,y,w,7,band);ctxt("X.509-SVID - "+who,x+w/2,y+1,"#F2F4FA",1);
+  R(x+2,y+8,w-4,15,"#D8F0DC");txt("SPIFFE://PROD.LOSSY.INTERNAL",x+4,y+10,"#16202E");txt("/LENDING/RECEIPTS",x+4,y+17,"#16202E");
+  txt(key,x+4,y+26,"#7A1F1F");txt(times,x+4,y+33,"#7A1F1F");ell(x+w-10,y+30,5,5,"#E8C35A");ell(x+w-10,y+30,2,2,"#8A6A10");};
+ card(14,"WREN","KEY A7F2-91C4","09:00 TO 10:00","#2B3A55");card(60,"REPLICA 2","KEY 3D08-E65B","09:41 TO 10:41","#3A6A5A");
+ for(const y of [14,60]){txt("SAME",x+w+6,y+10,"#9AE0A8");txt("NAME",x+w+6,y+16,"#9AE0A8");txt("OWN",x+w+6,y+26,"#F0A0A0");txt("KEY",x+w+6,y+32,"#F0A0A0");}}
+/* a flashback, earlier that morning, far from Node 7: the SPIRE Server signs Wren's badge */
+function drawBoardFlash(){grad(0,0,W,H,["#2A2218","#3E3222","#4E3E2A"]);floor(150,"#4A3E2A","#2A2218");ctxt("FIVE YEARS EARLIER, IN THE TOWN SQUARE",160,6,"#F2E0B0",1);
+ /* the public board */ R(70,30,180,110,"#5A3E22");R(76,36,168,98,"#8A6A40");ctxt("PUBLIC BOARD - ANYONE MAY READ",160,22,"#F2E0B0",1);
+ for(let i=0;i<14;i++){const x=82+(i%7)*23,y=42+Math.floor(i/7)*44;R(x,y,18,22+(i%3)*4,"#EDE4CC");R(x+7,y-1,4,3,"#B03A2A");for(let k=0;k<4;k++)R(x+2,y+5+k*4,12-(k*3)%7,1,"#9A8A6A");}
+ /* the archive web page's code, with the key drawn on it */ R(150,86,40,40,"#FFF6DC");R(166,84,6,4,"#B03A2A");txt("ARCHIVE",153,90,"#2A1A08");txt("PORTAL",155,96,"#2A1A08");
+ R(156,108,14,2,"#B8923A");ell(155,109,3,3,"#B8923A");R(166,110,2,3,"#B8923A");glow(160,110,18,"rgba(255,220,120,.35)");
+ /* the contractor, pinning it up, and two passers-by who could read anything */
+ person(214,170,"#4A6A8A","#E0B090","#3A2A1A");ln(208,154,192,118,"#4A6A8A",3);
+ person(40,176,"#6A4A6A","#C89070","#2A1A1A");person(286,178,"#4A5A3A","#E0B090","#5A3A1A");}
+function person(x,y,body,head,hair){ell(x,y-22,5,6,head);ell(x,y-26,5.5,3.5,hair);poly([x-8,y,x-6,y-15,x+6,y-15,x+8,y],body);}
+function drawFlash(step){if(step==="board"){drawBoardFlash();return;}grad(0,0,W,H,["#2A2218","#3E3222","#4E3E2A"]);
+ ctxt("EARLIER, AT THE SPIRE SERVER",160,6,"#F2E0B0",1);
+ /* the server: a big cabinet of a machine */ R(14,24,92,150,"#5A4A38");R(18,28,84,142,"#7A6650");ctxt("SPIRE",60,34,"#F2E0B0",1);ctxt("SERVER",60,42,"#F2E0B0",1);
+ for(let i=0;i<6;i++){R(24,54+i*16,72,10,"#4A3C2C");R(28,57+i*16,3,3,i%2?"#9AE070":"#E0C060");}
+ /* the Key Manager: a locked glass case with the CA key */ R(214,30,92,70,"#3A2E22");R(218,34,84,62,"#8AA8B0");R(220,36,80,58,"rgba(220,240,250,.35)");
+ ell(246,64,8,8,"#E8C35A");ell(246,64,4,4,"#8AA8B0");R(253,62,26,4,"#E8C35A");R(271,66,3,5,"#E8C35A");R(276,66,3,4,"#E8C35A");
+ ctxt("CA KEY",260,40,"#1A2A30",1);ctxt("KEY MANAGER",260,103,"#F2E0B0",1);R(254,92,12,9,"#5A4A38");ell(260,92,4,4,"#5A4A38");
+ /* the request on the desk */ R(118,118,190,6,"#6A4A2A");R(122,124,4,60,"#4A321A");R(300,124,4,60,"#4A321A");
+ const dx=138,dy=60,dw=96,dh=56;R(dx+2,dy+2,dw,dh,"rgba(0,0,0,.4)");R(dx,dy,dw,dh,"#F8F4E4");
+ ctxt(step==="csr"?"SIGNING REQUEST":"X.509-SVID",dx+dw/2,dy+3,"#2A1A08",1);
+ txt("PUBLIC KEY: WREN'S",dx+5,dy+14,"#2B3A55");txt("SPIFFE://PROD.LOSSY",dx+5,dy+22,"#2B3A55");txt(".INTERNAL/LENDING/",dx+5,dy+29,"#2B3A55");txt("RECEIPTS",dx+5,dy+36,"#2B3A55");txt("09:00 TO 10:00",dx+5,dy+44,"#2B3A55");
+ if(step==="sign"){ell(dx+80,dy+44,9,9,"#8A6A10");ell(dx+80,dy+44,7,7,"#E8C35A");ln(dx+77,dy+44,dx+79,dy+47,"#5A3E00",1.5);ln(dx+79,dy+47,dx+84,dy+41,"#5A3E00",1.5);
+  /* the stamp, set back down on the desk */ R(127,100,6,12,"#5A4A38");ell(130,99,4,3,"#7A6650");R(122,112,16,5,"#5A4A38");}
+ else{/* the agent's envelope coming in */ R(118,150,40,22,"#E8DCBC");ln(118,150,138,162,"#8A8270",1);ln(158,150,138,162,"#8A8270",1);txt("FROM NODE 7",112,176,"#F2E0B0");}
+ G.globalCompositeOperation="source-over";}
+
+/* the old district: the archive, inside an old brick building */
+SC.archive=()=>{grad(0,0,W,140,["#3A2218","#4A2C1E","#5A3622"]);
+ for(let y=4;y<140;y+=8)for(let x=((y/8)%2)*10;x<W;x+=20)R(x,y,19,7,(x*7+y)%3?"#5E3A26":"#6A4230");
+ for(let y=4;y<140;y+=8)R(0,y+7,W,1,"#3A2218");
+ /* the window, looking back across the river at Node 7's lights */ R(250,16,56,44,"#2A1A12");grad(253,19,50,38,["#0E1030","#2A2050"]);for(let i=0;i<12;i++)R(256+(i*13)%46,40+(i*7)%14,2,2,i%3?"#9AD8C8":"#F2E0B0");R(277,19,2,38,"#2A1A12");
+ /* filing cabinets */ [14,48].forEach(x=>{R(x,46,30,94,"#5A5048");R(x+2,48,26,90,"#7A6E60");for(let k=0;k<4;k++){R(x+4,52+k*22,22,18,"#6A5E52");R(x+12,58+k*22,6,2,"#C9B07A");}});
+ /* the archive database: a big old safe */ R(92,40,64,100,"#3A3A40");R(96,44,56,92,"#5A5A62");ell(124,82,16,16,"#3A3A40");ell(124,82,12,12,"#7A7A84");for(let a=0;a<6;a++){const q=a*Math.PI/3;ln(124,82,124+Math.cos(q)*10,82+Math.sin(q)*10,"#B0B0B8",1.5);}
+ R(100,48,48,9,"#C8C0A8");ctxt("ARCHIVE DB",124,50,"#2A2010",1);txt("SINCE 2015",104,128,"#C8C0A8");
+ /* a warm desk lamp */ glow(214,104,40,"rgba(255,200,120,.22)");
+ floor(140,"#4A3020","#1E120C","#7A5A40");};
+function drawArchiveDesk(){R(176,150,90,5,"#8A5A34");R(176,150,90,1,"#C08A54");R(178,155,86,H-155,"#5A3A20");R(184,160,74,H-166,"#4A2E18");
+ /* the clerk's ring of keys, the lamp and a ledger of who has the key (it's mostly blank) */
+ R(244,136,3,14,"#6A6A6A");poly([238,136,252,136,248,128,242,128],"#E0B070");glow(245,136,14,"rgba(255,220,150,.35)");
+ R(182,145,16,5,"#E8DCBC");R(183,146,14,1,"#8A7A5A");}
+SC.crossing=()=>{grad(0,0,W,110,["#1A1A3A","#2E2A5A","#4A3A6A"]);for(let i=0;i<40;i++)R((i*71)%W,(i*29)%60,1,1,"#9A90C8");
+ /* Node 7 behind, the old district ahead */ R(0,40,70,70,"#3A3462");for(let i=0;i<10;i++)R(6+(i%4)*15,48+Math.floor(i/4)*16,8,8,"#9AD8C8");
+ [[230,50,36,60],[268,40,52,70]].forEach(b=>{R(b[0],b[1],b[2],b[3],"#6A3A2A");for(let yy=b[1]+6;yy<b[1]+b[3]-4;yy+=10)for(let xx=b[0]+5;xx<b[0]+b[2]-5;xx+=9)R(xx,yy,4,5,((xx+yy)%4)?"#F2C66A":"#2A1A16");});
+ grad(0,110,W,90,["#1A2A4A","#0E1830"]);for(let i=0;i<14;i++)R(10+i*24,130+(i%3)*14,12,1,"#4A6A9A");
+ /* the bridge */ R(40,104,240,8,"#6A5440");R(40,104,240,2,"#9A7A5A");for(let i=0;i<9;i++)R(48+i*28,112,4,40,"#4A3A2A");
+ /* Wren's receipt, sealed with Wren's badge, halfway across */ R(150,88,28,18,"#F8F4E4");ln(150,88,164,98,"#8A8270",1);ln(178,88,164,98,"#8A8270",1);ell(164,100,4,4,"#E8C35A");
+ for(let i=0;i<3;i++)ln(140-i*6,92+i*5,128-i*6,92+i*5,"rgba(230,230,255,.6)",1);};
+
+/* the card being checked against the bundle board, drawn big */
+function drawCard(kind){const x=82,y=95,w=156,h=41;
+ R(x+3,y+3,w,h,"rgba(0,0,0,.5)");
+ if(kind==="c"){R(x,y,w,h,"#F4F0E0");ctxt("ADMIN",x+w/2,y+5,"#3A3A3A",2);ctxt("SPIFFE://PROD.LOSSY.INTERNAL/ADMIN",x+w/2,y+20,"#5A5A5A",1);ctxt("NO SEAL",x+w/2,y+31,"#9A2A2A",1);return;}
+ const band=kind==="b"?"#7A4AA8":"#2B3A55";R(x-1,y-1,w+2,h+2,band);R(x,y,w,h,"#FBFAF5");R(x,y,w,9,band);
+ ctxt(kind==="b"?"X.509-SVID - STAGING":"X.509-SVID - PROD",x+w/2,y+2,"#F2F4FA",1);
+ const dom=kind==="b"?"STAGING.LOSSY.INTERNAL":"PROD.LOSSY.INTERNAL",path=kind==="b"?"/LENDING/RECEIPTS":"/LENDING/LEDGER";
+ ctxt("SPIFFE://"+dom,x+w/2,y+13,"#16202E",1);ctxt(path,x+w/2,y+21,"#16202E",1);
+ ell(x+40,y+33,5,5,kind==="b"?"#B898D8":"#E8C35A");txt(kind==="b"?"STAGING ROOT":"PROD ROOT 1",x+50,y+31,"#3E4A5E",1);}
+
+/* ---------------- looking at things ----------------
+   [name, [x,y,w,h], [Wren's expression, Wren's line], narrator line] */
+const LOOKS={
+ room:[
+  ["the pod sign",[88,4,144,14],["idle","receipts-7f9c6-x2kqp. That's my pod. One of three."],"Kubernetes named the pod. The receipts Deployment asked for three replicas, so there are three pods like this one, each with a random name on the end."],
+  ["the door",[16,32,54,110],["idle","PID 4182. The kernel's number for my process."],"A process ID. The node's kernel gave it to Wren when the container started. Remember it: someone downstairs will care about it later."],
+  ["the mirror",[100,48,36,56],["idle","Rounded corners. A little tuft. Badge on. Ready."],"Wren is a workload: software running for one specific purpose. Wren's purpose is writing receipts for the lending service."],
+  ["the window",[224,26,78,66],["idle","Lots of lights. Lots of nodes. Lots of work."],"The east borough is one of several. Each has its own nodes, and each node runs its own workloads."],
+  ["the shelf",[212,100,96,24],["idle","Boxes. None of them are mine. I didn't bring anything."],"Wren's container started with no keys and no passwords inside it. That's on purpose. Everything Wren needs to prove who they are is delivered."]],
+ hall:[
+  ["Ledger's booth",[38,88,56,112],["idle","Ledger's booth. Every receipt goes through that window."],"Ledger keeps the lending service's books. Nothing gets written down until Ledger knows exactly who sent it."],
+  ["Mailer's booth",[222,88,56,112],["idle","Mailer's booth. Stacks of letters, all addressed."],"Mailer sends the borrowers their notices. Mailer checks badges at the window too, both ways."],
+  ["the sign",[94,48,132,16],["idle","Node 7, east borough. That's where Kubernetes put me."],"A node is one machine. If Wren's pod is ever rescheduled, it could wake up on a different node next time."],
+  ["the lamps",[96,36,128,14],["idle","Nice lamps. They don't flicker."],"Nothing in this building flickers. The designers were very firm about that."],
+  ["the doors",[10,60,60,100],["idle","A workload behind every door, I bet. All of them busy."],"Most of them. Some rooms hold several replicas of the same workload."]],
+ lobby:[
+  ["the board",[90,12,140,82],["curious","Two gold seals. ROOT 1 and ROOT 2."],"This is the trust bundle for prod.lossy.internal: the public keys that badges in this trust domain are checked against. There can be more than one, for example while one root is being replaced by another."],
+  ["the STAFF ONLY door",[250,50,56,92],["thinking","Staff only. I wonder who works in there."],"The node's agent works in there. Point flies in and out of that door all day with badges and keys. The agent knew exactly who Wren was without Wren saying a word. How it knew is a story for another chapter."],
+  ["the bench",[10,120,80,30],["idle","A bench. Visitors sit there."],"Workloads from other trust domains pass through sometimes. Being from somewhere else isn't wrong. It just means a different board."]],
+ archive:[
+  ["the Archive Key",[184,116,26,36],["idle","Eleven years without a day off."],"One key, used by everything that talks to the archive, never changed. Every copy of it works exactly as well as this one."],
+  ["the archive database",[90,38,68,104],["curious","A safe with a dial. The lending service's whole history is in there."],"An old database. It only knows one way to check who's asking: do they have the key."],
+  ["the filing cabinets",[12,44,68,98],["idle","Paper. Lots of paper."],"The archive has kept records for eleven years. It has kept the key the same for eleven years, too."],
+  ["the window",[248,14,60,48],["idle","Node 7's lights, from the other side."],"From here, the badge district looks very far away. It's one bridge."],
+  ["the clerk's desk",[176,126,90,40],["idle","A lamp, and a notebook headed WHO HAS THE KEY. It's mostly blank."],"Nobody has ever been able to keep that list. That's why the key has never been changed."]],
+ window:[
+  ["the old district",[108,30,210,90],["sad","They look tired. But every window is still lit. Well, nearly every one."],"These buildings have run this environment for years. The people who built them did their best with what they had. A lot of what they had was keys."],
+  ["the bridge",[0,108,98,22],["curious","A bridge to the old district. Can I go over?"],"Not today. Soon."],
+  ["the river",[100,118,212,24],["idle","The river between here and there."],"It's narrower than it looks. Everything over there is connected to everything over here."]]};
+const POS={room:[150,172],hall:[124,182],lobby:[160,184],window:[60,192],archive:[84,188],crossing:[24,104]};
+const PLACE={archive:"The old district · The archive",crossing:"The bridge across the river",room:"Node 7 · Wren's pod",hall:"Node 7 · The hall",lobby:"Node 7 · The lobby",window:"Node 7 · The window at the end of the hall"};
+
+/* ---------------- the six lines on the badge ----------------
+   storybook label, the badge's value, the real certificate field, and a one-paragraph summary for the badge window */
+const FIELDS=[
+ {id:"name",lab:"The name",val:"spiffe://prod.lossy.internal/lending/receipts",real:"Subject Alternative Name (SAN) · type URI",
+  sum:"Wren's SPIFFE ID: spiffe://, then the trust domain, then a path naming the workload. It sits in the certificate's Subject Alternative Name extension, as a URI. That's what URI SAN means, and an X.509-SVID has exactly one."},
+ {id:"domain",lab:"Where I belong",val:"prod.lossy.internal",real:"Trust domain · the host part of the SPIFFE ID",
+  sum:"The trust domain is the trust root. Every badge in it checks out against that domain's root keys. Staging and production get separate trust domains."},
+ {id:"seal",lab:"The seal",val:"Signed by an authority in prod.lossy.internal",real:"Issuer · signature",
+  sum:"A badge is only valid if an authority in its own trust domain signed it. Anyone can write a name. Nobody can make this seal without that authority's signing key."},
+ {id:"times",lab:"Good from, good until",val:"09:00 to 10:00 today",real:"Validity · Not Before / Not After",
+  sum:"SVIDs are short-lived on purpose and rotate automatically. A leaked one stops working soon, and the workload never keeps a secret around just to ask for the next one."},
+ {id:"key",lab:"The secret half",val:"A public key. Its private key came with the badge, and only Wren holds it.",real:"Subject public key info",
+  sum:"The badge carries a public key. The matching private key was delivered with the badge, and Wren keeps it to themselves. Over mutual TLS, Wren proves they hold it, so a copy of the badge alone is no use to anyone else. It is not the authority's signing key: that one stays with the SPIRE Server."},
+ {id:"fine",lab:"The fine print",val:"One name only. Can't sign badges.",real:"Exactly one URI SAN · CA: false · key usage: digitalSignature",
+  sum:"Exactly one URI SAN means exactly one SPIFFE ID. It's a leaf certificate: CA is false and it may only make digital signatures. It proves who Wren is. It can't sign badges for anyone else."}];
+
+/* ---------------- the codex ---------------- */
+const SPEC={concepts:["SPIFFE concepts","https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/"],
+ x509:["The X.509-SVID standard","https://github.com/spiffe/spiffe/blob/main/standards/X509-SVID.md"],
+ id:["The SPIFFE ID standard","https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE-ID.md"],
+ td:["The trust domain and bundle standard","https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Trust_Domain_and_Bundle.md"],
+ wapi:["The Workload API standard","https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_API.md"],
+ gg:["Getting started with SPIFFE, on the GitGuardian blog","https://blog.gitguardian.com/getting-started-with-spiffe"],
+ book:["Solving the Bottom Turtle, the SPIFFE book","https://spiffe.io/book/"],
+ toyota:["Toyota exposed a secret key on GitHub for five years, on the GitGuardian blog","https://blog.gitguardian.com/toyota-accidently-exposed-a-secret-key-publicly-on-github-for-five-years/"]};
+const CODEX=[
+ {id:"svid",t:"SVID",d:"A SPIFFE Verifiable Identity Document. It's how a workload proves who it is. It carries exactly one SPIFFE ID and is only valid if an authority in that ID's trust domain signed it. It comes as an X.509 certificate or as a JWT. The docs recommend X.509 where possible, because a token can be captured and replayed.",l:["concepts","x509"]},
+ {id:"spiffeid",t:"SPIFFE ID and the URI SAN",d:"A SPIFFE ID is a URI that names one workload: spiffe://, then the trust domain, then a path. In an X.509-SVID it goes in the Subject Alternative Name (SAN) extension, the part of a certificate that lists the names it's good for. SANs come in types, such as DNS names, IP addresses and URIs. The SPIFFE ID is the URI type, so people call it the URI SAN. An X.509-SVID has exactly one.",l:["id","x509"]},
+ {id:"trustdomain",t:"Trust domain",d:"The trust root for a system: an organization, a team or an environment. Every badge in it checks out against that domain's root keys. Production and staging usually get separate ones. The name is lowercase: letters, numbers, dots, dashes and underscores.",l:["concepts","td"]},
+ {id:"wapi",t:"Workload API",d:"A local API that delivers SVIDs and trust bundles to workloads and rotates them as needed. In SPIRE, the agent on each node serves it. It needs no credential from the workload, and the workload doesn't need to know its own identity: the agent works that out. Fresh badges are pushed to the workload before the old ones run out. In the story, he's Point, short for Workload Endpoint, the place the Workload API is served from.",l:["concepts","wapi"]},
+ {id:"twokeys",t:"Two private keys",d:"There are two different private keys. The workload's own private key is delivered by the Workload API along with its X.509-SVID, and the workload uses it in mutual TLS to prove the badge is really its own. The authority's signing key stays with the SPIRE Server, managed by its Key Manager (ideally in a key management service) or backed by an upstream authority. It is only used to sign badges, and it never goes to a workload.",l:["concepts","x509"]},
+ {id:"twosigs",t:"Two signatures",d:"The seal: the SPIRE Server hashes the badge's contents (public key, SPIFFE ID, times) and signs the hash with its CA private key. Anyone checks it with the CA's public key from the trust bundle. It proves the public key belongs to that SPIFFE ID, but a badge is public, so it can't prove who holds it. Proof of possession: in the TLS handshake, each side signs the handshake so far, fresh random numbers included, with its own private key (the CertificateVerify message). The other side checks it with the public key on the badge. In mutual TLS both sides do both checks. The traffic itself is encrypted with a separate key agreed for that one conversation.",l:["x509","concepts"]},
+ {id:"bottomturtle",t:"The bottom turtle (secret zero)",d:"Guarding a secret with another secret only moves the problem down a level: the settings file needs a password, the password needs a vault, the vault needs a token. At the bottom there is always one secret that isn't protected by anything. SPIFFE's answer is to stop starting from a secret: the platform attests who the workload is, and the workload is issued a short-lived identity it never had to store.",l:["book","concepts"]},
+ {id:"rotation",t:"Why changing a shared key hurts",d:"One long-lived key used by many systems can only be changed safely once you know everyone who uses it. Miss one and it breaks. Skip the change and the key lives forever, along with every copy. Short-lived credentials that rotate automatically take the choice away: there is no big change day, because every credential is already changing all the time.",l:["concepts"]},
+ {id:"news_toyota",t:"From the news: Toyota T-Connect (2022)",d:"Toyota disclosed that part of the source code for its T-Connect site, uploaded by a contractor to a public GitHub repository in December 2017, contained an access key to the data server holding customer email addresses and customer management numbers. It stayed public until September 15, 2022, almost five years, and the key was changed two days later. Toyota said 296,019 customers' email addresses and customer numbers could have been accessed. A credential that expired on its own would have stopped working long before anyone found it.",l:["toyota"]},
+ {id:"shortlived",t:"Short-lived, rotated automatically",d:"SVIDs and their private keys are short-lived and rotate automatically. A workload gets fresh ones through the Workload API before the old ones expire, without presenting any credential of its own.",l:["concepts","wapi"]},
+ {id:"bundle",t:"Trust bundle",d:"The public keys a workload uses to check other workloads' badges. For X.509-SVIDs these are CA certificates. A checker picks the bundle for the badge's own trust domain, and the badge only counts if it chains back to one of them. Bundles change, so workloads fetch the current one.",l:["concepts","td"]},
+ {id:"instances",t:"Workload, and its instances",d:"A workload is software running for one specific purpose. It can run as several instances at once, like the three replicas of a Kubernetes Deployment. When those instances are registered as the same workload, they share one SPIFFE ID, but not one SVID: each instance is attested on its own and gets its own badge and its own private key. Access rules stay simple (one name, one rule), and a stolen key only matches one instance's badge until it expires. Instances that differ in purpose or privilege, or run in staging, need different names.",l:["concepts"]}];
+
+/* ---------------- the story ----------------
+   ["n", text, opts]  narrator      ["w", expression, text, opts]  Wren      ["o", cast id, expression, text, opts]  someone else
+   ["ask", question, [answers], right answer index, why, opts]  answer it to go on
+   opts: sc = scene · line = the badge line being read (shows the badge panel) · check = card on screen · fade / renew = badge state
+         dark = a building goes dark · cx = codex entry · with = who else is in the scene · who = speaker label for the narrator */
+const L=(id,o)=>Object.assign({line:id,with:["ledger","mailer"]},o||{});
+const STORY=[
+ ["chapter",1,"The Badge","A new workload, and a card it never asked for"],
+ ["n","Kubernetes starts a new receipts replica on Node 7. It comes up on the busy floor, right next to everyone else.",{sc:"hall",with:["ledger","mailer"],issue:1}],
+ ["n","It's already wearing a badge, with a sealed envelope marked PRIVATE KEY. The node's agent issued both, and its messenger delivered them during boot.",{zip:1,cx:"wapi"}],
+ ["o","zip","hurry","Morning! Badge and key, delivered. The agent knows who you are, so you don't have to. Keep that envelope to yourself. Gotta go!",{zip:1}],
+ ["n","That was Point, short for Workload Endpoint, where the Workload API is served from. Always in a hurry.",{zip:"gone"}],
+ ["w","idle","I'm Wren. I write receipts for the lending service. There's a queue waiting, and Ledger won't take one without checking my badge."],
+ ["do","Ledger's window is open for business.","Hand Ledger your badge","Wren slides the badge under the grille. Ledger reads it one line at a time. The badge appears under the picture, with the line being read marked.",{badgeShow:1}],
+ ["o","ledger","idle","Line one: spiffe://prod.lossy.internal/lending/receipts. A SPIFFE ID: the scheme, the trust domain, then a path naming the workload.",L("name")],
+ ["w","curious","Underneath it says Subject Alternative Name, type URI. Meaning?",L("name")],
+ ["o","ledger","idle","A certificate's SAN lists the names it's good for. Websites list DNS names. Yours lists one URI, your SPIFFE ID. That's the URI SAN.",L("name",{cx:"spiffeid"})],
+ ["o","ledger","idle","Line two: prod.lossy.internal, your trust domain. Same as mine. Staging gets its own.",L("domain",{cx:"trustdomain"})],
+ ["choose","ledger","idle","Line three is the seal, and line five is your key. Do you already know how signing works? Keys, seals, handshakes?",[["Yes, skip ahead","sk"],["No, show me","full"]],L("seal")],
+ ["n","Earlier, at the SPIRE Server: the node's agent made Wren a key pair, kept the private half for Wren, and sent the public half in a signing request.",L("seal",{id:"full",flash:"csr"})],
+ ["n","The server hashed the badge's contents and signed the hash with its CA private key. That's the seal. The CA key never leaves the server's Key Manager.",L("seal",{flash:"sign"})],
+ ["o","ledger","idle","I check the seal with the CA's public key from our trust bundle. Change one letter on the badge and it fails. This one's real.",L("seal")],
+ ["o","ledger","idle","Line four: good from 09:00 to 10:00. Short on purpose. A leaked badge soon stops working.",L("times",{cx:"shortlived"})],
+ ["o","ledger","idle","Line five: your public key. But badges are public, so anyone could copy yours. Prove it's yours: sign this slip. It holds our handshake so far, plus two fresh random numbers.",L("key",{slip:"blank"})],
+ ["do","","Sign the slip with your private key","Wren signs with the private key from the envelope. In TLS, that's the CertificateVerify message. The key itself never leaves Wren.",L("key",{slip:"blank",done:{slip:"signed"},cx:"twokeys"})],
+ ["ask","Which key does Ledger use to check Wren's signature?",["The public key on Wren's badge","Wren's private key","The SPIRE Server's CA key"],0,
+   "Right. A private key's signature is checked with the matching public key, and that's printed on Wren's badge.",L("key",{slip:"signed"})],
+ ["o","ledger","idle","It's yours. Those random numbers make every handshake different, so nobody can replay your signature.",L("key",{slip:"signed",cx:"twosigs"})],
+ ["do","Now Ledger gets checked too.","Check Ledger's badge and signature","Ledger's seal checks out against the trust bundle, and Ledger's signature checks out against Ledger's public key. Both sides proved who they are: that's mutual TLS. A separate one-time key now encrypts the receipts.",L("key")],
+ ["goto","fine"],
+ ["o","ledger","idle","Then quickly. Line three, the seal: the SPIRE Server signed your badge with its CA key, and it checks out against our trust bundle.",L("seal",{id:"sk"})],
+ ["o","ledger","idle","Line four: good from 09:00 to 10:00. Short on purpose.",L("times",{cx:"shortlived"})],
+ ["do","Line five is your public key. Ledger slides over a handshake slip.","Sign the slip","Wren signs it with the matching private key, then checks Ledger's in return. Mutual TLS, done.",L("key",{slip:"blank",done:{slip:"signed"},cx:"twosigs"})],
+ ["o","ledger","idle","Last line: one URI SAN, so one name. And it's a leaf: it proves who you are, but it can't sign badges for anyone else. All good. Receipt accepted.",L("fine",{id:"fine",cx:"svid"})],
+ ["w","idle","So that's an SVID. A SPIFFE Verifiable Identity Document. Me, on a card.",L(null,{badgeAll:1})],
+ ["ask","Which part of spiffe://prod.lossy.internal/lending/receipts is the trust domain?",["spiffe://","prod.lossy.internal","/lending/receipts"],1,
+   "Right. It sits between spiffe:// and the path.",{with:["ledger","mailer"],mono:true}],
+ ["ask","Where in an X.509 certificate does the SPIFFE ID go?",["In the Subject Alternative Name, as a URI","In a separate password file","In the trust bundle"],0,
+   "Right. It's the URI SAN, and there's exactly one.",{with:["ledger","mailer"]}],
+ ["o","ledger","idle","Now you check other badges, too. Come down to the lobby. I'll show you what against.",{with:["ledger","mailer"]}],
+ ["n","The lobby board is the trust bundle: the root seals every badge in prod.lossy.internal chains back to.",{sc:"lobby",with:["ledger"],cx:"bundle"}],
+ ["ask","Ledger holds up a badge. Does it check out against this board?",["Yes","No"],0,
+   "Yes. It's from prod.lossy.internal, signed under Root 1, which is on the board.",{with:["ledger"],check:"a"}],
+ ["o","visitor","wave","Hi! I'm from staging. Same job as you, different building. Here's mine.",{with:["ledger"],check:"b"}],
+ ["ask","Does the visitor's badge check out against this board?",["Yes, the path matches Wren's","No"],1,
+   "No. Its trust domain is staging.lossy.internal, with its own bundle. Nothing wrong with the visitor. Just not this board.",{with:["ledger"],check:"b"}],
+ ["ask","Someone left a card on the bench that says ADMIN, with no seal. Does it check out?",["Yes, it says ADMIN","No"],1,
+   "No. Anyone can write a name. Without a signature that chains back to the bundle, it proves nothing.",{with:["ledger"],check:"c"}],
+ ["n","Back upstairs, another receipts replica has just started.",{sc:"hall",with:["ledger","mailer","copy"]}],
+ ["o","copy","idle","Oh, hello! Same name on your badge as on mine.",{with:["ledger","mailer","copy"]}],
+ ["ask","Both badges say spiffe://prod.lossy.internal/lending/receipts. What does that mean?",["One of them is an impostor","They're two instances of the same workload","Wren's badge is broken"],1,
+   "Right. Three replicas, one job, so one SPIFFE ID.",{with:["ledger","mailer","copy"]}],
+ ["do","Same name. But is it the same badge?","Hold the two badges side by side","Same name line. Different public keys, different seals, different times. Replicas share a SPIFFE ID, not an SVID: each got its own badge and its own private key.",{with:["ledger","mailer","copy"],done:{compare:1},cx:"instances"}],
+ ["o","ledger","idle","One job, one name, one rule for me. Give a replica other duties, or run it in staging, and it gets a different name.",{with:["ledger","mailer","copy"]}],
+ ["ask","Someone steals the other replica's private key. What can they do?",["Pose as that one replica, only until its badge expires","Pose as every receipts replica, for as long as they like","Nothing at all, because the name is shared"],0,
+   "Right. One key matches one badge, and it expires soon. Wren's key and badge are untouched.",{with:["ledger","mailer","copy"],compare:1}],
+ ["n","Later, the seal on Wren's badge goes dull. It's nearly ten.",{with:["ledger","mailer"],fade:1,clock:"09:58"}],
+ ["o","zip","deliver","Fresh badge, fresh key! Swap, swap. Bye!",{zip:1,renew:1,clock:"10:00",fresh:"10:00 to 11:00 today"}],
+ ["w","thinking","I never told anyone who I am. So how does the agent know?",{renew:1}],
+ ["n","The answer is behind the STAFF ONLY door downstairs. That's another chapter.",{renew:1}],
+ ["do","At the end of the hall there's a window.","Look out the window","Across the river is the old district. It has run this place for years on keys handed over directly, and nobody there asks who anyone is.",{sc:"window"}],
+ ["n","Over there, three services often share one key. One leak exposes all three. One rotation breaks all three."],
+ ["n","As Wren watches, a building goes dark. A key was rotated, and something still had the old one.",{dark:1}],
+ ["w","sad","That isn't their fault. They used what they were given.",{dark:1}],
+ ["n","Outages over there are felt here too. Wren's receipts queue starts to back up.",{dark:1}],
+ ["w","sad","Somebody checks who I am, every time. Nobody checks who they are.",{dark:1}],
+ ["n","And that's where Wren's story starts.",{dark:1}],
+ ["chend",1,"The Badge","Next: The Old District"],
+ ["chapter",2,"The Old District","Wren's first call across the river"],
+ ["o","ledger","idle","New orders, Wren. Every receipt now gets filed in the old archive across the river, too. The lending service still keeps its history there.",{sc:"hall",with:["ledger","mailer"]}],
+ ["o","ledger","idle","The archive doesn't read badges. It's done things the same way for eleven years. Be polite.",{with:["ledger","mailer"]}],
+ ["do","Wren's first call across the river.","Send a receipt to the archive","The receipt leaves Node 7 and crosses the bridge. On the far side, something picks up.",{sc:"crossing"}],
+ ["o","clerk","idle","Archive. Key, please.",{sc:"archive",with:["clerk"]}],
+ ["w","idle","I don't have a key. I have a badge: spiffe://prod.lossy.internal/lending/receipts. Signed, in date, and I can prove it's mine."],
+ ["o","clerk","worried","That's very nice. I can't read it. I only know one question: do you have the key?"],
+ ["n","On the clerk's desk, an old brass key looks up."],
+ ["o","archkey","idle","Don't take it personally. I'm the key. Everything that talks to the archive uses me, and has for eleven years."],
+ ["w","curious","Everything uses one key? Just you?"],
+ ["o","archkey","wry","Me, and my copies. I don't even know all of them."],
+ ["do","","Ask the key where its copies are","The key starts counting, then stops counting and starts remembering.",{}],
+ ["o","archkey","idle","When I was made, I went into the clerk's settings file. Then into a deploy script, so the build robots could set up the archive."],
+ ["o","archkey","idle","Then into a team chat message, when someone needed me in a hurry. Then onto a contractor's laptop, for the archive's new web page."],
+ ["n","Five years ago, the contractor finished the web page and pinned all of its code to the public board in the town square. By mistake. The key was in it.",{flash:"board"}],
+ ["o","archkey","sad","Nobody noticed. Not even me. For five years, anyone walking past that board could read me, copy me and use me.",{flash:"board"}],
+ ["n","That really happened. In 2022, Toyota disclosed that an access key to a customer data server had sat in source code on public GitHub for almost five years. The codex has the details.",{flash:"board",who:"From the news",cx:"news_toyota"}],
+ ["ask","Why was the Archive Key still dangerous after five years on the public board?",["It never expires, so anyone who copied it can still use it","Old keys get weaker until they stop working","It wasn't: nobody reads public boards"],0,
+   "Right. A key that never expires is exactly as dangerous on day 1,800 as on day one.",{}],
+ ["w","worried","My badge runs out every hour. A copy of it would be useless by eleven o'clock."],
+ ["w","curious","Where does the clerk keep you now?"],
+ ["o","archkey","wry","In a settings file. The file is locked with a password. The password is in an environment variable. That comes from a vault. The vault needs a token. The token is in another file."],
+ ["n","Turtles all the way down. Every secret is guarded by another secret, and at the bottom there's always one that isn't. SPIFFE was built for that bottom turtle: Wren proves who they are without holding a secret at all.",{cx:"bottomturtle"}],
+ ["w","idle","So why not just change the key?"],
+ ["o","clerk","worried","Last time someone changed it, three buildings went dark for a day. Half the things using the old key, nobody knew were using it."],
+ ["w","sad","That was you? I saw it from across the river."],
+ ["o","archkey","sad","Changing me breaks everyone who uses me, and nobody knows everyone who uses me. So nobody changes me. So I go on, and on.",{cx:"rotation"}],
+ ["w","thinking","The lending service runs GitGuardian. It finds keys like you wherever they turn up. Let's look."],
+ ["do","","Open GitGuardian","Four places. Three inside the company, one on the public board outside it. And the key still works.",{gg:1}],
+ ["o","archkey","idle","Four. I only knew about three. And the public one is the one I worried about least."],
+ ["ask","Before the Archive Key is changed, what should happen first?",["Find everything that still uses it, and move them all together","Change it right away and see what breaks","Delete the copy on the public board. That's enough"],0,
+   "Right. Rotating blind is how buildings go dark. And deleting a copy doesn't stop anyone who already copied it.",{}],
+ ["o","archkey","idle","And after that? A new key, and another eleven years?"],
+ ["w","thinking","Or a badge. One that runs out by itself, so nobody ever has to change it by hand."],
+ ["o","clerk","worried","I can't read badges. Nobody's going to rewrite me."],
+ ["w","idle","Maybe nobody has to. Someone could read badges for you. But first I need to know how badges are made."],
+ ["o","archkey","idle","I've held on for eleven years. I can hold on a little longer."],
+ ["n","Back across the bridge, Wren stops in front of the door marked STAFF ONLY. Behind it is whoever knew exactly who Wren was, on the very first morning.",{sc:"lobby"}],
+ ["end",2,"The Old District","Next: Behind the Door"]];
+const POKES=["Wren. Receipts. Lending service. Busy.","My pod is receipts-7f9c6-x2kqp. The kernel calls my process 4182.","Three of us run receipts today. I'm the one on Node 7.","No keys, no passwords in my container. The badge was issued to me. I didn't have to ask.","Please don't take my badge. It wouldn't work for you anyway. You haven't got my private key.","The queue's not going to empty itself."];
+
+/* ---------------- phone or desktop ----------------
+   Touch screens can't hover, so things to look at get a dotted outline and the words say tap instead of click.
+   Narrow screens get the compact layout. Both are checked live, so rotating a phone or resizing a window just works. */
+const MQ={touch:matchMedia("(hover: none)"),phone:matchMedia("(max-width:700px), (max-height:520px) and (orientation:landscape)")};
+const touch=()=>MQ.touch.matches, phone=()=>MQ.phone.matches, Tap=()=>touch()?"Tap":"Click", tap_=()=>touch()?"tap":"click";
+function setDevice(){const r=document.documentElement;r.dataset.input=touch()?"touch":"mouse";r.dataset.size=phone()?"phone":"wide";}
+function fillHowto(){const T=touch();
+ const box=(h,ps)=>`<div><h3>${h}</h3>${ps.map(p=>`<p>${p}</p>`).join("")}</div>`;
+ $("hgrid").innerHTML=[
+  box("Keep the story going",T?["Tap the yellow <b>Next ▶</b> button at the bottom of the screen. Tapping the picture or the text box works too.","<b>◀ Back</b> always takes you back a step. You can't break anything."]
+   :["Click the yellow <b>Next ▶</b> button at the bottom. Clicking anywhere in the picture or in the text box does the same thing.","<b>◀ Back</b> always takes you back a step. You can't break anything."]),
+  box("Look at things",T?["Things you can look at have a dotted yellow outline in the picture. Tap one to hear about it.","Tap Wren (the teal one, with a teal outline) to talk to them."]
+   :["Move your pointer over the picture. When a name appears at the top, click, and you'll hear about that thing.","Click Wren to talk to them."]),
+  box("Do things, answer things",[`Sometimes a yellow action button appears under the text box, like <b>Hand Ledger your badge</b>. ${Tap()} it to act.`,`Sometimes it's a question. ${T?"Tap":"Pick"} an answer. If it's wrong, you'll find out why and can try again.`]),
+  box("Keep what you learn",T?["<b>Codex</b> holds everything Wren learns, with links to the real SPIFFE specification. <b>Save code</b> gives you a code to come back to this exact spot later.",phone()?"Turning your phone sideways puts the picture and the story side by side.":"" ].filter(Boolean)
+   :["<b>Codex</b> holds everything Wren learns, with links to the real SPIFFE specification. <b>Save code</b> gives you a code to come back to this exact spot later.","Keyboard: Enter or → for next, ← for back, T to talk to Wren."])].join("");}
+setDevice();
+[MQ.touch,MQ.phone].forEach(m=>m.addEventListener("change",()=>{setDevice();fillHowto();if(typeof render==="function")render();}));
+
+/* ---------------- state ---------------- */
+let pos=0, hist=[], learned=[], poke=null, aside=null, lookAt=null, wrong=null, pokeN=0;
+const $=id=>document.getElementById(id);
+const beat=i=>STORY[i];
+const optsOf=b=>{if(!b)return{};const t=b[0];return(t==="n"?b[2]:t==="w"?b[3]:t==="o"?b[4]:t==="ask"?b[5]:t==="do"?b[4]:t==="choose"?b[5]:null)||{};};
+const idx=id=>STORY.findIndex(b=>optsOf(b).id===id);
+/* the scene, the badge state, the clock and the badge lines read so far carry forward from earlier beats */
+const chapterAt=i=>{let c=1;for(let k=0;k<=i&&k<STORY.length;k++)if(STORY[k][0]==="chapter")c=STORY[k][1];return c;};
+function stateAt(i){let carry=[];const st={issued:false,sc:"hall",fade:false,renew:false,dark:false,clock:"09:12",fresh:null,lines:[]};
+ for(let k=0;k<=i&&k<STORY.length;k++){const o=optsOf(STORY[k]);if(o.sc){st.sc=o.sc;st.fade=false;st.dark=false;carry=[];}if(o.with)carry=o.with;if(o.fade)st.fade=true;if(o.renew){st.renew=true;st.fade=false;}if(o.dark)st.dark=true;if(o.clock)st.clock=o.clock;if(o.fresh)st.fresh=o.fresh;if(o.issue)st.issued=true;if(o.line&&!st.lines.includes(o.line))st.lines.push(o.line);}
+ const o=optsOf(STORY[i]);st.with=carry;st.flash=o.flash||null;st.compare=!!o.compare;st.slip=o.slip||null;
+ if(STORY[i]&&STORY[i][0]==="do"&&answered(i)&&o.done){if(o.done.slip)st.slip=o.done.slip;if(o.done.compare)st.compare=true;}st.zip=!!o.zip;st.zipEx=o.zip&&o.zip!==1?o.zip:null;st.check=o.check||null;st.ex=o.ex||null;st.line=o.line||null;st.panel=!!(o.line||o.badgeShow||o.badgeAll);return st;}
+const answered=i=>learned.includes("q"+i);
+const isGate=i=>{const b=beat(i);return b&&((b[0]==="ask"||b[0]==="do")&&!answered(i)||b[0]==="choose");};
+function unlock(id){if(id&&!learned.includes(id))learned.push(id);}
+/* codex entries for every beat up to i, so going forward by any route unlocks the same things */
+function unlockTo(i){for(let k=0;k<=i;k++){const b=STORY[k],o=optsOf(b);if(o.gg&&answered(k))unlock("ggseen");if(o.cx&&((b[0]!=="ask"&&b[0]!=="do")||answered(k)))unlock(o.cx);}}
+
+/* ---------------- save codes: TB-XXXX-XXXX ----------------
+   bits 0-7 story beat · bits 8-26 codex entries (CODEX order) · bits 27-31 checksum.
+   Questions before the saved beat count as answered. */
+const SUM=v=>{let x=v>>>0,c=0;for(let k=0;k<27;k+=3)c=(c*7+((x>>>k)&7)+1)&31;return c;};
+function makeCode(){let v=Math.min(255,pos)|(CODEX.reduce((m,c,j)=>m|(learned.includes(c.id)?1<<(8+j):0),0));
+ v=(v|(SUM(v)<<27))>>>0;const h=v.toString(16).toUpperCase().padStart(8,"0");return"TB-"+h.slice(0,4)+"-"+h.slice(4);}
+function readCode(t){const h=String(t).toUpperCase().replace(/O/g,"0").replace(/^\s*TB/,"").replace(/[^0-9A-F]/g,"");if(h.length!==8)return null;
+ const v=parseInt(h,16)>>>0,low=v&((1<<27)-1);if(SUM(low)!==(v>>>27))return null;const p=low&255;if(p>=STORY.length)return null;
+ const Lr=CODEX.filter((c,j)=>low&(1<<(8+j))).map(c=>c.id);for(let k=0;k<p;k++)if(STORY[k][0]==="ask"||STORY[k][0]==="do")Lr.push("q"+k);return{pos:p,learned:Lr};}
+
+/* ---------------- drawing ---------------- */
+function drawScene(i,ex){const st=stateAt(i);G=cx;if(st.flash){drawFlash(st.flash);return st;}SC[st.sc](st);
+ const others={hall:{ledger:[66,172,1,true],mailer:[250,170,1,false],copy:[200,180,1,true]},lobby:{ledger:[226,186,1,true]},archive:{clerk:[226,160,1.1,true]}}[st.sc]||{};
+ if(st.sc==="hall")BOOTHS.forEach(bt=>drawBooth(bt,"back"));
+ st.with.forEach(id=>{const p=others[id];if(p)drawWorker(p[0],p[1],p[2],Object.assign({ex:"idle",flip:p[3]},CAST[id].o));});
+ const zp={room:[200,104],hall:[186,104]}[st.sc];if(zp&&st.zipEx!=="gone"&&(st.zip||(beat(i)&&beat(i)[0]==="o"&&beat(i)[1]==="zip")))drawPoint(zp[0],zp[1],1.6,{ex:beat(i)&&beat(i)[1]==="zip"?beat(i)[2]:st.zipEx||"hurry"});
+ const b=beat(i);if(b&&b[0]==="o"&&b[1]!=="zip"){const p=others[b[1]];if(p)drawWorker(p[0],p[1],p[2],Object.assign({flip:p[3]},CAST[b[1]].o,{ex:b[2]}));}
+ if(st.sc==="hall")BOOTHS.forEach(bt=>drawBooth(bt,"front"));
+ if(st.sc==="archive"){drawArchiveDesk();drawArchKey(194,150,1.5,b&&b[0]==="o"&&b[1]==="archkey"?b[2]:"idle");}
+ if(st.slip)drawSlip(st.slip);
+ if(st.compare)drawCompare();
+ const[wx,wy]=POS[st.sc];const s=st.sc==="window"?1.1:1.2;
+ if(st.sc!=="crossing")drawWorker(wx,wy,s,Object.assign({},WREN,{ex:ex||st.ex||"idle",badge:!st.issued?false:st.fade?"faded":"prod"}));
+ return st;}
+const NUM=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];
+const codexCount=()=>learned.filter(x=>CODEX.some(c=>c.id===x)).length;
+function starfield(){grad(0,0,W,H,["#0A0818","#1E1640","#3A2A5A"]);for(let i=0;i<90;i++)R((i*73)%W,(i*41+i*i)%H,1,1,i%4?"#9A90C8":"#FFF6D0");}
+/* a chapter's title card, and the card at the end of a chapter */
+function drawTitleCard(kind,n,title,sub){G=cx;starfield();glow(160,90,90,"rgba(140,220,210,.22)");
+ drawWorker(160,128,1.6,Object.assign({},WREN,{ex:kind==="start"?"idle":"relieved"}));
+ if(kind==="start"){ctxt("CHAPTER "+NUM[n].toUpperCase(),160,18,"#B8AEE0",2);ctxt(title.toUpperCase(),160,142,"#FFE59A",2);ctxt(sub.toUpperCase(),160,164,"#F4ECD8",1);}
+ else{ctxt("END OF CHAPTER "+NUM[n].toUpperCase(),160,18,"#FFE59A",2);ctxt(title.toUpperCase(),160,142,"#F4ECD8",2);ctxt(sub.toUpperCase(),160,164,"#B8AEE0",1);
+  ctxt(codexCount()+" OF "+CODEX.length+" CODEX ENTRIES",160,176,"#9AD8C8",1);}
+ quantize(cx,W,H);}
+function portrait(kind,ex){const c=$("portrait");G=c.getContext("2d");grad(0,0,52,52,["#3A2E5A","#1C1530"]);glow(26,24,26,"rgba(160,230,220,.2)");
+ if(kind==="zip"){drawPoint(26,30,2.2,{ex:ex});G=cx;quantize(c.getContext("2d"),52,52);return;}
+ if(kind==="archkey"){drawArchKey(24,66,1.7,ex);G=cx;quantize(c.getContext("2d"),52,52);return;}
+ const o=kind==="wren"?WREN:CAST[kind].o;drawWorker(26,76,1.75,Object.assign({},o,{ex:ex,badge:false}));G=cx;quantize(c.getContext("2d"),52,52);}
+function highlight(r){const[x,y,w,h]=r;G.save();G.fillStyle="rgba(255,236,160,.14)";G.fillRect(x,y,w,h);G.strokeStyle="rgba(0,0,0,.55)";G.lineWidth=3;G.strokeRect(x+.5,y+.5,w-1,h-1);
+ G.strokeStyle="#FFE27A";G.lineWidth=1;G.strokeRect(x+.5,y+.5,w-1,h-1);G.restore();}
+
+/* ---------------- the badge, shown under the picture while Ledger reads it ---------------- */
+function badgeRows(st,opt){return FIELDS.map(f=>{const seen=st.lines.includes(f.id),cur=st.line===f.id;
+  const val=f.id==="times"&&st.renew?(st.fresh||f.val):f.val;
+  return `<li class="${cur?"cur":""} ${seen?"":"unread"}"><span class="lab">${esc(f.lab)}${cur?' <span class="now">◀ reading this line</span>':""}</span>`+
+   (seen?`<span class="val">${esc(val)}</span><span class="real">${esc(f.real)}</span>`+(opt&&opt.sum?`<span class="sum">${esc(f.sum)}</span>`:""):`<span class="val">Not read yet</span>`)+`</li>`;}).join("");}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function drawPanel(st){const p=$("bpanel");if(!st||!st.panel){p.hidden=true;p.innerHTML="";return;}
+ p.hidden=false;p.classList.toggle("nocur",!st.line);p.innerHTML=`<div class="top"><span>Wren's badge · X.509-SVID</span><span>${st.lines.length} of ${FIELDS.length} lines read<span class="mini"> · ${tap_()} Wren's badge to see them</span></span></div><ul>${badgeRows(st)}</ul>`;}
+
+/* ---------------- render ---------------- */
+function render(){const b=beat(pos);$("jumps").innerHTML="";$("hover").textContent="";
+ const ch=$("choices");ch.hidden=true;ch.innerHTML="";
+ let who="Narrator",text="",isWho=null,ex=null,label,st=null;
+ const chn=chapterAt(pos);$("chap").textContent="The Badge · Chapter "+NUM[chn];
+ if(b[0]==="chapter"){drawTitleCard("start",b[1],b[2],b[3]);drawPanel(null);text="Chapter "+NUM[b[1]]+": "+b[2]+". "+b[3]+".";label=text;$("place").textContent="Chapter "+NUM[b[1]];$("where").textContent=b[2];}
+ else if(b[0]==="chend"||b[0]==="end"){drawTitleCard("end",b[1],b[2],b[3]);drawPanel(null);
+  text="End of Chapter "+NUM[b[1]]+", "+b[2]+". "+(b[0]==="end"?b[3]+" is coming soon. ":"")+"Your save code is "+makeCode()+".";
+  label="End of chapter "+NUM[b[1]].toLowerCase()+". Wren stands among the stars, relieved.";$("place").textContent="The end of Chapter "+NUM[b[1]];$("where").textContent="Chapter "+NUM[b[1]]+" complete";}
+ else{st=stateAt(pos);const o=optsOf(b);
+  if(b[0]==="w"){isWho="wren";ex=b[1];text=b[2];who="Wren";}
+  else if(b[0]==="o"){isWho=b[1];ex=b[2];text=b[3];who=CAST[b[1]].name;}
+  else if(b[0]==="n"){text=b[1];who=o.who||"Narrator";}
+  else if(b[0]==="do"){doUI(b);if(answered(pos)){text=b[3];}else{text=b[1]||"Your move.";}}
+  else if(b[0]==="choose"){isWho=b[1];ex=b[2];text=b[3];who=CAST[b[1]].name;chooseUI(b);}
+  else if(b[0]==="ask"){askUI(b);if(answered(pos)&&!wrong){text=b[4];}else{text=wrong||"Pick the answer you think is right, in the box below.";}}
+  if(poke){isWho="wren";who="Wren";ex=poke[0];text=poke[1];}
+  if(aside){const a=aside[0];if(a[0]==="w"){isWho="wren";who="Wren";ex=a[1];text=a[2];}else{isWho=null;who="Narrator";text=a[1];}}
+  G=cx;drawScene(pos,isWho==="wren"?ex:null);if(aside&&lookAt)highlight(lookAt);quantize(cx,W,H);drawPanel(st);
+  if(st.flash==="board")label="Flashback. Five years earlier, at the public board in the town square: a contractor pins up the archive web page's code, with the Archive Key in it.";else if(st.flash)label="Flashback. Earlier, at the SPIRE Server: "+(st.flash==="csr"?"a certificate signing request for Wren arrives from Node 7.":"the server stamps the seal on Wren's badge with its CA key, which stays locked in the Key Manager case.");else label=PLACE[st.sc]+". "+(st.sc==="crossing"?"Wren's receipt is crossing the bridge":"Wren is here")+(st.fade?", and the badge has gone dull.":st.dark?". Across the river, one building has gone dark.":".");
+  $("place").textContent=PLACE[st.sc];$("where").textContent=PLACE[st.sc];
+  $("clock").textContent=st.sc==="window"||st.sc==="archive"||st.sc==="crossing"||!st.issued?"":"Badge good until "+(st.renew?"11:00":"10:00")+" · now "+st.clock;
+  if(st.flash){const fl=st.flash==="board"?"Five years ago · The public board":"Earlier · The SPIRE Server";$("place").textContent=fl;$("where").textContent=fl;}else addHots(st.sc);}
+ $("scene").setAttribute("aria-label",label);
+ $("who").textContent=who;$("say").textContent=text;
+ const pc=$("portrait");if(isWho){pc.hidden=false;portrait(isWho,ex);}else pc.hidden=true;
+ $("cap").classList.toggle("narr",!isWho);$("cap").classList.toggle("tip",who==="How to play");
+ const gate=isGate(pos),end=b[0]==="end",card=b[0]==="chapter"||b[0]==="chend";
+ $("hint").textContent=end?"":card?Tap()+" Next ▶ to "+(b[0]==="chapter"?"begin":"go on to Chapter "+NUM[b[1]+1]):aside||poke?Tap()+" Next ▶ to go back to the story":gate?(b[0]==="do"?(touch()?"Tap":"Press")+" the yellow button below.":b[0]==="choose"?(touch()?"Tap":"Pick")+" one below.":(touch()?"Tap":"Pick")+" an answer in the box below to go on."):touch()?"Tap Next ▶ to continue · tap anything with a dotted outline":"Click Next ▶ to continue · point at things to look at them";
+ document.body.classList.toggle("gating",gate&&!aside&&!poke);
+ if(gate&&!aside&&!poke&&phone())requestAnimationFrame(()=>$("choices").scrollIntoView({block:"nearest"}));
+ const nx=$("nx");nx.disabled=end||(gate&&!aside&&!poke);nx.textContent=end?"The end, for now":"Next ▶";
+ nx.setAttribute("aria-label",end?"The end, for now":gate&&!aside&&!poke?"Next. Answer the question first":"Next");
+ $("bk").disabled=!hist.length&&!aside&&!poke;
+ $("bdg").hidden=!(st&&st.lines.length)&&!(end||card);
+ $("ggb").hidden=!learned.includes("ggseen");
+ const n=learned.filter(x=>CODEX.some(c=>c.id===x)).length;$("count").textContent="Codex "+n+"/"+CODEX.length;}
+function doUI(b){const ch=$("choices");ch.hidden=false;const done=answered(pos);
+ const bt=document.createElement("button");bt.type="button";bt.className=done?"right":"go act";bt.textContent=(done?"✓ ":"")+b[2];bt.disabled=done;
+ bt.onclick=e=>{e.stopPropagation();learned.push("q"+pos);const o=optsOf(b);if(o.cx)unlock(o.cx);render();if(o.gg){unlock("ggseen");openGG();return;}const n=$("qnext");if(n)n.focus();};ch.appendChild(bt);
+ if(done){const nb=document.createElement("button");nb.type="button";nb.id="qnext";nb.className="go";nb.textContent="Next ▶";nb.onclick=e=>{e.stopPropagation();advance();};ch.appendChild(nb);}}
+function chooseUI(b){const ch=$("choices");ch.hidden=false;
+ b[4].forEach(c=>{const bt=document.createElement("button");bt.type="button";bt.className="go";bt.textContent=c[0];bt.onclick=e=>{e.stopPropagation();go(idx(c[1]));$("nx").focus({preventScroll:true});};ch.appendChild(bt);});}
+function askUI(b){const ch=$("choices");ch.hidden=false;const done=answered(pos);
+ const q=document.createElement("span");q.className="q";q.id="qtext";q.textContent=(done?"Answered: ":"Question: ")+b[1];ch.appendChild(q);
+ b[2].forEach((a,j)=>{const bt=document.createElement("button");bt.type="button";bt.textContent=a;if(optsOf(b).mono)bt.classList.add("mono");
+  if(done){bt.disabled=j!==b[3];if(j===b[3]){bt.textContent="✓ "+a;bt.classList.add("right");}}
+  bt.onclick=e=>{e.stopPropagation();if(j===b[3]){learned.push("q"+pos);wrong=null;const o=optsOf(b);if(o.cx)unlock(o.cx);render();const n=$("qnext");if(n)n.focus();}
+   else{wrong="Not quite. "+whyNot(b,j)+" Try again: pick another answer.";render();const f=[...$("choices").querySelectorAll("button:not([disabled])")][0];if(f)f.focus();}};
+  ch.appendChild(bt);});
+ if(done){const nb=document.createElement("button");nb.type="button";nb.id="qnext";nb.className="go";
+  const nextIsAsk=beat(pos+1)&&beat(pos+1)[0]==="ask";nb.textContent=nextIsAsk?"Next question ▶":"Next ▶";
+  nb.onclick=e=>{e.stopPropagation();advance();};ch.appendChild(nb);}}
+function whyNot(b,j){const t=b[1];
+ if(t.startsWith("Which part"))return j===0?"spiffe:// is the scheme. Every SPIFFE ID starts with it.":"/lending/receipts is the path. It names the workload inside its trust domain.";
+ if(t.startsWith("Where in an X.509"))return j===1?"There's no password file anywhere on Wren's badge. That's rather the point.":"The trust bundle holds the seals used to check badges. It doesn't hold names.";
+ if(t.startsWith("Which key"))return j===1?"Ledger never sees Wren's private key. It never leaves Wren.":"The SPIRE Server's CA key made the seal on the badge. It had nothing to do with the slip.";
+ if(t.startsWith("Someone steals"))return j===1?"Each replica has its own key pair. A stolen key only matches its own badge, and that badge expires.":"The stolen key still works with its own badge until that badge expires. Short lives keep the window small.";
+ if(t.startsWith("How many"))return"An X.509-SVID must hold exactly one URI SAN, and that means one SPIFFE ID.";
+ if(t.startsWith("Ledger holds up"))return"Look at the seal again. Root 1 is right there on the board.";
+ if(t.includes("visitor's"))return"Look at the trust domain, not just the path. This board is for prod.lossy.internal.";
+ if(t.includes("ADMIN"))return"A name written on a card isn't proof. What signed it?";
+ if(t.includes("Both badges"))return j===0?"An impostor couldn't get a badge signed in prod.lossy.internal for that name.":"Wren's badge is fine. The seal still checks out.";
+ return"";}
+function addHots(sc){const box=$("jumps");(LOOKS[sc]||[]).slice().sort((p,q)=>q[1][2]*q[1][3]-p[1][2]*p[1][3]).forEach(h=>{const[x,y,w,hh]=h[1],bt=document.createElement("button");bt.type="button";bt.className="hot";
+  bt.style.left=(x/W*100)+"%";bt.style.top=(y/H*100)+"%";bt.style.width=(w/W*100)+"%";bt.style.height=(hh/H*100)+"%";bt.setAttribute("aria-label","Look at "+h[0]);
+  bt.onmouseenter=bt.onfocus=()=>{$("hover").textContent="Look at "+h[0];};bt.onmouseleave=bt.onblur=()=>{$("hover").textContent="";};
+  bt.onclick=e=>{e.stopPropagation();poke=null;aside=[["w",h[2][0],h[2][1]],["n",h[3]]];lookAt=h[1];render();$("nx").focus({preventScroll:true});};box.appendChild(bt);});
+ if(sc==="crossing")return;
+ const[kx,ky]=POS[sc],s=sc==="window"?1.1:1.2,k=document.createElement("button");k.type="button";k.className="hot";k.style.cursor="pointer";
+ k.style.left=((kx-12*s)/W*100)+"%";k.style.top=((ky-42*s)/H*100)+"%";k.style.width=(24*s/W*100)+"%";k.style.height=(42*s/H*100)+"%";
+ k.classList.add("wren");k.setAttribute("aria-label","Talk to Wren");k.onmouseenter=k.onfocus=()=>{$("hover").textContent="Talk to Wren";};k.onmouseleave=k.onblur=()=>{$("hover").textContent="";};
+ k.onclick=e=>{e.stopPropagation();tap();};box.appendChild(k);}
+
+/* ---------------- moving through the story ---------------- */
+function go(p){hist.push(pos);pos=p;while(beat(pos)&&beat(pos)[0]==="goto")pos=idx(beat(pos)[1]);poke=null;aside=null;wrong=null;unlockTo(pos);render();}
+function advance(){if(aside){aside.shift();if(!aside.length)aside=null;render();return;}if(poke){poke=null;render();return;}
+ if(beat(pos)[0]==="end"||isGate(pos))return;go(pos+1);if(!isGate(pos))$("nx").focus({preventScroll:true});else{const f=$("choices").querySelector("button");if(f)f.focus({preventScroll:true});}}
+function back(){if(aside){aside=null;render();return;}if(poke){poke=null;render();return;}if(!hist.length)return;pos=hist.pop();wrong=null;render();}
+function restart(){hist=[];pos=0;learned=[];poke=null;aside=null;wrong=null;render();$("nx").focus();}
+function tap(){if(["end","chend","chapter"].includes(beat(pos)[0]))return;aside=null;const ex=["idle","thinking","idle","worried","relieved"][pokeN%5];poke=[ex,POKES[pokeN++%POKES.length]];render();}
+$("scene").addEventListener("click",advance);
+$("cap").addEventListener("click",advance);
+$("nx").onclick=e=>{e.stopPropagation();advance();};
+$("bk").onclick=back;
+const rsLab=(l,s)=>{const b=$("rs");b.innerHTML=`<span class="lg">${l}</span><span class="sh">${s}</span>`;b.setAttribute("aria-label",l);};
+$("rs").onclick=()=>{const b=$("rs");if(b.dataset.sure){delete b.dataset.sure;rsLab("Start over","Restart");restart();}else{b.dataset.sure="1";rsLab("Yes, start over","Sure?");setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;rsLab("Start over","Restart");}},4000);}};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||document.querySelector(".ov:not([hidden])")||!$("ggprize").hidden)return;if(e.target.tagName==="BUTTON"&&(e.key==="Enter"||e.key===" "))return;
+ if(e.key==="ArrowRight"||e.key==="Enter"||e.key===" "){e.preventDefault();advance();}
+ else if(e.key==="ArrowLeft"||e.key==="Backspace"){e.preventDefault();back();}
+ else if(e.key.toLowerCase()==="t"){tap();}});
+
+/* ---------------- dialogs ---------------- */
+let lastFocus=null;
+function openOv(id,focusEl){lastFocus=document.activeElement;const d=$(id);d.hidden=false;(focusEl||d.querySelector("button,input,a")).focus();}
+function closeOv(id){$(id).hidden=true;render();(lastFocus&&document.body.contains(lastFocus)?lastFocus:$("nx")).focus({preventScroll:true});}
+document.querySelectorAll(".ov").forEach(d=>{d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closeOv(d.id);}
+ if(e.key==="Tab"){const f=[...d.querySelectorAll("button:not([disabled]),input,a[href]")];if(!f.length)return;const a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+ d.querySelectorAll(".close").forEach(c=>c.onclick=()=>closeOv(d.id));});
+/* Wren's badge, any time after Ledger starts reading it: the lines read so far, each with a short summary */
+$("bdg").onclick=e=>{e.stopPropagation();const st=["end","chend","chapter"].includes(beat(pos)[0])?stateAt(STORY.findIndex(b=>b[0]==="chend")-1):stateAt(pos);
+ $("cardlist").innerHTML=badgeRows(Object.assign({},st,{line:null}),{sum:true});openOv("reader",$("reader").querySelector(".close"));};
+
+/* ---------------- GitGuardian ----------------
+   A small slice of the GitGuardian UI from LossyInc, with the Archive Key's incident in it.
+   Pages: secret incidents, public incidents, the incident (overview, occurrences, remediation). Everything is fiction. */
+let ggRoute={page:"incident",tab:"overview"};
+const pill=(t,c)=>`<span class="pill ${c}">${t}</span>`;
+const OCC=[["Internal repository","archive-service · config/settings.yml","11 years ago","Valid"],
+ ["Internal repository","deploy-scripts · deploy_archive.sh","10 years ago","Valid"],
+ ["Slack","#archive-team · message","7 years ago","Valid"],
+ ["Public GitHub","archive-portal (contractor's repository) · src/config.js","5 years ago","Valid · public"]];
+const GGP={
+ list(pub){const rows=pub?[[3108,"PostgreSQL Credentials","Public: archive-portal/src/config.js"]]:[[3107,"PostgreSQL Credentials","archive_rw@archive-db · 4 occurrences"],[3108,"PostgreSQL Credentials","Public: archive-portal/src/config.js"]];
+  return `<div class="hdr"><h1>${pub?"Public secret incidents":"Secret incidents"}</h1><span style="color:#545C6E;font-size:13px">${pub?"Public monitoring · found outside your perimeter":"Internal and public monitoring"}</span></div>
+  <div class="card" style="padding:0"><div class="tw"><table class="t"><tr><th>Incident</th><th>Status</th><th>Validity</th><th>Severity</th></tr>
+  ${rows.map(r=>`<tr class="click" data-openinc="1" tabindex="0"><td><b>${r[1]}</b><div style="color:#545C6E;font-size:12.5px">#${r[0]} · ${esc(r[2])}</div></td><td>${pill("Triggered","p-trig")}</td><td>${pill("Valid","p-valid")}</td><td>${pill("Critical","p-crit")}</td></tr>`).join("")}</table></div></div>`;},
+ publist(){return GGP.list(true);},
+ incident(){const tab=ggRoute.tab;const panel=(k,h)=>`<div class="ggpanel" ${tab===k?"":"hidden"}>${h}</div>`;
+  const overview=`<div class="card" style="grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px"><div style="font:700 28px var(--f-ui);color:#B42318">96</div><div><b style="font-size:13.5px">Risk score</b><div style="font-size:13px;color:#545C6E">Drivers: the secret is valid, it is publicly exposed, it can read and write the archive database.</div></div></div>
+   <div class="card"><h3>Secret details</h3><dl class="kv"><dt>Detector</dt><dd>PostgreSQL Credentials</dd><dt>Secret validity</dt><dd>${pill("Valid","p-valid")}</dd><dt>Identity</dt><dd class="mono">archive_rw@archive-db</dd><dt>Environment</dt><dd>Production</dd><dt>Public exposure</dt><dd>Has linked public incident #3108 · found outside perimeter</dd><dt>Secrets manager</dt><dd>Not vaulted</dd><dt>Age</dt><dd>11 years, never rotated</dd></dl>
+   <div class="warnbox">Changing this secret will break everything that still uses it. Find every consumer first: see Remediation.</div></div>`;
+  const occ=`<div class="card"><h3>Occurrences (${OCC.length})</h3><div class="tw"><table class="t"><tr><th>Source</th><th>File / location</th><th>First seen</th><th>Presence</th></tr>${OCC.map(o=>`<tr><td>${o[0]}</td><td class="mono">${esc(o[1])}</td><td>${o[2]}</td><td>${o[0]==="Public GitHub"?pill(o[3],"p-pub"):pill(o[3],"p-trig")}</td></tr>`).join("")}</table></div></div>`;
+  const steps=[["Assess before acting","Review the secret's scope and privileges, identify dependent systems, understand the impact of revocation."],["Secure storage","Store the secret in a secrets manager."],["Update code","Modify applications to retrieve the secret from secure storage."],["Test & deploy","Deploy with non-regression testing; monitor that applications work."],["Rotate & revoke","Generate a new credential, update it in the secrets manager, revoke the compromised secret."],["Monitor & verify","Check access logs for unauthorized usage, verify dependent systems, document the incident."]];
+  const rem=`<div class="card"><h3>Remediation</h3><ol class="steps">${steps.map(([a,d])=>`<li><div><b>${a}</b><span>${d}</span></div></li>`).join("")}</ol><div style="font-size:12.5px;color:#545C6E">Default remediation workflow</div></div>`;
+  const aside=`<aside class="ggaside" aria-label="Incident details"><h3>Incident details</h3><dl class="kv"><dt>Type</dt><dd>Internal incident</dd><dt>Status</dt><dd>${pill("Triggered","p-trig")}</dd><dt>Severity</dt><dd>${pill("Critical","p-crit")}</dd><dt>Tags</dt><dd style="display:flex;gap:4px;flex-wrap:wrap">${pill("Publicly leaked","p-pub")} ${pill("Production","p-tag")}</dd><dt>Assignee</dt><dd>Unassigned</dd></dl></aside>`;
+  return `<div class="crumb">Internal monitoring › Secret incidents › #3107</div>
+  <div class="hdr"><div style="display:grid;gap:6px"><h1>PostgreSQL Credentials</h1><div style="display:flex;gap:6px;flex-wrap:wrap">${pill("Triggered","p-trig")} ${pill("Critical","p-crit")}</div></div></div>
+  <div class="ggi"><div class="ggimain"><div class="ggtabs" role="tablist" aria-label="Incident sections">${[["overview","Overview"],["occ",`Occurrences (${OCC.length})`],["rem","Remediation"]].map(([k,l])=>`<button role="tab" data-ggtab="${k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div>
+  <div class="ggpanels">${panel("overview",overview)}${panel("occ",occ)}${panel("rem",rem)}</div></div>${aside}</div>`;}};
+function renderGG(){const nav=[["Internal monitoring",[["list","Secret incidents"]]],["Public monitoring",[["publist","Public secret incidents"]]]];const cur=ggRoute.page==="incident"?"list":ggRoute.page;
+ document.querySelector("#ggprize .gghost").innerHTML=`<div class="ggbrowser"><div class="ggbar"><input class="ggurl" type="text" readonly aria-label="Address" value="dashboard.gitguardian.com/workspace/lossy-inc/${ggRoute.page==="incident"?"incidents/secrets/3107":ggRoute.page==="publist"?"incidents/public":"incidents/secrets"}"></div><div class="gg"><nav><div class="ws">Lossy Inc</div>${nav.map(([g,items])=>`<div class="grp">${g}</div>${items.map(([k,l])=>`<button data-gg="${k}" aria-current="${cur===k?"page":"false"}">${l}</button>`).join("")}`).join("")}</nav><main>${GGP[ggRoute.page]()}</main></div></div>`;}
+let ggLast=null;
+function openGG(){ggLast=document.activeElement;ggRoute={page:"incident",tab:"occ"};renderGG();const L=$("ggprize");L.hidden=false;document.body.style.overflow="hidden";L.querySelector(".pzclose").focus();}
+function closeGG(){$("ggprize").hidden=true;document.body.style.overflow="";render();const n=$("qnext");(n||$("nx")).focus({preventScroll:true});}
+$("ggprize").addEventListener("click",e=>{const t=e.target.closest("button,tr");if(!t)return;
+ if(t.classList.contains("pzclose")){closeGG();return;}
+ if(t.dataset.gg){ggRoute={page:t.dataset.gg,tab:"overview"};renderGG();return;}
+ if(t.dataset.ggtab){ggRoute.tab=t.dataset.ggtab;renderGG();const f=document.querySelector(`#ggprize [data-ggtab="${ggRoute.tab}"]`);if(f)f.focus();return;}
+ if(t.dataset.openinc){ggRoute={page:"incident",tab:"overview"};renderGG();}});
+$("ggprize").addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();closeGG();}
+ if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.openinc){ggRoute={page:"incident",tab:"overview"};renderGG();}
+ if(e.key==="Tab"){const f=[...$("ggprize").querySelectorAll("button,[tabindex='0'],input")];const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+$("ggb").onclick=e=>{e.stopPropagation();openGG();};
+/* the codex */
+function drawCodex(){const ul=$("codexlist");ul.innerHTML="";CODEX.forEach(c=>{const li=document.createElement("li"),got=learned.includes(c.id);li.className=got?"":"locked";
+ if(got){li.innerHTML=`<b></b><span></span><span class="links"></span>`;li.querySelector("b").textContent=c.t;li.querySelector("span").textContent=c.d;
+  const Ls=li.querySelector(".links");c.l.forEach((k,j)=>{const a=document.createElement("a");a.href=SPEC[k][1];a.textContent=SPEC[k][0];a.target="_blank";a.rel="noopener";if(j)Ls.append(" · ");Ls.append(a);});}
+ else{li.innerHTML=`<b>Not learned yet</b><span>Keep going. Wren will find this one out.</span>`;}ul.appendChild(li);});
+ const li=document.createElement("li");li.innerHTML=`<b>Further reading</b><span class="links"></span>`;const a=document.createElement("a");a.href=SPEC.gg[1];a.textContent=SPEC.gg[0];a.target="_blank";a.rel="noopener";li.querySelector(".links").append(a);ul.appendChild(li);}
+$("hw").onclick=()=>openOv("howto",$("hstart"));
+$("cx").onclick=()=>{drawCodex();openOv("codexd",$("codexd").querySelector(".close"));};
+/* save codes */
+$("cd").onclick=()=>{$("mycode").value=makeCode();$("codemsg").textContent="";$("codein").value="";openOv("codes",$("mycode"));$("mycode").select();};
+$("copycode").onclick=()=>{const t=$("mycode");const ok=()=>{$("codemsg").textContent="Copied.";};const sel=()=>{t.focus();t.select();$("codemsg").textContent="Selected. Press Ctrl+C or Cmd+C to copy.";};
+ try{navigator.clipboard.writeText(t.value).then(ok,sel);}catch(e){sel();}};
+$("codef").addEventListener("submit",e=>{e.preventDefault();const v=readCode($("codein").value);
+ if(!v){$("codemsg").textContent="That code doesn't look right. It should look like TB-1A2B-3C4D. Check for a typo.";$("codein").focus();return;}
+ pos=v.pos;learned=v.learned;unlockTo(pos);hist=[];poke=null;aside=null;wrong=null;$("codes").hidden=true;render();$("nx").focus();});
+fillHowto();
+render();
+$("hstart").focus();
+</script>
+</body>
+</html>
