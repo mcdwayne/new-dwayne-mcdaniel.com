@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>BSides RDU 2026: Make Security Easier to Act On | Dwayne's Blog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Recap of BSides RDU 2026 in Raleigh: AI and jobs, security influence, incident decisions, role overload, vulnerability remediation, security fatigue, and incident response." />
+  <meta name="author" content="Dwayne McDaniel" />
+  <meta name="robots" content="index, follow" />
+  <meta name="keywords" content="BSides RDU, BSides RDU 2026, Cybersecurity, AI, Security Leadership, Vulnerability Management, Security Fatigue, Incident Response, Dwayne McDaniel, Dwayne's Blog" />
+  <link rel="canonical" href="https://dwayne-mcdaniel.com/blog/BSidesRDU2026.html" />
+  <link rel="icon" type="image/x-icon" href="../img/favicon_io/favicon.ico" />
+
+  <!-- Open Graph -->
+  <meta property="og:site_name" content="Dwayne's Blog" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="BSides RDU 2026: Make Security Easier to Act On" />
+  <meta property="og:description" content="Lessons from BSides RDU 2026 on AI and work, security influence, incident decisions, vulnerability remediation, security fatigue, and recovery." />
+  <meta property="og:url" content="https://dwayne-mcdaniel.com/blog/BSidesRDU2026.html" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="article:author" content="Dwayne McDaniel" />
+  <meta property="article:section" content="Conferences" />
+  <meta property="article:tag" content="BSides RDU" />
+  <meta property="article:tag" content="Cybersecurity" />
+  <meta property="article:tag" content="Security Leadership" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BSides RDU 2026: Make Security Easier to Act On" />
+  <meta name="twitter:description" content="Lessons from BSides RDU 2026 on AI and work, security influence, incident decisions, vulnerability remediation, security fatigue, and recovery." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "BSides RDU 2026: Make Security Easier to Act On",
+    "description": "Recap of BSides RDU 2026 in Raleigh: AI and jobs, security influence, incident decisions, role overload, vulnerability remediation, security fatigue, and incident response.",
+    "author": {
+      "@type": "Person",
+      "name": "Dwayne McDaniel",
+      "url": "https://dwayne-mcdaniel.com/"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Dwayne McDaniel",
+      "url": "https://dwayne-mcdaniel.com/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://dwayne-mcdaniel.com/blog/BSidesRDU2026.html"
+    },
+    "url": "https://dwayne-mcdaniel.com/blog/BSidesRDU2026.html",
+    "isPartOf": {
+      "@type": "Blog",
+      "name": "Dwayne's Blog",
+      "url": "https://dwayne-mcdaniel.com/blog.html"
+    },
+    "about": [
+      "BSides RDU",
+      "Cybersecurity",
+      "Artificial Intelligence",
+      "Security Leadership",
+      "Vulnerability Management",
+      "Incident Response"
+    ],
+    "inLanguage": "en-US"
+  }
+  </script>
+  <style>
+/* Basic reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Color & typography tokens */
+:root {
+  --bg: #020617;
+  --accent: #fbbf24;
+  --text-main: #e5e7eb;
+  --text-muted: #b0b8c4;
+  --text-soft: #cbd5e1;
+  --border-subtle: #1f2933;
+  --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.55);
+  --radius-xl: 1.75rem;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+  background: radial-gradient(circle at top, #111827 0%, var(--bg) 60%);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+  font-size: clamp(14px, 2vw, 16px);
+  line-height: 1.5;
+}
+
+.nav {
+  width: 100%;
+  background: linear-gradient(135deg, rgba(15,23,42,0.9), rgba(17,24,39,0.95));
+  border-bottom: 1px solid rgba(249,191,36,0.1);
+  backdrop-filter: blur(4px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav__menu {
+  list-style: none;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.6rem, 3vw, 1.2rem);
+  max-width: 760px;
+  flex-wrap: wrap;
+  padding: clamp(0.75rem, 2vw, 1rem) clamp(1rem, 3vw, 2rem);
+}
+
+.nav__link {
+  text-decoration: none;
+  font-weight: 500;
+  font-size: clamp(0.9rem, 2vw, 1rem);
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease;
+  background: linear-gradient(135deg, rgba(251,191,36,0.95), #f59e0b);
+  border: 1px solid rgba(170, 120, 0, 0.25);
+  color: #071021;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+}
+
+.nav__link:hover,
+.nav__link:focus,
+.nav__link:focus-visible {
+  color: #071021;
+  background: linear-gradient(135deg, #ffd166, #f59e0b);
+  border-color: rgba(0,0,0,0.12);
+  font-weight: 700;
+  transform: translateY(-1px);
+}
+
+.page {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  padding-bottom: clamp(1rem, 3vw, 2rem);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+}
+
+.profile {
+  background: linear-gradient(
+    145deg,
+    rgba(17, 24, 39, 0.95),
+    rgba(15, 23, 42, 0.97)
+  );
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+  padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 3vw, 2.25rem);
+  text-align: center;
+  flex-shrink: 0;
+  font-size: 1.25em;
+}
+
+.profile--scrollable {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  overflow: hidden;
+}
+
+.profile--scrollable .profile__content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 0.5rem;
+}
+
+.page > .profile:first-of-type {
+  padding: 0;
+}
+
+.profile__name {
+  font-size: clamp(1.875rem, 4vw, 2.875rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin: 0 0 0.5rem 0;
+}
+
+h1, h2 {
+  text-align: center;
+}
+
+a {
+  color: #fef08a;
+}
+
+a:hover,
+a:focus {
+  color: #fde047;
+}
+
+.profile__about {
+  text-align: left;
+  font-size: clamp(0.9rem, 2.5vw, 0.98rem);
+  line-height: 1.8;
+  color: var(--text-main);
+  margin: 1.5rem 0 2rem 0;
+}
+
+.profile__about p {
+  margin: 0 0 1rem 0;
+}
+
+.profile__about p:last-child {
+  margin-bottom: 0;
+}
+
+.profile__about blockquote {
+  margin: 1.25rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--accent);
+  color: var(--text-soft);
+  font-style: italic;
+}
+
+.session-photo {
+  margin: 1.25rem 0 1.75rem 0;
+  padding: 0;
+  max-width: 100%;
+}
+
+.session-photo a {
+  display: block;
+  line-height: 0;
+}
+
+.session-photo img {
+  width: 100%;
+  height: auto;
+  max-height: min(70vh, 520px);
+  object-fit: cover;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.session-photo figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.scroll-to-top {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 3rem;
+  height: 3rem;
+  background: linear-gradient(135deg, var(--accent), #f59e0b);
+  color: #071021;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(251, 191, 36, 0.2);
+  border: 1px solid rgba(0,0,0,0.08);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
+  z-index: 50;
+  cursor: pointer;
+}
+
+.scroll-to-top:hover {
+  color: #071021;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(251,191,36,0.3);
+}
+
+.scroll-to-top.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+*:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px #00ffff,
+    0 0 0 6px rgba(0, 255, 255, 0.4);
+  border-radius: 0.25rem;
+}
+
+.nav__link:focus-visible {
+  box-shadow:
+    0 0 0 3px #00ffff,
+    0 0 0 6px rgba(0, 255, 255, 0.5),
+    0 0 0 9px rgba(2, 6, 23, 0.85);
+  border-radius: 0.5rem;
+}
+
+.scroll-to-top:focus-visible {
+  box-shadow:
+    0 0 0 3px #00ffff,
+    0 0 0 6px rgba(0, 255, 255, 0.4),
+    0 12px 28px rgba(251, 191, 36, 0.3);
+  border-radius: 50%;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 0.75rem;
+  }
+
+  .profile {
+    padding: clamp(1rem, 3vw, 1.5rem) clamp(0.75rem, 2vw, 1rem);
+  }
+
+  .scroll-to-top {
+    bottom: 1rem;
+    right: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.2rem;
+  }
+}
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Main navigation">
+    <ul class="nav__menu">
+      <li><a class="nav__link" href="../index.html">Home</a></li>
+      <li><a class="nav__link" href="../blog.html">Blog</a></li>
+      <li><a class="nav__link" href="../conferences.html">Conferences</a></li>
+      <li><a class="nav__link" href="../games.html">Games</a></li>
+      <li><a class="nav__link" href="../about.html">About</a></li>
+    </ul>
+  </nav>
+  <main class="page">
+    <section class="profile profile--scrollable" aria-label="Dwayne's Blog: BSides RDU 2026">
+      <div class="profile__content">
+        <div class="profile__about">
+          <p class="profile__name">Dwayne's Blog</p>
+          <article itemscope itemtype="https://schema.org/BlogPosting">
+            <header>
+              <h1 itemprop="headline">BSides RDU 2026: Make Security Easier to Act On</h1>
+            </header>
+
+            <p>
+              Raleigh's city flag has a true front and back. The city seal appears on one side, and Sir Walter Raleigh's coat of arms appears on the other. <a href="https://raleighrealty.com/blog/facts-about-raleigh-nc" target="_blank" rel="noopener">Most flags mirror the same design on both sides</a>. Raleigh's presents two distinct views of the same city.
+            </p>
+
+            <p>
+              <a href="https://bsidesrdu.org/" target="_blank" rel="noopener">BSides RDU 2026</a> suited a city with a two-sided flag. Sessions approached difficult decisions from the perspectives of the people who must live with the results. Talks on AI weighed job disruption with new opportunities. Incident response brought exposure, uptime, and customer impact into the same decision. Security leadership had to account for responsibility and authority.
+            </p>
+
+            <p>
+              The conference took place at the McKimmon Conference and Training Center at NC State on December 18. This edition of the event brought about 500 people to Raleigh. Here are just a few highlights.
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n4x5di4fsk2x" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreiawbfcuqreozz2olt342yqsbgkv2iydpeivvm3qug6ugk7icgbmhm" alt="The opening of BSides RDU 2026." loading="lazy" />
+              </a>
+              <figcaption>BSides RDU 2026 opening. Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              Your author had the privilege of presenting <strong>“From Pets To Cattle To Agents: Evolving Identity And Security For Workloads.”</strong>
+            </p>
+
+            <h2>AI Changes Tasks and Raises the Value of Human Judgment</h2>
+
+            <p>
+              <a href="https://linkedin.com/in/jeffcrume" target="_blank" rel="noopener">Jeff Crume</a> opened with <strong>“Will AI Take or Make Jobs?”</strong> His answer separated job disruption from a job apocalypse. New technology changes the work people do, while history gives little reason to assume that organizations grow by cutting their way to the bottom.
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n4x6h5ycvd2s" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreicppjy4gecb6vng5kmbxoxloisue2fmlxp6ejy5jxrtgsfupqb2fm" alt="Jeff presenting the BSides RDU 2026 morning keynote." loading="lazy" />
+              </a>
+              <figcaption>Jeff presenting “Will AI Take or Make Jobs?” Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              Jeff used Jevons' paradox to explain how greater efficiency can increase total demand. More efficient steam engines made machines cheaper to operate, expanded their uses, and increased coal consumption. He applied that pattern to AI as a tool that can increase what teams attempt.
+            </p>
+
+            <p>
+              In his division of labor, people own the what and why. They set goals, shape strategy, plan architecture, supervise outcomes, and edit the result. Computers can take on details, execution, monitoring, research assistance, brainstorming, and first drafts.
+            </p>
+
+            <p>
+              Communication and critical thinking remain central because people must decide what to ask and whether an output deserves trust. Curiosity, creativity, flexibility, and lifelong learning help workers keep adapting as the tools change.
+            </p>
+
+            <h2>A Better Ask Starts With the Objection</h2>
+
+            <p>
+              <a href="https://www.linkedin.com/in/christopher-haisty/" target="_blank" rel="noopener">Christopher Haisty</a> presented <strong>“Getting to Yes: Moving Security Past ‘No.’”</strong> Repeated reminders, shortened deadlines, managerial escalation, and exaggerated risk can consume trust without resolving the reason work remains blocked.
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n4xezu3ryf2i" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreibkrfmc3dhxhqggj36ul6nlusd3lkci7tj3yzj2fmc5tjteig7ls4" alt="Christopher presenting Getting to Yes at BSides RDU 2026." loading="lazy" />
+              </a>
+              <figcaption>Christopher presenting “Getting to Yes: Moving Security Past ‘No.’” Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              Christopher's process begins by finding the objection. An engineer may lack time or implementation knowledge. A manager may lack staff or control over priorities. Product may be protecting a release, while an executive may need the exposure expressed in business terms.
+            </p>
+
+            <p>
+              The same request becomes easier to act on when security frames it around the other person's goals and makes the impact concrete. Offering a patch, configuration, working example, or an hour of pairing lowers the cost of agreement. A temporary mitigation also needs to remain clearly separate from the permanent fix.
+            </p>
+
+            <p>
+              Each agreement can travel upward with evidence. An engineer's estimate helps a manager size the work. The manager's support helps product weigh the schedule. Those prior yeses shrink the decision an executive has to make.
+            </p>
+
+            <h2>Questions at Lunch</h2>
+
+            <p>
+              <a href="https://deviating.net/" target="_blank" rel="noopener">Deviant Ollam</a> hosted an Ask Deviant Anything session over lunch. Questions covered physical-security frameworks, lock attacks, Flock cameras, consulting, and the trade between time and money.
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n4xjcdyldr2i" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreias5wdgnw2iqx5lkszrtlhmqb67aitefb4ne3omjqa2dxmw45pk7a" alt="Lunch with Deviant at BSides RDU 2026." loading="lazy" />
+              </a>
+              <figcaption>Deviant hosting “Lunch with Deviant! ADA.” Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              Deviant knew of no mature framework for physical penetration testing, though useful checklists exist. He also described opposition to Flock cameras as work requiring several fronts because people carry different risks and can contribute through different forms of pressure.
+            </p>
+
+            <p>
+              One answer returned to time. Trade money for time where doing so creates room for work or rest that only the individual can choose.
+            </p>
+
+            <h2>Fast Incidents Require Clear Decision Rights</h2>
+
+            <p>
+              <a href="https://www.linkedin.com/in/mattmckeever/" target="_blank" rel="noopener">Matt McKeever</a> used a remote-code-execution scenario in <strong>“Leading Through Change: When Exploits Move at AI Speed.”</strong> Attackers are exploiting a vulnerability, a patch is available, and deployment will take six hours. The organization still has to decide what stays online.
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n4xlknivl42s" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreihpsai5mthuguqyvj5gerqkricpjdypsbq6h2qsbabdonwmmgud6a" alt="Matt presenting on incident leadership at BSides RDU 2026." loading="lazy" />
+              </a>
+              <figcaption>Matt presenting “Leading Through Change: When Exploits Move at AI Speed.” Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              Security can convene the response and provide facts. Operations owns uptime and understands deployment and rollback. Business owners explain customer impact and help weigh downtime against the risk of remaining online. Convening the group, leading the response, and authorizing a shutdown are separate responsibilities.
+            </p>
+
+            <p>
+              Matt organized leadership around facts, candor, and resilience. Updates should state what is known, what remains uncertain, and how long recovery will take. Technical resilience restores the service. Business resilience keeps serving customers while that service is unavailable.
+            </p>
+
+            <p>
+              Those decisions depend on relationships built before the incident. Security directors, managers, and analysts each need working connections across technology, operations, product, and the business. Teams can also agree in advance on emergency-change approval and who may isolate a critical service.
+            </p>
+
+            <h2>Role Growth Requires Deliberate Delegation</h2>
+
+            <p>
+              <a href="https://swalton.prof/" target="_blank" rel="noopener">Steven Walton</a> described how technical professionals become security leaders by default in <strong>“The Accidental CISO: Navigating Role Overload and Governance in Resource-Constrained Environments.”</strong>
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n4xp5vvok72d" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreicy7umgbms3ow3jd73vxj44ikhy4cxgxt2ploktub7ufbipttz4pa" alt="Steven presenting The Accidental CISO at BSides RDU 2026." loading="lazy" />
+              </a>
+              <figcaption>Steven presenting “The Accidental CISO.” Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              During the July 19, 2024 CrowdStrike outage, Steven became a leader by default as peer updates and fixes replaced his planned birthday party. The experience illustrated the role's central problem. Responsibility can expand faster than authority, staff, or time.
+            </p>
+
+            <p>
+              Steven described the Harding trap as the tendency to retain direct work while gaining leadership responsibilities. Delegation gives junior staff room to learn while the leader owns the safety net. “Crash, never burn” means allowing recoverable mistakes without abandoning the person making them.
+            </p>
+
+            <p>
+              Peer communities help resource-constrained leaders carry that load. ISACs, distribution lists, Discord groups, Slack channels, and security communities provide knowledge that a small internal team may lack. Steven also encouraged hiring for mindset, customer-service grit, and varied capabilities.
+            </p>
+
+            <h2>Remediation Improves When Security Closes the Loop</h2>
+
+            <p>
+              <a href="https://www.linkedin.com/in/valerii-moisieienko-95306768" target="_blank" rel="noopener">Valerii Moisieienko</a> presented <strong>“From Dependency Chaos to Security Reality: What We Learned Trying to Fix Vulnerabilities at Scale.”</strong> One security finding can become dozens of services and hundreds of repositories for engineering.
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n4xqpxh6sv2m" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreia2p5ez5shcmdyuitymos3g5rdvfdwmgdjtph2ejekhnn4j3mp5j4" alt="Valerii presenting on vulnerability remediation at scale at BSides RDU 2026." loading="lazy" />
+              </a>
+              <figcaption>Valerii presenting “From Dependency Chaos to Security Reality.” Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              His organization replaced one-way requests with a loop. Security and engineering aligned priorities, planned work across teams, measured progress, reported back, and adjusted. Engineers participated in the conversation, with a weekly sync creating a steady cadence.
+            </p>
+
+            <p>
+              The measurements changed with the operating model. Risk-weighted exposure replaced a count of P1 findings. Version currency replaced open-ticket totals. Initiative progress replaced ticket-by-ticket SLA reporting. A metric helps until teams optimize for the metric instead of the risk.
+            </p>
+
+            <p>
+              Tiger teams, centralized teams, and distributed ownership each fit different work. A tiger team can remove a widespread library quickly. Routine dependency patching fits distributed ownership. Cross-cutting migrations can combine central coordination with distributed execution.
+            </p>
+
+            <p>
+              The team also built an AI agent for third-party library updates. Runtime bumps worked, while transitive dependencies initially did not. A dedicated agent later focused on framework and Java upgrades across more than 100 services. The same operating principle held for automation. Match the agent to the work.
+            </p>
+
+            <h2>Tired People Need Better Security Design</h2>
+
+            <p>
+              <a href="https://www.linkedin.com/in/amanda-lentz-mba-m-ed-pmp-b6251718" target="_blank" rel="noopener">Amanda Lentz</a> connected workload, identity, and secure behavior in <strong>“The Human Firewall Is Tired: Resilience, Identity, and the Psychology of Secure Behavior.”</strong>
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n4xu4owmar2g" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreidxx4kayu4onyfedkpoumsylft6wvwohxnt2if477xylmdfh24miu" alt="Amanda presenting The Human Firewall Is Tired at BSides RDU 2026." loading="lazy" />
+              </a>
+              <figcaption>Amanda presenting “The Human Firewall Is Tired.” Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              Amanda described working in HR during COVID and receiving a breast-cancer diagnosis at 34. Her values and competence remained, while her available bandwidth changed. She worked from the cancer center and managed her own fear while other people needed her to manage theirs.
+            </p>
+
+            <p>
+              Security fatigue can move from weariness to resignation and then shortcuts. Every alert consumes part of a finite attention budget. Stress narrows attention and makes familiar, fast actions more likely.
+            </p>
+
+            <p>
+              Her design response was concrete. Retire noisy alerts and unnecessary decisions. Batch low-severity work into set windows. Protect focus time and real recovery after on-call work. One-click reporting, secure defaults, and prompts delivered at the right moment make the safe action easier for someone operating under load.
+            </p>
+
+            <p>
+              Teams also need safe reporting. Thank the person who reports a mistake, use blameless debriefs, and ask about capacity alongside status. The unreported click becomes expensive while the delay grows.
+            </p>
+
+            <h2>Learn How to Fall and Recover</h2>
+
+            <p>
+              <a href="https://bsky.app/profile/rayredacted.com" target="_blank" rel="noopener">Ray Redacted</a> closed with <strong>“Break the Beta: Lessons I Learned from the Fastest Climber in the World.”</strong> His son won an international climbing event in Edinburgh at 16 after the Queen died the day before the competition.
+            </p>
+
+            <figure class="session-photo">
+              <a href="https://bsky.app/profile/mdwayne-real.bsky.social/post/3n4xvvntatw2q" target="_blank" rel="noopener">
+                <img src="https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ytw3m436pntb4tbom424ua2d/bafkreieidopjmwnho2oo7s53cofu2dad72bbamqplfln35wa3ak7ksj5ay" alt="Ray presenting Break the Beta at BSides RDU 2026." loading="lazy" />
+              </a>
+              <figcaption>Ray presenting “Break the Beta.” Photo shared on Bluesky.</figcaption>
+            </figure>
+
+            <p>
+              Climbers build muscle memory for a safe fall. Repetition, sleep, visualization, and the way they practice all shape that response. Security teams can do similar preparation through incident runbooks, tabletop exercises, recovery plans, and blameless postmortems.
+            </p>
+
+            <p>
+              Beta is shared knowledge about how to climb a route. Security practitioners learn their beta through reconnaissance, OSINT, write-ups, tools, and MITRE ATT&amp;CK. They can then find a new path while remaining in scope.
+            </p>
+
+            <p>
+              Ray ended with <em>ut scandis, alios subleva</em>, translated in the session as “As you climb, lift others.” Answer the direct message, mentor the student, write up the work, give the talk, ship the tool, and credit the people who helped.
+            </p>
+
+            <h2>Two Sides at the End of the Day</h2>
+
+            <p>
+              Raleigh's flag carries both of its images. The city seal occupies one side, and Sir Walter Raleigh's coat of arms occupies the other. Ray's final session also held two responsibilities together. Learn how to fall safely. As you climb, lift others.
+            </p>
+
+            <p>
+              BSides RDU ended with that image: a climber prepared for the fall, reaching back to help the next person up.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <a href="#top" class="scroll-to-top" aria-label="Scroll to top of page">&uarr;</a>
+    </section>
+  </main>
+
+  <script>
+    const scrollContainer = document.querySelector('.profile__content');
+    const scrollButton = document.querySelector('.scroll-to-top');
+
+    scrollContainer.addEventListener('scroll', function () {
+      scrollButton.classList.toggle('visible', scrollContainer.scrollTop > 300);
+    });
+
+    scrollButton.addEventListener('click', function (event) {
+      event.preventDefault();
+      scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
